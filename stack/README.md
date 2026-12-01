@@ -72,7 +72,7 @@ del `.env` del Backend, de `lab.env` y de los `env.js` locales del Frontend, seg
 | `ext-mensajes` | catálogo de mensajes `messageucolab` (Kong y Pulsar por `asis-red`); si no, `sqlserver` y sin avisos |
 | `ext-parametros` | catálogo de parámetros `catalogoparametros`; si no, `sqlserver` |
 | `asis-obs` | exporta trazas a Alloy |
-| `asis-cache` | `APP_ADAPTERS_CACHE_PROVIDER=redis`, `APP_ADAPTERS_REALTIME_PROVIDER=redis-sse` y `REDIS_HOST=redis`; si no, caché en memoria (`local`) y SSE local (`local-sse`) |
+| `asis-cache` | `APP_ADAPTERS_CACHE_PROVIDER=redis`, `APP_ADAPTERS_REALTIME_PROVIDER=redis-sse` y `REDIS_HOST=asis-cache-redis`; si no, caché en memoria (`local`) y SSE local (`local-sse`) |
 | `ext-notificaciones` | recibe `NOTIFICACIONES_SERVICE_URL=http://ext-notificaciones-servicio:8080` y `NOTIFICACIONES_API_KEY` (el Backend los usa desde la fase F4; hasta entonces sigue con su SMTP propio) |
 
 El Frontend activa los textos del catálogo (`MENSAJES_UI_DESDE_CATALOGO`) solo con `ext-mensajes`.

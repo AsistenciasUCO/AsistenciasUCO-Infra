@@ -247,7 +247,7 @@
       ],
       "envFiles": [],
       "servicios": [
-        "redis"
+        "asis-cache-redis"
       ],
       "salud": [
         "contenedor:asis-cache-redis"
