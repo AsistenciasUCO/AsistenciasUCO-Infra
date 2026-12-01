@@ -302,12 +302,13 @@ function New-ConfiguracionApp([string[]]$secciones) {
     } else {
         $b['APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER'] = 'sqlserver'
     }
-    # REDIS-001: con asis-cache, cache de consultas compartida y relevo de tiempo real por Redis (alias redis en asis-red);
+    # REDIS-001: con asis-cache, cache de consultas compartida y relevo de tiempo real por Redis (asis-cache-redis en
+    # asis-red; no usar el nombre `redis`, que en esa red resuelve al Redis de sesion del PDP de Seguridad);
     # sin ella, cache en memoria del Backend y SSE local (los valores por defecto del Backend).
     if ($secciones -contains 'asis-cache') {
         $b['APP_ADAPTERS_CACHE_PROVIDER'] = 'redis'
         $b['APP_ADAPTERS_REALTIME_PROVIDER'] = 'redis-sse'
-        $b['REDIS_HOST'] = 'redis'
+        $b['REDIS_HOST'] = 'asis-cache-redis'
         $b['REDIS_PORT'] = '6379'
     } else {
         $b['APP_ADAPTERS_CACHE_PROVIDER'] = 'local'
