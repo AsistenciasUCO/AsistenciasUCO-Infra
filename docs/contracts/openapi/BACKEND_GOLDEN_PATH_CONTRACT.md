@@ -49,6 +49,8 @@ Historial golden path: 1.6.0 (CULM-001-D, D.9-c, F-TRX-016/F-TRX-019, DEC-044 (1
 
 Historial golden path: 1.7.0 (DEC-065 (2), HU030/HU047): `Sesion` y `SesionV2` agregan `estadoSolicitud` (`PENDIENTE`|`APROBADA`|`RECHAZADA`; `null` si la sesión no nació como solicitud) y `pendienteAprobacion` (boolean). Cambio aditivo en respuestas: la sesión que crea el docente queda pendiente del aval del coordinador y no admite tomas ni asistencia hasta su aprobación. Los endpoints del coordinador (`GET /api/v1/coordinador/sesiones/solicitudes`, `POST .../aprobacion`, `POST .../rechazo`) quedan fuera de este contrato.
 
+Historial golden path: 1.8.0 (E2E 2026-11-30, H-46): `SesionV2` agrega `tieneAsistencia` (boolean, requerido): la sesión ya tiene asistencia o una toma registrada y la base de datos no permite cancelarla (misma regla de `usp_cancelar_sesion`, `ufn_sesion_tiene_asistencia`). Cambio aditivo en la respuesta de `GET /api/v2/sesiones/{id}` y `GET /api/v2/sesiones/grupo/{id}`; `Sesion` (v1) no cambia.
+
 ## D. AttendanceStatus
 
 Dominio cerrado `AN | SJC | EX` (`RegistroAsistenciaSesionDomain.ESTADOS_VALIDOS`; DB: `RC_001` para códigos inexistentes). Escritura: otro valor → 400 `VALIDATION_ERROR`/`ERR_ESTADO_ASISTENCIA_INVALIDO` sin escrituras. Lectura: `AsistenciaConsultadaEntity` **falla cerrado** ante estado legacy/desconocido/ausente (DR-006, Opción A); no se traduce ni se oculta. Riesgo registrado: `RazonCausa` conserva códigos históricos (`CPI`, `CPVP`) que harían fallar el listado completo ([TD-045](../baseline/TECHNICAL_DEBT.md#td-045)).
