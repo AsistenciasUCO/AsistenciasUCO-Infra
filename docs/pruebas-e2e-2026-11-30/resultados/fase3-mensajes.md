@@ -1,0 +1,50 @@
+# Fase 3 - Mensajes (MessageUcoLab 0.3.0, widget v0.4.0 + Pulsar) - resultado
+
+Fecha: 2026-12-01. Escenario `mensajes` (backend con `mensajes=messageucolab`). Usuarios: `uco-administrador`, `uco-docente`, `uco-estudiante`. Scripts: `harness/fase3-mensajes/` (lib, f01_02, f02, f03, del, rest, f04/f04b/f04c, f09/f09b, f10, f12, fin). Evidencia: `evidencia/fase3-mensajes/`.
+
+Contexto descubierto:
+- `/app/admin/mensajes` embebe el widget de MessageUcoLab (no iframe; autentica por cookie, no por Bearer). Pestanas: Mensajes, Crear mensaje, Importar, Consultar, Configuracion (funcionalidades). Catalogo: 617 mensajes en ambiente Develop, codigos `MSG_<CANONICO SIN GUION BAJO>` (p. ej. `TOM_004` -> `MSG_TOM004`; `MQR_001` -> `MSG_MQR001`). No existen "etiqueta es" ni filtro usuario/tecnico: solo hay mensajes con titulo, contenido, tipo (Funcional/Tecnico), categoria y estado.
+- Las plantillas de correo NO viven en MessageUcoLab: se editan en `/app/admin/configuracion/correo` (servicio Notificaciones, versionadas, "Guardar y Activar Nueva Version", historial con "Activar").
+- Mensaje usado para probar propagacion: `MSG_MQR001` (MQR_001), visible sin sesion con `POST /api/v1/public/matricula-qr/validar {"pin":"123456"}`.
+
+| Caso | Resultado | Observacion | Captura |
+| :--- | :--- | :--- | :--- |
+| F3-01 | OK (con H3M-01, H3M-02) | Carga embebida con la sesion del administrador; lista 617 mensajes paginados por servidor (10 por pagina). Buscar `MQR001` y `MSG_MQR001` -> 1 fila; `MQR_001` (codigo canonico con guion bajo) -> 0 filas; `ZZZNOEXISTE` -> aviso "Esta aplicacion aun no tiene mensajes en este ambiente" (texto engañoso: es una busqueda sin resultados). Sin filtro usuario/tecnico ni etiqueta `es` | evidencia/fase3-mensajes/4106038-f01-busqueda-MQR001.png, 4111765-f01-sin-resultados.png |
+| F3-02 | OK | Editado contenido de MSG_MQR001 (+ " [E2E-F3-02]") desde la UI; la app lo devolvio en la respuesta publica sin reiniciar: 1,7 s en la primera medicion y 8,0 s en la segunda (incluye el tiempo de UI del guardado, intervalo de sondeo de 2 s). Restauracion visible en 5,9 s. Valor original restaurado y verificado por API | evidencia/fase3-mensajes/4117076-f02-guardado.png, 4226258-f02-editado.png |
+| F3-03 | OK parcial (H3M-03, H3M-04) | Alta valida: codigo "E2E F303A" -> `MSG_E2E_F303A`, "Mensaje MSG_E2E_F303A creado." Duplicado: 409 "Ya existe un mensaje con el mismo codigo para la aplicacion." Contenido vacio: "El contenido debe tener entre 10 y 500 caracteres." Codigo con guion bajo (`E2E_F303A`) rechazado: "El codigo acepta entre 1 y 50 letras, numeros o espacios (sin MSG_)". HTML (`<b>..</b><script>alert(1)</script>`) y marcador sin cerrar (`{nombre E2E prueba`) se aceptan y se guardan tal cual (sin sanear ni advertir). Los 3 codigos creados se eliminaron (ver incidente en "Valores restaurados") | evidencia/fase3-mensajes/4312000-f03-valido.png, 4315513-f03-duplicado.png, 4319000-f03-contenido-vacio.png, 4322482-f03-html.png, 4325967-f03-marcador.png |
+| F3-04 | N-A (envio) / OK parcial (edicion) | Disparar el correo exige una sesion real con falta: no ejecutado. Verificado: la plantilla `FALTA_ASISTENCIA_SESION_ESTUDIANTE` se edita en `/app/admin/configuracion/correo`, "Guardar y Activar" crea la v2 y la activa (`POST .../versiones` 200 y `PATCH .../versiones/2/activar` 200); la vista previa renderiza los marcadores con datos de ejemplo (asunto "Registro de inasistencia: Ingenieria de Software (10/11/2026)"); quitar un marcador obligatorio (`{fechaLimiteReclamo}`) muestra aviso y deshabilita Guardar. Restaurada reactivando la v1 desde el historial. No se envio ni se espera correo | evidencia/fase3-mensajes/4523793-f04-vista-previa.png, 4527427-f04-guardado.png, 4549868-f04-neg-marcador-faltante.png, 4571408-f04-restaurado.png |
+| F3-09 | OK (con H3M-05) | Con `ext-mensajes-app` detenido: la pantalla muestra una tarjeta de error con boton Reintentar ("An invalid response was received from the upstream server", en ingles, mas "Revisa que MessageUcoLab este arriba..."); el menu Mensajes y Configuracion se mantiene; el unico 5xx es 502 del proxy de `/messageucolab/v1/session/applications` (sin 500 de la app). Admin (Personas) y docente (dashboard, Mis Grupos, Tomar Asistencia) siguen cargando sin errores; la respuesta publica MQR_001 sigue con su texto (cache del backend) y otros errores de negocio (ERR_SESION_NO_EXISTE, RESOURCE_NOT_FOUND) tambien. Al volver (`docker start`) health UP en ~9-32 s; recargar la pantalla muestra de nuevo pestanas y 10 filas | evidencia/fase3-mensajes/4617589-f09-caido-admin.png, 4632045-f09-caido-docente.png, 4654348-f09-recuperado.png |
+| F3-10 | OK | `uco-docente` y `uco-estudiante`: `/app/admin/mensajes` -> `/app/acceso-denegado` ("403 / No tienes acceso a esta seccion"); desde su sesion el proxy `/messageucolab/v1` responde 403 ACCESS_DENIED a GET lista, PUT edicion, POST alta y DELETE; sin datos | evidencia/fase3-mensajes/4724386-f10-uco-docente.png, 4731609-f10-uco-estudiante.png |
+| F3-11 (mensaje) | OK | Cambio del mensaje en MessageUcoLab visible en la app sin reiniciar el backend en 1,7-8 s (ver F3-02), tanto al editar como al restaurar; coherente con invalidacion por evento (cache local del adaptador) | evidencia/fase3-mensajes/4226258-f02-editado.png |
+| F3-12 (mensajes) | FALLA (H3M-06) | `/admin/auditoria` (ultimos 90 min, 11 eventos, ultimo a las 05:04 UTC) no contiene ninguna de las ediciones, altas, bajas de mensajes (05:49-05:58 UTC) ni la creacion y activacion de la version 2 de la plantilla. No queda constancia en la plataforma de usuario, valor anterior ni nuevo | evidencia/fase3-mensajes/4709253-f12-auditoria.png |
+
+## Hallazgos
+
+- **H3M-01 (Baja, front/componente externo)**: la busqueda no acepta el codigo canonico de la app (`MQR_001`, `TOM_004`: 0 resultados); solo `MQR001`/`MSG_MQR001`. El administrador que ve `TOM_004` en un error no lo encuentra con ese codigo.
+- **H3M-02 (Baja, componente externo)**: una busqueda sin resultados muestra "Esta aplicacion aun no tiene mensajes en este ambiente", como si el catalogo estuviera vacio.
+- **H3M-03 (Media, componente externo / back)**: el catalogo guarda HTML (`<script>`) y marcadores `{...}` sin cerrar sin sanear ni advertir. Riesgo si algun cliente renderiza `mensajeUsuario` como HTML o si un marcador roto llega al usuario. El front de la app lo interpola como texto (no se probo la salida en la app).
+- **H3M-04 (Baja, doc/componente externo)**: el alta rechaza `_` en el codigo ("letras, numeros o espacios") y convierte el espacio en `_` (`E2E F303A` -> `MSG_E2E_F303A`), aunque los codigos de la app usan `_` (`MQR_001` -> `MSG_MQR001`); el plan (`E2E_`, `messages:user:<CODIGO>`, etiqueta `es`) no coincide con la herramienta real.
+- **H3M-05 (Baja, front/proxy)**: con el componente caido el aviso es el texto crudo en ingles del gateway ("An invalid response was received from the upstream server"); deberia ser un mensaje institucional en español como el de Parametros. (La pantalla si ofrece Reintentar y no rompe el menu.)
+- **H3M-06 (Alta, trazabilidad)**: los cambios de mensajes (MessageUcoLab) y de plantillas de correo (Notificaciones) no se auditan en la plataforma (HU172); mismo patron que H3P-07.
+- **H3M-07 (Baja, front)**: tras "Activar" una version anterior de la plantilla, el editor sigue mostrando el texto de la version que estaba cargada (contenia `[E2E-F3-04]`) hasta recargar la pagina; la lista y el historial si indican la version activa correcta.
+- **H3M-08 (Media, componente externo)**: eliminar un mensaje es irreversible, con solo un `confirm` nativo del navegador, y los botones de eliminar de la fila son un control de 1 clic; ademas la baja no deja historial. (Provoco el incidente de esta prueba: ver abajo.)
+- **Observacion de prueba (no hallazgo)**: ejecutar el flujo desde la API publica de matricula con 25-30 sondas seguidas activa el limitador de tasa (429 TOO_MANY_REQUESTS); se espaciaron las sondas.
+
+## Valores restaurados
+
+| Elemento | Original | Final |
+| :--- | :--- | :--- |
+| MSG_MQR001 contenido | "El codigo de matricula no es valido o ya no esta disponible. Solicitale al docente uno nuevo." | igual (verificado por API y por la respuesta publica) |
+| Plantilla FALTA_ASISTENCIA_SESION_ESTUDIANTE | v1 activa | v1 activa (texto original verificado al recargar). Queda una version v2 historica con el sufijo `[E2E-F3-04]` (las versiones no se pueden eliminar desde la UI) |
+| Codigos E2E creados en F3-03 (`MSG_E2E_F303A`, `C`, `D`; el `B` nunca se creo por contenido vacio) | no existian | eliminados (0 restantes) |
+| Catalogo de mensajes | 617 | 617 |
+
+**Incidente por error del probador (corregido):**
+1. Al restaurar `MSG_MQR001` la primera vez, mi script abrio el editor de otra fila (`MSG_ACCAPP001`) y le guardo el texto de MQR_001. Se restauro `MSG_ACCAPP001` a "El docente autenticado no tiene titularidad sobre el grupo consultado." y `MSG_MQR001` quedo con el texto correcto.
+2. Al borrar los codigos E2E, un selector de confirmacion generico pulso ademas el boton "Eliminar" de las primeras filas y borro `MSG_ACCAPP010`, `MSG_ACCAPP011` y `MSG_ACCAPP012`. Se recrearon desde la UI con el contenido exacto de `MensajeUsuarioErrorCode.java` (tipo Funcional, categoria Error, estado Activo, funcionalidad "Mensajes institucionales", ambiente Develop; total 617 igual al inicial). Diferencias posibles frente a los originales: la fecha de creacion y el titulo, que se reconstruyo con la misma regla de recorte del resto de codigos (`ACC_APP_010 - El plan de estudio no pertenece al…`, `ACC_APP_011 - No fue posible resolver la facultad…`, `ACC_APP_012 - El usuario autenticado no puede…`). Conviene que el orquestador revise ambos titulos si importan.
+
+`ext-mensajes-app` quedo arriba (health UP). No se ejecuto `infra.ps1` ni se tocaron otros contenedores.
+
+## Correos a verificar
+
+Ninguno: no se disparo ningun correo (F3-04 sin sesion real con falta). Si se prueba despues: asunto esperado "Registro de inasistencia: {asignatura} ({fecha})" con el cuerpo de la v1 (sin el sufijo E2E).

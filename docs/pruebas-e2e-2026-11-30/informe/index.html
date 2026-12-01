@@ -1,0 +1,188 @@
+<title>Hallazgos E2E Asistencia UCO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: registro de defectos de una sola columna; resumen arriba, filtros fijos, filas expandibles por hallazgo */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1b2230; --muted: #5b6577; --line: #dde1e8;
+  --accent: #1f4e8c; --accent-soft: #e6eef9;
+  --alta: #b42318; --alta-soft: #fdecea; --media: #b25e09; --media-soft: #fdf1e3;
+  --baja: #4a5b74; --baja-soft: #eceff4; --ok: #1d7a4a;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11151c; --surface: #19202a; --fg: #e4e8ef; --muted: #98a3b5; --line: #2b3442;
+  --accent: #7fb0f0; --accent-soft: #1d2b40;
+  --alta: #ff8a7e; --alta-soft: #3a1d1b; --media: #f2b062; --media-soft: #3a2b18;
+  --baja: #a9b6cb; --baja-soft: #232c39; --ok: #6fd3a0; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #19202a; --fg: #e4e8ef; --muted: #98a3b5; --line: #2b3442;
+  --accent: #7fb0f0; --accent-soft: #1d2b40;
+  --alta: #ff8a7e; --alta-soft: #3a1d1b; --media: #f2b062; --media-soft: #3a2b18;
+  --baja: #a9b6cb; --baja-soft: #232c39; --ok: #6fd3a0; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); }
+.wrap { max-width: 1060px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px }
+h1, h2, h3 { text-wrap: balance; margin: 0 }
+h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -.01em }
+h2 { font-size: 1.15rem; font-weight: 600 }
+.eyebrow { font: 500 .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+.lede { color: var(--muted); max-width: 72ch; margin: 6px 0 0 }
+code { font: .86em var(--mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere }
+header { display: flex; flex-direction: column; gap: 6px }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font: .82rem var(--mono); color: var(--muted); margin-top: 8px }
+
+.sevs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
+.sev { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; text-align: left;
+  font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px; border-top: 4px solid var(--c, var(--line)) }
+.sev[aria-pressed="true"] { outline: 2px solid var(--c, var(--accent)); outline-offset: -1px }
+.sev b { font-size: 1.7rem; font-variant-numeric: tabular-nums; line-height: 1.1 }
+.sev span { color: var(--muted); font-size: .82rem }
+.sev.alta { --c: var(--alta) } .sev.media { --c: var(--media) } .sev.baja { --c: var(--baja) } .sev.total { --c: var(--accent) }
+
+.top { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px }
+.top ol { margin: 10px 0 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px }
+.top p { margin: 10px 0 0; color: var(--muted); font-size: .92rem }
+
+.filters { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 10px;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-bottom: 1px solid var(--line) }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
+.filters input, .filters select { font: inherit; font-size: .9rem; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; min-width: 0 }
+.filters input { flex: 1 1 220px }
+.filters select { flex: 0 1 auto; max-width: 100% }
+.count { font: .82rem var(--mono); color: var(--muted); margin-left: auto }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+.list { display: flex; flex-direction: column; gap: 8px }
+.group-h { font: 500 .78rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 14px }
+details.h { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 6px }
+details.h.Alta { --c: var(--alta) } details.h.Media { --c: var(--media) } details.h.Baja { --c: var(--baja) }
+details.h > summary { list-style: none; cursor: pointer; padding: 11px 14px; display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr); gap: 2px 10px; align-items: baseline }
+details.h > summary::-webkit-details-marker { display: none }
+.hid { font: 600 .85rem var(--mono); color: var(--c); font-variant-numeric: tabular-nums }
+.ht { font-weight: 600; min-width: 0 }
+.chips { grid-column: 2; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px }
+.chip { font-size: .74rem; padding: 1px 7px; border-radius: 99px; background: var(--baja-soft); color: var(--muted); white-space: nowrap }
+.chip.sev-Alta { background: var(--alta-soft); color: var(--alta) } .chip.sev-Media { background: var(--media-soft); color: var(--media) }
+.chip.est { background: var(--accent-soft); color: var(--accent) }
+.body { padding: 0 14px 14px 14px; border-top: 1px solid var(--line); min-width: 0 }
+.body .res { color: var(--muted); margin: 10px 0 }
+.body ul { padding-left: 1.1em; margin: 8px 0; display: flex; flex-direction: column; gap: 6px }
+.body li, .sect li, .sect p { max-width: 90ch; overflow-wrap: anywhere }
+.empty { color: var(--muted); padding: 18px; text-align: center; border: 1px dashed var(--line); border-radius: 8px }
+
+.sect { background: var(--surface); border: 1px solid var(--line); border-radius: 8px }
+.sect > summary { cursor: pointer; padding: 12px 16px; font-weight: 600 }
+.sect > div { padding: 0 16px 14px; min-width: 0 }
+.sect h3 { font-size: 1rem; margin: 14px 0 4px }
+.tw { overflow-x: auto; margin: 8px 0 }
+table { border-collapse: collapse; font-size: .86rem; min-width: 480px }
+th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top }
+th { color: var(--muted); font-weight: 500 }
+.foot { color: var(--muted); font-size: .85rem }
+@media (max-width: 640px) {
+  .sevs { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  details.h > summary { grid-template-columns: 1fr } .chips { grid-column: 1 }
+  .count { margin-left: 0 }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Gestión de Asistencia UCO · laboratorio local</div>
+    <h1>Hallazgos de las pruebas de punta a punta</h1>
+    <p class="lede">Campaña del 30 de noviembre al 1 de diciembre de 2026: cinco roles probados desde el navegador, trece flujos cruzados con verificación de correos, activación de cuentas y los componentes de Parámetros y Mensajes. Los hallazgos están deduplicados; cada fila se abre con pasos, resultado esperado y obtenido, evidencia y causa probable.</p>
+    <div class="meta"><span>Backend db4936e0</span><span>Frontend 51dec06</span><span>Security Baseline 0.1.14</span><span>BD con 73 usuarios de prueba</span></div>
+  </header>
+
+  <section class="sevs" id="sevs" aria-label="Hallazgos por severidad"></section>
+
+  <section class="top" aria-labelledby="top-h">
+    <h2 id="top-h">Lo que más pesa para la demo</h2>
+    <div id="top"></div>
+  </section>
+
+  <section aria-labelledby="lista-h" style="display:flex;flex-direction:column;gap:10px">
+    <h2 id="lista-h">Registro de hallazgos</h2>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Buscar por texto, rol, caso (p. ej. QR, F-04, decano)" aria-label="Buscar">
+      <select id="f-flujo" aria-label="Flujo"><option value="">Todos los flujos</option></select>
+      <select id="f-capa" aria-label="Capa"><option value="">Todas las capas</option></select>
+      <select id="f-estado" aria-label="Estado"><option value="">Todos los estados</option></select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="list" id="list"><div class="empty">Cargando hallazgos…</div></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px" id="extras" aria-label="Anexos"></section>
+  <p class="foot">Fuente: <code>docs/pruebas-e2e-2026-11-30/HALLAZGOS.md</code> y los resultados por rol y fase de esa carpeta. Las rutas de evidencia son relativas a la carpeta <code>evidencia</code> del workspace.</p>
+</div>
+
+<script>
+(async function () {
+  const $ = (s) => document.querySelector(s);
+  let data;
+  try { data = await (await fetch('hallazgos.json')).json(); }
+  catch (e) { $('#list').innerHTML = '<div class="empty">No se pudo cargar hallazgos.json.</div>'; return; }
+  const H = data.hallazgos;
+  const ORD = { Bloqueante: 0, Alta: 1, Media: 2, Baja: 3 };
+  const state = { sev: '', q: '', flujo: '', capa: '', estado: '' };
+
+  // Tarjetas de severidad (filtro)
+  const cnt = (s) => H.filter((h) => h.sev === s).length;
+  const tiles = [['', 'total', H.length, 'hallazgos en total'], ['Alta', 'alta', cnt('Alta'), 'Alta: función principal'],
+    ['Media', 'media', cnt('Media'), 'Media: secundaria o con salida'], ['Baja', 'baja', cnt('Baja'), 'Baja: texto y usabilidad']];
+  $('#sevs').innerHTML = tiles.map(([v, c, n, l]) =>
+    `<button class="sev ${c}" data-sev="${v}" aria-pressed="${v === '' }"><b>${n}</b><span>${l}</span></button>`).join('');
+  $('#sevs').addEventListener('click', (e) => {
+    const b = e.target.closest('.sev'); if (!b) return;
+    state.sev = b.dataset.sev;
+    document.querySelectorAll('.sev').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    render();
+  });
+
+  $('#top').innerHTML = data.top;
+
+  const fill = (sel, vals) => { const el = $(sel); [...new Set(vals)].sort((a, b) => a.localeCompare(b, 'es'))
+    .forEach((v) => { const o = document.createElement('option'); o.value = o.textContent = v; el.appendChild(o); }); };
+  fill('#f-flujo', H.map((h) => h.flujo)); fill('#f-capa', H.map((h) => h.capa1)); fill('#f-estado', H.map((h) => h.estado));
+  [['#f-flujo', 'flujo'], ['#f-capa', 'capa'], ['#f-estado', 'estado']].forEach(([s, k]) =>
+    $(s).addEventListener('change', (e) => { state[k] = e.target.value; render(); }));
+  $('#q').addEventListener('input', (e) => { state.q = e.target.value.trim(); render(); });
+
+  const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function render() {
+    const q = norm(state.q);
+    const rows = H.filter((h) => (!state.sev || h.sev === state.sev) && (!state.flujo || h.flujo === state.flujo)
+      && (!state.capa || h.capa1 === state.capa) && (!state.estado || h.estado === state.estado)
+      && (!q || norm([h.id, h.titulo, h.resumen, h.rol, h.caso, h.capa, h.flujo, h.detalle].join(' ')).includes(q)))
+      .sort((a, b) => ORD[a.sev] - ORD[b.sev] || a.id.localeCompare(b.id, 'es', { numeric: true }));
+    $('#count').textContent = `${rows.length} de ${H.length}`;
+    if (!rows.length) { $('#list').innerHTML = '<div class="empty">Ningún hallazgo coincide con los filtros. Quite alguno para ver más.</div>'; return; }
+    let html = '', last = null;
+    for (const h of rows) {
+      if (h.sev !== last) { html += `<div class="group-h">${esc(h.sev)}</div>`; last = h.sev; }
+      html += `<details class="h ${esc(h.sev)}" id="${esc(h.id)}"><summary><span class="hid">${esc(h.id)}</span>`
+        + `<span class="ht">${esc(h.titulo)}</span><span class="chips">`
+        + `<span class="chip sev-${esc(h.sev)}">${esc(h.sev)}</span><span class="chip">${esc(h.flujo)}</span>`
+        + `<span class="chip">${esc(h.capa)}</span><span class="chip">${esc(h.rol)}</span>`
+        + (h.estado !== 'Abierto' ? `<span class="chip est">${esc(h.estado)}</span>` : '')
+        + `</span></summary><div class="body"><p class="res">${h.resumen}</p>${h.detalle}</div></details>`;
+    }
+    $('#list').innerHTML = html;
+  }
+  render();
+
+  const ORDEN = Object.keys(data.extra).filter((k) => !/^Mapa/.test(k)).concat(Object.keys(data.extra).filter((k) => /^Mapa/.test(k)));
+  $('#extras').innerHTML = ORDEN.map((k) => `<details class="sect"><summary>${esc(k)}</summary><div>${data.extra[k]}</div></details>`).join('');
+})();
+</script>
