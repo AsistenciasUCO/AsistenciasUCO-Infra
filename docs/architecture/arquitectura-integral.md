@@ -231,14 +231,14 @@ Acompañada de `COUNT(*) OVER() AS totalRegistros` y guardas de filtro `(@filtro
  ┌──────────────┐   ┌───────────────────────────────────────────┐
  │ Azure Key    │   │         Azure App Configuration           │
  │    Vault     │   │   (Almacén: 'appcs-asist-dev-29183')      │
- │  (Secretos)  │   │  • Parámetros: 'asistencias:<mod>:<param>'│
- └──────────────┘   │  • Mensajes:   'messages:user:<code>'     │
+ │  (Secretos)  │   │  • Parámetros: 'GRUPO.CLAVE'              │
+ └──────────────┘   │  • Mensajes:   'MSG_<CODIGO>'             │
                     └───────────────────────────────────────────┘
 ```
 
 * **Secretos (`SecretVaultPort`):** Credenciales seguras administradas en Azure Key Vault (`kv-asist-dev-21245`) con fallback a variables de entorno.
-* **Parámetros (`ParameterCatalogPort`):** Claves dinámicas de negocio (`asistencias:<modulo>:<parametro>`) con caché en memoria `ConcurrentHashMap`.
-* **Mensajes (`MessageCatalogPort`):** Única fuente de verdad bajo `messages:user:<CODIGO>` (label `es`) y `messages:technical:<CODIGO>`. Enums Java son estrictamente fallbacks.
+* **Parámetros (`ParameterCatalogPort`):** Claves dinámicas de negocio. El nombre depende del proveedor activo (`app.adapters.parameter-catalog.provider`): con `catalogoparametros` la clave es `GRUPO.CLAVE` (separador `.`, p. ej. `RED.PROXIES_CONFIABLES`); con `azure_appconfig` (predeterminado) el adaptador construye `<grupo>:<clave>`. Caché en memoria `ConcurrentHashMap` (Azure usa Caffeine).
+* **Mensajes (`MessageCatalogPort`):** Con `messageucolab` el código remoto es `MSG_<SUFIJO>`: se eliminan los caracteres no alfanuméricos, se pasa a mayúsculas y el sufijo admite hasta 10 caracteres (p. ej. `VAL_001` se consulta como `MSG_VAL001`); no hay etiqueta de idioma. Con `azure` (predeterminado) la clave es `messages:user:<CODIGO>` (label `es`) y `messages:technical:<CODIGO>` (sin label). Enums Java son estrictamente fallbacks.
 
 ---
 
