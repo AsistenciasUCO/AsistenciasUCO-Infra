@@ -42,7 +42,7 @@ Dentro de cualquier decisión técnica o implementación, la precedencia es estr
 | **SECURITY CONTRACT** | Keycloak Realm institucional (`asistencias-uco-realm.json`), RBAC y `UserScopeService`. | Prohibido inventar roles o claims por comodidad del frontend. El claim `idUsuario` es mandatorio en tokens. |
 | **REALTIME CONTRACT** | [Estándar de Eventos SSE](../contracts/events/REALTIME_EVENT_CONTRACT.md) y stream `/api/v1/realtime/stream`. | La base de datos y la API conservan el estado; SSE no es almacén de datos ni admite simulación por polling. |
 | **INFRASTRUCTURE & ENVIRONMENT** | Orquestadores Docker, Compose maestro, Least Privilege y `.env.example` en `AsistenciasUCO-Infra`. | Los secretos residen en Key Vault / variables de entorno locales; nunca se versionan contraseñas en Git. |
-| **DYNAMIC CONFIG & MESSAGES** | Azure App Configuration (`messages:user:*`, `messages:technical:*`, `asistencias:*`). | Textos en enums de Java o TypeScript son únicamente *fallbacks* ante desconexión temporal. |
+| **DYNAMIC CONFIG & MESSAGES** | Catálogos del proveedor activo: Catálogo de Parámetros (`GRUPO.CLAVE`) y MessageUcoLab (`MSG_<CODIGO>`); con `azure`, Azure App Configuration (`messages:user:*`, `messages:technical:*`, `<grupo>:<clave>`). | Textos en enums de Java o TypeScript son únicamente *fallbacks* ante desconexión temporal. |
 
 ---
 

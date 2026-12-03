@@ -103,3 +103,9 @@ NEXT AUTHORIZED PHASE:                 LB-002.1C-B1 - BACKEND AS-IS CONTRACT ANA
 
 - Hallazgo M-6 de la auditoría de BD: el SP de escritura no declaraba `SET XACT_ABORT ON`, que exige AGENTS.md 3.3 regla 1. El commit `a89d1b5` de GestioAsistenciaDB lo agrega sin cambiar parámetros ni el resultado. El gate completo de BD pasa con 1100 casos y 0 fallos.
 - El nuevo hash `e6db7b77…e751` ya figura en `DB_CULM001_D_POST_FREEZE_MANIFEST.sha256` y `DB_UTC_D06_POST_FREEZE_MANIFEST.sha256` del repositorio de BD. La copia de Infra toma el hash vigente, como en la alineación del 2026-11-09, y el manifiesto base WORM del repositorio de BD no se toca.
+
+## Integración SKILLS-BD (2026-12-03): alineación de los cuatro procedimientos de sesión
+
+- La rama de refactorización SKILLS-BD (lotes 2 a 16, integrada con las migraciones 89 y 90) reescribe `usp_crear_sesion`, `usp_actualizar_sesion`, `usp_generar_sesiones_grupo` y `usp_registrar_asistencias_sesion` sin cambiar sus parámetros ni su resultado. El gate completo de BD y la prueba de actualización desde develop validan el cambio.
+- Los hashes vigentes (`38539800…`, `ef2ddbd3…`, `5743e92e…` y `85d92f9d…`) constan como `SUPERSEDES` en `DB_UTC_D06_POST_FREEZE_MANIFEST.sha256` del repositorio de BD (`freeze-manifest.ps1 -Mode Verify` OK). La copia de Infra toma el hash vigente, como en las alineaciones del 2026-11-09 y 2026-11-22; el manifiesto base WORM del repositorio de BD no se toca.
+- Orden de integración: este cambio de Infra se mezcla después del PR de BD que integra SKILLS-BD; antes, `verify-contracts.ps1` contra develop de BD fallaría.
