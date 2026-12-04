@@ -3,7 +3,7 @@ status: active
 type: test-plan
 scope: frontend-manual
 owner: fullstack-team
-last-reviewed: 2026-11-17
+last-reviewed: 2026-12-04
 ---
 
 # Guion de pruebas manuales del cierre (demostración)
@@ -17,6 +17,12 @@ Este guion se centra en (i) lo que **cambió a la vista del usuario** en el cier
 (`GestioAsistenciaBackend/docs/work-items/FASE-2B-certificacion-integral/VALIDATION.md`) que los paquetes dicen haber corregido o que siguen abiertos.
 
 Contexto del cierre, paquetes y PR: [README](README.md). Deuda: [TECHNICAL_DEBT](../../baseline/TECHNICAL_DEBT.md).
+
+**Ajuste del 2026-12-04 (cierre pre-pruebas):** se agregan los casos de lo que cambió en esa revisión: unicidad de altas de decano y
+coordinador (TD-093, casos `CIE-ADM-12` a `-14` y `CIE-DEC-13`), rótulos de pérdida (TD-116, `CIE-DEC-10`), enlace a decisiones del
+docente (TD-117, `CIE-DOC-12`), respuesta del docente sin `esResolutorActual` (TD-118, `CIE-DOC-16`), avisos globales 400/409/422
+(TD-120, `CIE-TRA-09`), tope de conexiones SSE (TD-104, `CIE-TRA-10`) y backend con usuario de mínimo privilegio (TD-099, `CIE-TRA-11`).
+La recarga de datos pasa a ser obligatoria (TD-122).
 
 ## Cómo usar este guion
 
@@ -32,8 +38,10 @@ Contexto del cierre, paquetes y PR: [README](README.md). Deuda: [TECHNICAL_DEBT]
 1. Levantar el laboratorio como indica [PRUEBAS_LOCALES](../../runbooks/PRUEBAS_LOCALES.md) (desde la raíz del workspace):
    `.\AsistenciasUCO-Infra\infra.ps1 stack up basico` y `stack status`. Para probar correos, soportes o tiempo real, usar la sección
    correspondiente de `stack up` (`mensajes`, `soportes`, `parametros`, `observabilidad`).
-2. Datos: el laboratorio ya trae el conjunto variado (73 usuarios, período 2026-2 vigente del 1 de agosto al 15 de diciembre de 2026,
-   período 2026-1 terminado sin cierre masivo). Recargarlo solo si hace falta: `infra.ps1 datos-prueba cargar -Yes` (respalda antes).
+2. Datos: **recargar siempre** el conjunto variado antes del período de pruebas con `infra.ps1 datos-prueba cargar -Yes` (respalda
+   antes; TD-122): 73 usuarios, período 2026-2 vigente del 1 de agosto al 15 de diciembre de 2026, período 2026-1 terminado sin cierre
+   masivo. Así las cifras de los casos coinciden y `scripts/tests/verificar_datos_prueba.py` debe dar 28 de 28. Con el Catálogo de
+   Parámetros recién creado, sembrar antes el grupo `ASISTENCIA` (`sembrar_parametros_asistencia_catalogo.py`, ver `PRUEBAS_LOCALES.md`).
 3. Comprobar que el frontend arrancó en modo real: sin `USE_MOCKS` y con proveedor de seguridad `baseline` (caso `CIE-TRA-05`).
 4. Cuentas (la lista completa con rol, programa y grupos está en
    [USUARIOS.md](../../../../GestioAsistenciaDB/scripts/datos-prueba/USUARIOS.md)). La contraseña común de laboratorio está
@@ -51,7 +59,7 @@ Cuentas con nombre que usa `scripts/tests/verificar_datos_prueba.py` y que sirve
 
 | Cuenta | Para qué se usa en este guion |
 | :--- | :--- |
-| `hernan.valencia` | Decano de Ciencias Sociales (estudiantes de Psicología: 5) |
+| `hernan.valencia` | Decano de Ciencias Sociales (estudiantes de Psicología: 6, incluido Miguel sin grupos) |
 | `paula.zuluaga` | Decana de Ciencias de la Salud (facultad sin programas) |
 | `andres.ospina` | Decano sin facultad (debe verse el aviso de falta de facultad y no tener alcance) |
 | `lina.agudelo` | Coordinadora de Psicología (6 estudiantes) |
@@ -84,6 +92,9 @@ cierre masivo del período 2026-1) están en la sección 3 de `PRUEBAS_LOCALES.m
 | CIE-ADM-09 | Sistema > Cierre masivo (`/app/admin/sistema`) | 1. Ir a "Cierre Masivo de Asistencia". 2. Sin elegir período, intentar ejecutar. | Se pide un período válido (mensaje `UI_ADMIN_SYSTEM_001`) y no se cierra nada. | Ola 0 (BD PR 140) | [ ] |
 | CIE-ADM-10 | Sistema > Cierre masivo (prueba de BD, no de interfaz) | 1. El período inexistente no se puede elegir en la lista. Su rechazo (`PER_001`) y el del código vacío (`GEN_002`) se verifican con las pruebas `FIX001_CIE_01` y `FIX001_CIE_02` de la suite de BD. 2. Si se ejecutan, confirmar después que el período vigente no cambió de estado. | Con código inexistente o vacío, el procedimiento responde error y **no cierra ni audita nada**; ya no cierra el período más reciente. | BD PR 140 (TD-097) | [ ] |
 | CIE-ADM-11 | Sistema > Cierre masivo, camino feliz — **DESTRUCTIVO** | 1. Elegir un período y pulsar "Ejecutar cierre definitivo". | Cierra ese período y solo ese (cancela matrículas por inasistencia y consolida estados) y aparece en "Historial de Cierres Masivos Realizados". **No ejecutar sobre el período vigente de la base de la demostración salvo decisión expresa.** Si se decide hacerlo, usar el período 2026-1 (terminado, sin cierre) y reservar antes un respaldo (`infra.ps1 db-reset-qa -Mode Snapshot`). | Ola 0 | [ ] |
+| CIE-ADM-12 | Personas > Decanos > Nuevo decano | 1. Crear un decano con el documento y el correo de un decano que ya existe (por ejemplo los de `uco-decano`). | Rechazo visible "ya es decano" (`DEC_020`, 409) y no se crea nada. Con un decano **inactivo** el mensaje dice que tiene el rol inactivo (`DEC_021`) y el alta no lo reactiva. | TD-093 | [ ] |
+| CIE-ADM-13 | Personas > Decanos > Nuevo decano | 1. Crear un decano con el documento de una persona existente y el correo de **otra** (o con un correo existente y un documento nuevo). | Rechazo visible (409): el correo y el documento no corresponden al mismo usuario. Lo responde la validación previa del backend (`ERR_IDENTIDAD_USUARIO_CONFLICTO`); `ADS_004` es la defensa de la base de datos si la validación no corre. No se reutiliza a ninguna de las dos. | TD-093 | [ ] |
+| CIE-ADM-14 | Personas > Decanos > Nuevo decano | 1. Crear un decano con tipo de documento CE y el **mismo número** de un estudiante que tiene CC, con un correo nuevo. | Se crea una persona nueva (el tipo forma parte de la identidad); el estudiante sigue siendo solo estudiante. Antes el estudiante se convertía en decano y la API respondía 500. | TD-093 | [ ] |
 
 ## Decano (`uco-decano`, y `hernan.valencia`, `paula.zuluaga`, `andres.ospina`)
 
@@ -98,9 +109,10 @@ cierre masivo del período 2026-1) están en la sección 3 de `PRUEBAS_LOCALES.m
 | CIE-DEC-07 | Directorio (`/app/decano/directorio/grupos`) | 1. Abrir grupos. 2. Buscar por texto y paginar. 3. Entrar al detalle de un grupo. | El directorio de grupos pagina y busca en el servidor y muestra los grupos del **período vigente**. El detalle no pide rutas del docente (no hay 403). | Ola 0 | [ ] |
 | CIE-DEC-08 | Seguimiento > Indicadores (`/app/decano/seguimiento/indicadores`) | 1. Abrir indicadores con la red lenta. 2. Mirar "Ausentismo por programa" durante y después de la carga. | Durante la carga se ve "Cargando", si falla se ve el error con reintento, y solo con respuesta recibida y vacía se afirma que no hay programas. Nunca "No hay programas" cuando la misma pantalla indica programas. | F-DEC-02 (corregido, W3I) | [ ] |
 | CIE-DEC-09 | Seguimiento > Consolidado (`/app/decano/seguimiento/consolidado`) | 1. Abrir los filtros de asignatura y de docente. 2. Cambiar el período. | Las opciones de asignatura y de docente son **completas** para el ámbito de la facultad y el período (no solo las de la página visible). El nivel de asistencia de cada fila (semáforo) lo entrega el servidor. | W2A; W3I | [ ] |
-| CIE-DEC-10 | Seguimiento > Consolidado + Indicadores | 1. Anotar la cantidad en pérdida del consolidado. 2. Compararla con la del indicador del decano. | Las cifras pueden **no coincidir**: el consolidado cuenta matrículas (incluye canceladas por inasistencia y todos los períodos del filtro) y el indicador cuenta personas con matrícula activa en el período vigente. Es comportamiento conocido, no un error (caso observado: 958 frente a 675). | W3I; TD-116 (decisión pendiente) | [ ] |
+| CIE-DEC-10 | Seguimiento > Consolidado + Indicadores | 1. Leer el rótulo de la cifra de pérdida en cada pantalla y su texto de ayuda. | El indicador dice "Estudiantes en pérdida" (personas con matrícula activa en el período vigente, una vez cada una) y el consolidado "Matrículas en pérdida" (incluye canceladas por inasistencia y todos los períodos del filtro); cada uno lo explica en su ayuda. Que las cifras difieran es lo esperado (caso observado: 958 frente a 675). | W3I; TD-116 (resuelta: rótulos) | [ ] |
 | CIE-DEC-11 | `andres.ospina` (decano sin facultad) | 1. Entrar y navegar. | Se ve el aviso de que aún no tiene facultad asignada y no hay datos de facultad; las rutas con alcance de facultad responden acceso denegado. | Regresión HU178 | [ ] |
 | CIE-DEC-12 | `paula.zuluaga` (facultad sin programas) | 1. Entrar y abrir Mi facultad > Programas. | Lista vacía correcta (estado vacío real) sin error. | Regresión | [ ] |
+| CIE-DEC-13 | Mi facultad > Coordinadores > Nuevo coordinador | 1. Crear un coordinador con el documento y el correo de un coordinador existente. 2. Repetir con `esteban.rendon` (coordinador inactivo). | 1: rechazo visible "ya es coordinador" (`COO_004`, 409); antes respondía "registrado exitosamente". 2: aviso de rol inactivo (`COO_005`) sin reactivarlo. No se crea nada en ninguno. | TD-093 | [ ] |
 
 ## Coordinador (`uco-coordinador`, y `lina.agudelo`, `mauricio.quintero`, `diana.londono`)
 
@@ -135,10 +147,11 @@ cierre masivo del período 2026-1) están en la sección 3 de `PRUEBAS_LOCALES.m
 | CIE-DOC-09 | Mis grupos > un grupo > Sesiones | 1. Revisar el resumen de sesiones y el promedio de asistencia. 2. Probar con un grupo sin clases dictadas. | Los conteos (programadas, ejecutadas, canceladas, en curso), el promedio y los estudiantes en riesgo vienen del servidor y cuentan solo matrículas activas. Con un grupo sin horas dictadas el promedio dice que no hay registros de asistencia, no "0 %". Cada sesión muestra su estado (programada, en curso, ejecutada, cancelada) calculado por la base; una sesión sin horario confirmado queda programada. | W3M; F-DOC-02 (probable corrección, verificar) | [ ] |
 | CIE-DOC-10 | Mis grupos > Decisiones pendientes (`alejandro.cardenas`) | 1. Abrir la revisión de Brayan (Ética y Humanismo). 2. Pulsar Decidir. | El modal muestra **solo las acciones que entrega el backend** (por ejemplo mantener o proponer cancelación), sin ninguna preseleccionada. Se puede confirmar solo con una acción elegida. | F-DOC-01 (corregido); BD PR 140 | [ ] |
 | CIE-DOC-11 | Decisiones pendientes | 1. Abrir una revisión que ya no espera la decisión del docente (por ejemplo una en propuesta). | El modal informa que no hay acciones disponibles porque el caso no espera la decisión del docente; no hay botones de acción. | F-DOC-01; BD PR 140 | [ ] |
-| CIE-DOC-12 | Inicio y grupos | 1. Buscar desde el tablero un enlace directo a las decisiones pendientes. | **Abierto:** no hay enlace directo; las decisiones viven en el hub de cada grupo. Es una decisión pendiente. | F-DOC-03 (abierto); TD-117 | [ ] |
+| CIE-DOC-12 | Inicio (`alejandro.cardenas`) | 1. Pulsar el indicador de revisiones de cancelación pendientes del tablero. | Con una sola decisión pendiente lleva directo al grupo (`/docente/grupos?grupo=<id>`), donde está la revisión de Brayan; con varias lleva a Mis grupos. | F-DOC-03 (corregido); TD-117 | [ ] |
 | CIE-DOC-13 | Acceso a grupo ajeno (`uco-docente`) | 1. Intentar abrir un grupo donde no es titular (por ejemplo Bases de Datos G1, que es de otro docente) por su dirección. | Acceso denegado (el servidor responde prohibido) y se ve el aviso; no se listan estudiantes del grupo ajeno. | W1A; regresión de ámbito | [ ] |
 | CIE-DOC-14 | Control de asistencia (`/app/asistencia`) | 1. Abrir una sesión del día, tomar asistencia de varios estudiantes y guardar. | La toma en vivo sigue funcionando: se registra la asistencia y la planilla la refleja. Las reglas de marcado masivo y la ventana de toma siguen evaluándose en el cliente y el backend las revalida (TD-119). | Regresión; TD-119 | [ ] |
 | CIE-DOC-15 | `julian.hoyos` (sin grupos) | 1. Entrar y abrir Mis grupos. | Estado vacío correcto; sin errores. | Regresión | [ ] |
+| CIE-DOC-16 | Decisiones pendientes (prueba técnica) | 1. Con las herramientas del navegador, abrir la respuesta de `revisiones-cancelacion` del docente. 2. Comparar con la del coordinador. | La respuesta del docente no trae `esResolutorActual`; la del coordinador y la del decano sí. | TD-118 | [ ] |
 
 ## Estudiante (`uco-estudiante`, `santiago.restrepo`, `mateo.giraldo`, `miguel.rojas`)
 
@@ -166,6 +179,9 @@ cierre masivo del período 2026-1) están en la sección 3 de `PRUEBAS_LOCALES.m
 | CIE-TRA-06 | Cierre de sesión | 1. Cerrar sesión desde el menú de usuario. 2. Pulsar atrás en el navegador. | La sesión termina (el token vive solo en memoria), no se puede volver a una pantalla protegida sin autenticarse. | Decisión del responsable (Bearer en memoria) | [ ] |
 | CIE-TRA-07 | Tiempo real (SSE) | 1. Abrir dos sesiones del navegador: docente (control de asistencia de una sesión abierta) y estudiante o coordinador viendo la misma sesión. 2. Registrar una asistencia como docente. | La otra pantalla se actualiza sin recargar y sin sondeos periódicos; el canal es el stream `/realtime/stream`. | Regresión realtime | [ ] |
 | CIE-TRA-08 | Caché del frontend | 1. Recargar con Ctrl+F5 y comprobar en las herramientas de red la cabecera de `index.html` y de un archivo `.js` con hash. | `index.html` con `no-cache` y los archivos con hash con caché larga inmutable; `assets/env.js` sin caché. | Ola 0 (TD-109) | [ ] |
+| CIE-TRA-09 | Rechazo de negocio (400/409/422) | 1. Provocar un rechazo en una pantalla que no muestra el error en su propio formulario (por ejemplo una acción de lista). 2. Repetir en un modal de alta que sí lo muestra (caso `CIE-COO-04`). | 1: aviso flotante con el mensaje del servidor. 2: el mensaje aparece una sola vez (en el formulario), sin aviso duplicado. | TD-120 | [ ] |
+| CIE-TRA-10 | Tiempo real, tope por usuario (prueba técnica) | 1. Con la misma cuenta, abrir más de 10 pestañas con pantallas en tiempo real. 2. Al quitarle el ámbito a un usuario con un canal de grupo abierto, esperar un minuto. | 1: la conexión que excede el tope recibe 429 (`RTM_001`) y las demás siguen. Una pestaña cerrada libera su cupo cuando el servidor nota el cierre al escribir un latido (cada 25 s); en el laboratorio, a través del proxy de puertos de Docker, se midió entre 7 s y 2 min. 2: el canal se cierra y al reconectar recibe 403. | TD-104 | [ ] |
+| CIE-TRA-11 | Conexión del backend a la BD | 1. Revisar `SPRING_DATASOURCE_USERNAME` del `.env` del backend. 2. Recorrer el camino feliz de cada rol. | El backend se conecta como `app_asistencias_user` (no `sa`), que solo pertenece a `rol_asistencias_runtime`; ninguna pantalla falla por permisos de BD. | TD-099 | [ ] |
 
 ---
 
@@ -175,20 +191,18 @@ cierre masivo del período 2026-1) están en la sección 3 de `PRUEBAS_LOCALES.m
 | :--- | :--- |
 | Corregidos (según contratos del cierre) | F-DEC-01, F-DEC-02, F-COORD-01 (W3I); F-EST-01 (W2B); F-DOC-01 (W2B y BD PR 140); F-ADM-05 y la pérdida de datos del nombre de F-DEC-03 (W1B, nombres desde el servidor) |
 | Corregidos según lectura del código (no los nombra un contrato del cierre) | F-ADM-01 (formulario de facultad sin valores por defecto), F-COORD-02 (el formulario de grupo muestra el error del servidor), F-EST-02 (el modal de matrícula muestra el error) |
-| Siguen abiertos | F-ADM-04 y la contraseña de F-DEC-03 (el formulario de vincular persona existente exige contraseña); F-DEC-04 (subtítulo "Programas de facultad"); F-DOC-03 (sin enlace directo, TD-117); F-COORD-05 (código de error genérico) |
+| Siguen abiertos | F-ADM-04 y la contraseña de F-DEC-03 (el formulario de vincular persona existente exige contraseña); F-DEC-04 (subtítulo "Programas de facultad"); F-COORD-05 (código de error genérico) |
+| Corregidos en el cierre pre-pruebas (2026-12-04) | F-DOC-03 (enlace directo a la decisión pendiente, TD-117) |
 | No ubicados en los paquetes del cierre (verificar con los casos) | F-ADM-02, F-ADM-03, F-ADM-06, F-COORD-03, F-COORD-04, F-DOC-02 (posible efecto de W3M), F-DOC-04, F-EST-03 |
 
 ## Comportamientos conocidos y fuera de alcance
 
 | Tema | Qué se ve | Deuda |
 | :--- | :--- | :--- |
-| Cifras de pérdida | Consolidado (matrículas) y indicador del decano (personas) no coinciden | TD-116 (decisión pendiente) |
-| Decisiones del docente | No hay enlace directo desde el tablero | TD-117 (decisión pendiente) |
-| Marca del resolutor | `esResolutorActual` del docente siempre 0 (el cliente no la usa) | TD-118 |
+| Cifras de pérdida | Consolidado (matrículas) e indicador del decano (personas) no coinciden; cada rótulo dice qué cuenta | TD-116 (resuelta por rótulos) |
 | Textos y rótulos | Mensajes literales en la planilla y "Semestre 2026-II" en tableros | TD-113 |
-| Código sin uso | Servicios del frontend sin llamadores y uno duplicado | TD-114 |
+| Código sin uso | Servicios del frontend sin llamadores y uno duplicado | TD-114 (después de las pruebas) |
 | Restos en el cliente | Totales de créditos, filtros de catálogos pequeños, `'CC'` por defecto, ventana de toma | TD-119 |
-| Avisos de error | Solo 403 y 5xx son globales; 400/409/422 dependen de la pantalla | TD-120 |
 | Docentes del administrador | Solo con vínculo activo | TD-121 |
 | Simulador | Sigue empaquetado y diverge del backend real | TD-106, TD-112 |
 | Pruebas de BD inestables | Una falla aislada puede repetirse y pasar | TD-111 |
@@ -196,12 +210,9 @@ cierre masivo del período 2026-1) están en la sección 3 de `PRUEBAS_LOCALES.m
 
 ## Datos del laboratorio
 
-- El laboratorio tiene **14 cuentas de prueba posteriores** al conjunto de datos: `culm1-e2e-*`, `PAULA PASAPORTE`,
-  `VALENTINA PRERREGISTRO PRUEBA`, `LAURA ACTIVACION` y `TEST HOY`. Alteran los conteos: coordinadores de Ingeniería 9 en lugar de 4 y
-  estudiantes de Sistemas 10 en lugar de 8 (TD-122). **No son un defecto de permisos.**
-- Por eso `scripts/tests/verificar_datos_prueba.py` da 26 de 28; las otras 20 rutas nuevas de los paquetes estaban correctas por rol el 2026-11-17.
-- Para comparar cifras con los casos de este guion (por ejemplo `CIE-DEC-04`), eliminar esas cuentas o recargar el conjunto de datos
-  (`infra.ps1 datos-prueba cargar -Yes`) antes de la demostración.
+- Las cuentas creadas durante pruebas anteriores (`culm1-e2e-*`, `PAULA PASAPORTE`, `TEST HOY` y otras) alteran los conteos
+  (TD-122). Por eso la preparación recarga el conjunto de datos; después de la recarga `verificar_datos_prueba.py` debe dar 28 de 28.
+- Los casos que crean personas (`CIE-ADM-04`, `-12` a `-14`, `CIE-DEC-13`) dejan cuentas nuevas: hacerlos al final o recargar después.
 - El período 2026-2 termina el 15 de diciembre de 2026; después de esa fecha el generador de sesiones rechaza el período y hay que mover
   las fechas (ver `PRUEBAS_LOCALES.md`).
 - El historial de asistencia se registra hasta el momento de la carga: las cifras exactas cambian según el día.

@@ -31,7 +31,12 @@ param(
     [string]$PasswordAdministrador,
     # Escenario soportes (MinIO + ClamAV): si se indica, un antivirus no disponible (503 ERR_ANTIVIRUS_NO_DISPONIBLE) es FAIL.
     # Sin el switch (escenario basico, sin ClamAV) esas pruebas se reportan como SKIP con el motivo explicito.
-    [switch]$RequiereSoportes
+    [switch]$RequiereSoportes,
+    # H-02 (migracion 78, SES_029): la API ya no crea ni mueve sesiones a un instante pasado. Las sesiones de prueba pasadas y
+    # en curso se crean por la API en el futuro (como el docente) y luego se trasladan en el tiempo con un UPDATE como sa en el
+    # contenedor SQL del laboratorio (fixture de prueba, no flujo de negocio). La clave sa se lee de MSSQL_SA_PASSWORD del .env.
+    [string]$InfraEnvPath = (Join-Path $PSScriptRoot '..\..\.env'),
+    [string]$SqlContainer = 'sql_server_asistencias'
 )
 $ErrorActionPreference = "Continue"
 $BASE = $BaseUrl.TrimEnd('/')
@@ -171,7 +176,19 @@ function Invoke-Api {
     try {
         $r = Invoke-WebRequest @p
     } catch {
-        throw (Format-ApiError $_)
+        $err = Format-ApiError $_
+        # El access token del realm vence en minutos y la suite completa tarda mas: ante un 401 con un encabezado de los 5 roles
+        # se pide un token nuevo, se actualiza el encabezado compartido y se reintenta una vez. Un 401 con otro encabezado (las
+        # pruebas de token invalido) no se reintenta. Sin esto, una restauracion en un finally (HU120) podia fallar y dejar datos cambiados.
+        $cred = $script:CredencialesPorEncabezado | Where-Object { [object]::ReferenceEquals($_.h, $Headers) } | Select-Object -First 1
+        if ($cred -and (Get-ApiStatus $err) -eq 401) {
+            $nuevo = Get-Token $cred.u $cred.p
+            if (-not $nuevo) { throw $err }
+            $Headers.Authorization = "Bearer $nuevo"
+            try { $r = Invoke-WebRequest @p } catch { throw (Format-ApiError $_) }
+        } else {
+            throw $err
+        }
     }
     $ms = New-Object System.IO.MemoryStream
     $r.RawContentStream.Position = 0
@@ -240,21 +257,44 @@ function New-SesionLibre($grupoId, $prefijo, [int]$desdeDias, [int]$hastaDias) {
     throw "No se encontro una ventana horaria libre para la sesion de prueba. Ultimo error: $ultimo"
 }
 
-# Mueve una sesion CULM1-E2E a una ventana pasada de 10 minutos sin cruce (para no bloquear la siguiente corrida).
+# Lee una clave KEY=valor de un archivo .env (sin imprimirla).
+function Get-EnvValor([string]$ruta, [string]$clave) {
+    if (-not (Test-Path $ruta)) { return $null }
+    $linea = Get-Content $ruta | Where-Object { $_ -match "^\s*$clave\s*=" } | Select-Object -First 1
+    if (-not $linea) { return $null }
+    return ($linea -split '=', 2)[1].Trim().Trim('"')
+}
+
+# Fixture H-02: traslada una sesion de prueba a otra ventana con un UPDATE como sa (la API rechaza el pasado con SES_029).
+# El trigger tr_Sesion_procedencia_temporal exige reafirmar procedenciaTemporal en la misma sentencia; se conserva la marca.
+function Set-SesionVentanaFixture($sesionId, [datetime]$inicio, [datetime]$fin) {
+    $sa = Get-EnvValor $InfraEnvPath 'MSSQL_SA_PASSWORD'
+    if (-not $sa) { throw "No se encontro MSSQL_SA_PASSWORD en $InfraEnvPath (necesario para el fixture de sesiones pasadas)" }
+    $fmt = "yyyy-MM-dd HH:mm:ss"
+    $ci = [System.Globalization.CultureInfo]::InvariantCulture
+    $consulta = "SET NOCOUNT ON; UPDATE dbo.Sesion SET fechaHoraInicio = '{0}', fechaHoraFin = '{1}', procedenciaTemporal = procedenciaTemporal WHERE id = '{2}'; IF @@ROWCOUNT <> 1 THROW 59990, 'sesion no encontrada', 1;" -f `
+        $inicio.ToUniversalTime().ToString($fmt, $ci), $fin.ToUniversalTime().ToString($fmt, $ci), ([guid]"$sesionId").ToString()
+    # La clave viaja en el entorno (-e sin valor), no en los argumentos de docker (visibles en la lista de procesos).
+    $env:SQLCMDPASSWORD = $sa
+    try {
+        $salida = docker exec -e SQLCMDPASSWORD $SqlContainer /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -d gestionasistenciadb -b -Q $consulta 2>&1
+        $codigo = $LASTEXITCODE
+    } finally { Remove-Item Env:\SQLCMDPASSWORD -ErrorAction SilentlyContinue }
+    if ($codigo -ne 0) { throw "No se pudo trasladar la sesion $sesionId (sqlcmd $codigo): $salida" }
+}
+
+# Crea por la API (como el docente, aprobada por el coordinador) una sesion futura en una ventana libre y la traslada con el
+# fixture a la ventana [inicio, fin]. Sirve para las sesiones pasadas y en curso que la API ya no permite crear (H-02).
+function New-SesionTrasladada($grupoId, $prefijo, [datetime]$inicio, [datetime]$fin) {
+    $s = New-SesionLibre $grupoId $prefijo 30 300
+    Set-SesionVentanaFixture $s.id $inicio $fin
+    return @{ id = $s.id; nombre = $s.nombre; inicio = $inicio; fin = $fin }
+}
+
+# Mueve una sesion CULM1-E2E a una ventana pasada de 10 minutos (para no bloquear la siguiente corrida). Fixture H-02.
 function Move-SesionAlPasado($sesionId, $nombre) {
-    $ultimo = ""
-    for ($i = 0; $i -lt 10; $i++) {
-        $ini = [datetime]::UtcNow.AddMinutes(-1 * (Get-Random -Minimum 180 -Maximum 40000))
-        $cuerpo = @{ nombre = $nombre; fechaHoraInicio = (Format-Utc $ini); fechaHoraFin = (Format-Utc $ini.AddMinutes(10)) }
-        try {
-            Invoke-Api PATCH "$BASEV2/sesiones/$sesionId" $hDoc $cuerpo | Out-Null
-            return
-        } catch {
-            $ultimo = $_.Exception.Message
-            if ((Get-ApiStatus $ultimo) -ne 400) { throw }
-        }
-    }
-    throw "No se pudo mover la sesion $sesionId al pasado: $ultimo"
+    $ini = [datetime]::UtcNow.AddMinutes(-1 * (Get-Random -Minimum 180 -Maximum 40000))
+    Set-SesionVentanaFixture $sesionId $ini $ini.AddMinutes(10)
 }
 
 Write-Host "==============================================================================" -ForegroundColor Cyan
@@ -273,6 +313,10 @@ $hDoc = @{ Authorization = "Bearer $tokenDoc" }
 $hCoord = @{ Authorization = "Bearer $tokenCoord" }
 $hDec = @{ Authorization = "Bearer $tokenDec" }
 $hAdmin = @{ Authorization = "Bearer $tokenAdmin" }
+$script:CredencialesPorEncabezado = @(
+    @{ h = $hEst; u = $UserEstudiante; p = $pEst }, @{ h = $hDoc; u = $UserDocente; p = $pDoc },
+    @{ h = $hCoord; u = $UserCoordinador; p = $pCoord }, @{ h = $hDec; u = $UserDecano; p = $pDec },
+    @{ h = $hAdmin; u = $UserAdministrador; p = $pAdmin })
 
 if ($tokenEst -and $tokenDoc -and $tokenCoord -and $tokenDec -and $tokenAdmin) {
     Write-Host "Autenticacion exitosa para los 5 roles institucionales.`n" -ForegroundColor Green
@@ -434,13 +478,16 @@ Run-Test "PREP-E2E" "Preparar sesiones de prueba CULM1-E2E (en curso, pasada y f
             if ($fin -gt $ahora.AddMinutes(-31)) { Move-SesionAlPasado $s.sesion $s.nombre }
         }
     }
-    $nombreEn = "CULM1-E2E-EnCurso-{0}" -f (Get-Random -Minimum 1000 -Maximum 9999)
-    $idEn = New-SesionV2 $script:grupoBaseId $nombreEn $ahora.AddMinutes(-2) $ahora.AddMinutes(25)
-    $script:sesEnCurso = @{ id = $idEn; nombre = $nombreEn }
-    $script:sesPasada = New-SesionLibre $script:grupoBaseId "CULM1-E2E-Pasada" -90 -8
+    # H-02: las sesiones en curso y pasadas se crean en el futuro por la API y se trasladan con el fixture SQL.
+    $script:sesEnCurso = New-SesionTrasladada $script:grupoBaseId "CULM1-E2E-EnCurso" $ahora.AddMinutes(-2) $ahora.AddMinutes(25)
+    $idEn = $script:sesEnCurso.id
+    $iniPas = ([datetime]::UtcNow.Date).AddDays(-1 * (Get-Random -Minimum 8 -Maximum 91)).AddHours((Get-Random -Minimum 5 -Maximum 21))
+    $script:sesPasada = New-SesionTrasladada $script:grupoBaseId "CULM1-E2E-Pasada" $iniPas $iniPas.AddHours(1)
     # CULM-001 D.1 (HU026B, SUPUESTO-D-01): sesion terminada hace 1-3 dias, DENTRO del plazo de ASISTENCIA/DIAS_LIMITE_JUSTIFICACION
     # (N=5 dias calendario). La radicacion/anulacion legitima usa esta; la rechazada por plazo usa $script:sesPasada (8-90 dias).
-    $script:sesPasadaEnPlazo = New-SesionLibre $script:grupoBaseId "CULM1-E2E-PasadaPlazo" -3 -1
+    $iniPla = ([datetime]::UtcNow.Date).AddDays(-1 * (Get-Random -Minimum 1 -Maximum 4)).AddHours((Get-Random -Minimum 5 -Maximum 21))
+    if ($iniPla.AddHours(1) -gt $ahora) { $iniPla = $iniPla.AddDays(-1) }
+    $script:sesPasadaEnPlazo = New-SesionTrasladada $script:grupoBaseId "CULM1-E2E-PasadaPlazo" $iniPla $iniPla.AddHours(1)
     $script:sesFutura = New-SesionLibre $script:grupoBaseId "CULM1-E2E-Futura" 30 300
     return "EnCurso=$idEn Pasada=$($script:sesPasada.id) PasadaEnPlazo=$($script:sesPasadaEnPlazo.id) Futura=$($script:sesFutura.id)"
 }

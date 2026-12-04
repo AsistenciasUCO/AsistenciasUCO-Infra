@@ -203,6 +203,15 @@ function New-ConfiguracionApp([string[]]$secciones) {
     $b['SERVER_PORT'] = '8080'
     if (-not $b['SPRING_PROFILES_ACTIVE']) { $b['SPRING_PROFILES_ACTIVE'] = 'local' }
     $b['SPRING_DATASOURCE_URL'] = ($b['SPRING_DATASOURCE_URL'] -replace '//(localhost|127\.0\.0\.1)(:1433)?', '//sql_server_asistencias:1433')
+    # TD-099: con APP_DB_PASSWORD en el .env de Infra (lo genera init-env; el login lo crea o sincroniza
+    # components/sqlserver/init/01-hardening-least-privilege.sql) el Backend se conecta como app_asistencias_user, que en la
+    # base solo pertenece a rol_asistencias_runtime. Sin esa clave se conserva el usuario del .env del Backend.
+    $infraEnv = Read-EnvFile (Join-Path $infraRoot '.env')
+    $claveApp = $infraEnv['APP_DB_PASSWORD']
+    if ($claveApp -and $claveApp -notmatch '^(?i)change[-_]?me') {
+        $b['SPRING_DATASOURCE_USERNAME'] = 'app_asistencias_user'
+        $b['SPRING_DATASOURCE_PASSWORD'] = $claveApp
+    }
     $b['MINIO_ENDPOINT'] = 'http://minio:9000'
     $b['CLAMAV_HOST'] = 'clamav'
     # Logs JSONL en la carpeta montada que lee Alloy (un archivo propio para distinguirlo del Backend local).
@@ -347,8 +356,8 @@ function New-ConfiguracionApp([string[]]$secciones) {
     Write-EnvGenerado (Join-Path $gen 'frontend.env') $f 'Frontend de Asistencias UCO en contenedor (asis-app)'
 
     $eventosAsignacion = $(if ($b['APP_ADAPTERS_ASSIGNMENT_EVENTS_ENABLED'] -eq 'true') { 'rabbitmq' } else { 'apagados' })
-    Write-Host ("  * Configuracion de asis-app: seguridad={0}, mensajes={1}, parametros={2}, eventos-asignacion={3}" -f `
-        $b['APP_ADAPTERS_SECURITY_PROVIDER'], $b['APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER'], $b['APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER'], $eventosAsignacion) -ForegroundColor Gray
+    Write-Host ("  * Configuracion de asis-app: seguridad={0}, mensajes={1}, parametros={2}, eventos-asignacion={3}, usuario-bd={4}" -f `
+        $b['APP_ADAPTERS_SECURITY_PROVIDER'], $b['APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER'], $b['APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER'], $eventosAsignacion, $b['SPRING_DATASOURCE_USERNAME']) -ForegroundColor Gray
 }
 
 # ---- ext-notificaciones: secretos generados, .env del servicio y BD propia (idempotente) ----

@@ -177,6 +177,17 @@ foreach ($proc in $procs) {
 }
 Write-Host "  -> $($procs.Count) procedimientos almacenados aplicados." -ForegroundColor Green
 
+# 9.5 TD-099: roles y permisos del repositorio de BD (rol_asistencias_runtime y el mapeo del usuario de aplicacion);
+# referencian tablas, vistas y SP, asi que van despues de ellos (mismo orden que deploy_schema.ps1 del repositorio de BD).
+if (Test-Path "$SchemaPath\security") {
+    Write-Host "`nAplicando Seguridad (roles y permisos de schema/security)..." -ForegroundColor Yellow
+    $securityScripts = Get-ChildItem -Path "$SchemaPath\security" -Filter "*.sql" -Recurse | Sort-Object Name
+    foreach ($sec in $securityScripts) {
+        Execute-Container-Sql -LocalFilePath $sec.FullName
+    }
+    Write-Host "  -> $($securityScripts.Count) scripts de seguridad aplicados." -ForegroundColor Green
+}
+
 # 10. Aplicar Semilla si existe en el esquema
 if (Test-Path "$SchemaPath\seed") {
     Write-Host "`nAplicando Datos Semilla Maestros (/seed)..." -ForegroundColor Yellow

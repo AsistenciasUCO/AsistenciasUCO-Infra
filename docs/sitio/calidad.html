@@ -117,15 +117,15 @@ flowchart TB
     <p>Lo que sigue pendiente es en su mayoría externo: aprovisionar el PDP compartido, los secretos de Key Vault, los <em>required checks</em> de GitHub y las pruebas de carga con réplicas. Quedan en curso la prueba viva de mensajes con MessageUcoLab y la observabilidad completa con Tempo y Grafana.</p>
 
     <h2 id="deuda">Deuda técnica</h2>
-    <p>El registro vigente y único es <code>AsistenciasUCO-Infra/docs/baseline/TECHNICAL_DEBT.md</code> (el del backend es histórico). Al 2026-11-22 tiene 124 entradas (de TD-001 a TD-126; los identificadores TD-057 y TD-058 no existen).</p>
+    <p>El registro vigente y único es <code>AsistenciasUCO-Infra/docs/baseline/TECHNICAL_DEBT.md</code> (el del backend es histórico). Al 2026-12-04 tiene 135 filas en su índice (de TD-001 a TD-129 más las TD-CULM001-*; los identificadores TD-057 y TD-058 no existen). La revisión del cierre pre-pruebas (2026-12-04) cerró lo que correspondía al equipo de Asistencia antes del período de pruebas.</p>
     <div class="dos-columnas">
       <figure class="grafica">
-        <div class="lienzo"><canvas aria-label="Estado de las 124 entradas de deuda técnica: 44 cerradas, 72 abiertas, 5 pendientes de decisión, 2 pendientes de evidencia o validación y 1 diferida" role="img" data-grafica='{"type":"doughnut","data":{"labels":["Cerradas","Abiertas","Pendientes de decisión","Pendientes de evidencia","Diferidas"],"datasets":[{"data":[44,72,5,2,1]}]},"options":{"plugins":{"legend":{"position":"bottom"}}}}'></canvas></div>
-        <figcaption>Estado de las 124 entradas, según la columna de estado del ledger (recuento del 2026-11-22).</figcaption>
+        <div class="lienzo"><canvas aria-label="Estado de las 135 entradas de deuda técnica: 69 cerradas, 61 abiertas, 2 pendientes de decisión, 2 pendientes de evidencia o validación y 1 diferida" role="img" data-grafica='{"type":"doughnut","data":{"labels":["Cerradas","Abiertas","Pendientes de decisión","Pendientes de evidencia","Diferidas"],"datasets":[{"data":[69,61,2,2,1]}]},"options":{"plugins":{"legend":{"position":"bottom"}}}}'></canvas></div>
+        <figcaption>Estado de las 135 entradas, según la columna de estado del ledger (recuento del 2026-12-04).</figcaption>
       </figure>
       <figure class="grafica">
-        <div class="lienzo"><canvas aria-label="Clasificación de la deuda abierta por su efecto en la entrega: ninguna bloquea la demostración, 3 esperan decisión, 19 son requisito de producción y 65 se pueden aplazar" role="img" data-grafica='{"type":"bar","data":{"labels":["Bloquea la demostración","Pendiente de decisión","Requisito para producción","Aplazable"],"datasets":[{"label":"Entradas","data":[0,3,19,65]}]},"options":{"indexAxis":"y","plugins":{"legend":{"display":false}},"scales":{"x":{"title":{"display":true,"text":"Entradas"}}}}}'></canvas></div>
-        <figcaption>Clasificación del ledger por efecto en la entrega (revisión del 2026-11-17; incluye TD-124; TD-125 y TD-126 se abrieron después y no bloquean). Los grupos son listas de identificadores del propio ledger, por eso su suma no coincide con las abiertas.</figcaption>
+        <div class="lienzo"><canvas aria-label="Clasificación de la deuda abierta por su efecto en la entrega: ninguna bloquea las pruebas, 13 son requisito de producción y 53 quedan para después de las pruebas" role="img" data-grafica='{"type":"bar","data":{"labels":["Bloquea las pruebas","Requisito para producción","Después de las pruebas"],"datasets":[{"label":"Entradas","data":[0,13,53]}]},"options":{"indexAxis":"y","plugins":{"legend":{"display":false}},"scales":{"x":{"title":{"display":true,"text":"Entradas"}}}}}'></canvas></div>
+        <figcaption>Clasificación del ledger por efecto en la entrega (cierre pre-pruebas del 2026-12-04). Los grupos son listas de identificadores del propio ledger, por eso su suma no coincide con las abiertas.</figcaption>
       </figure>
     </div>
     <div class="tabla-contenedor">
@@ -137,7 +137,9 @@ flowchart TB
           <tr><td>TD-110</td><td>Cookies HttpOnly con CSRF, solo si la sesión se gobierna por cookies</td><td>Requisito de producción</td></tr>
           <tr><td>TD-124</td><td>Notificaciones: autenticación entre servicios con <code>X-Api-Key</code>; falta OAuth2 con credenciales de cliente</td><td>Requisito de producción</td></tr>
           <tr><td>TD-126</td><td>Notificaciones: el token de verificación de correo vive en memoria; un reinicio entre intentos reemite y revoca el enlace previo</td><td>Abierta, no bloquea</td></tr>
-          <tr><td>TD-116 a TD-118</td><td>Cifras de pérdida por matrículas o por personas, enlace directo a decisiones pendientes y semántica de <code>esResolutorActual</code></td><td>Pendiente de decisión del responsable</td></tr>
+          <tr><td>TD-116 a TD-118</td><td>Cifras de pérdida por matrículas o por personas, enlace directo a decisiones pendientes y semántica de <code>esResolutorActual</code></td><td>Cerradas por decisión del responsable (2026-12-04)</td></tr>
+          <tr><td>TD-093</td><td>Unicidad de personas y roles en las altas de decano y coordinador (índices únicos y lectura bloqueada, migración 96)</td><td>Cerrada (2026-12-04)</td></tr>
+          <tr><td>TD-114</td><td>Código del frontend sin uso y un servicio duplicado</td><td>Después de las pruebas</td></tr>
         </tbody>
       </table>
     </div>
