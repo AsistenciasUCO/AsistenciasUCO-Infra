@@ -4,7 +4,7 @@ Fuente: `docs/pruebas-e2e-2026-11-30/HALLAZGOS.md` (secciones de detalle H-03, H
 
 Índice:
 1. Seguridad: H-03, H-73, H-74
-2. Catálogo de Parámetros: H-64, H-36
+2. Catálogo de Parámetros: H-64, H-36 y una observación nueva (caché de la consulta M2M)
 3. MessageUcoLab: H-67, H-37, H-38
 
 ---
@@ -110,6 +110,22 @@ Fuente: `docs/pruebas-e2e-2026-11-30/HALLAZGOS.md` (secciones de detalle H-03, H
 **Evidencia:** `evidencia/fase3-parametros/` (capturas f07b-abc, f07b-m5 y f07b-0).
 
 **Nota:** Asistencias agrega una defensa en su lado (si el valor no es válido usa el valor por defecto y deja una advertencia en el log), pero la validación por tipo y rango corresponde a la herramienta del catálogo, según el metadato de cada parámetro.
+
+### Observación nueva (2026-12-03) — La consulta M2M no muestra los parámetros recién asociados a un ambiente
+
+- **Severidad:** Media (un parámetro nuevo no llega a la aplicación hasta que vence o se borra la caché).
+- **Rol / caso:** Administrador, al migrar al Catálogo los parámetros de asistencia (H-35).
+
+**Pasos**
+1. Crear en el Catálogo varios parámetros nuevos de la aplicación AsistenciasUCO (pestaña Parámetros).
+2. Asociarlos al ambiente Desarrollo en estado Activo (Metadatos por ambiente) y darles valor (Metadatos).
+3. Consultar `GET /catalogo-parametros/api/v1/parametros/consulta/m2m` con la identidad M2M de la aplicación.
+
+**Esperado:** la consulta devuelve todos los parámetros nuevos con su valor.
+
+**Obtenido:** de 5 parámetros nuevos solo apareció 1 (21 parámetros en vez de 25). Los 5 tenían asociación Activa y metadato. La lista en caché `catalogo-parametros:parametros:v1:<versión>:aplicacion:<id>:ambiente:<id>` (Redis) no se invalida al crear la asociación de ambiente o el metadato; al borrar esa clave la consulta devolvió los 25. El backend de Asistencias registró para esos eventos "El Catálogo de Parámetros ya no devuelve el parámetro del evento".
+
+**Evidencia:** registros del backend (`asis-app-backend`, 2026-12-04 04:22 UTC) y del Catálogo (`ext-parametros-app`, claves `[CACHE-*]`).
 
 ---
 
