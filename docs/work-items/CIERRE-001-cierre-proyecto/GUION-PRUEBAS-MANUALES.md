@@ -59,7 +59,7 @@ Cuentas con nombre que usa `scripts/tests/verificar_datos_prueba.py` y que sirve
 
 | Cuenta | Para qué se usa en este guion |
 | :--- | :--- |
-| `hernan.valencia` | Decano de Ciencias Sociales (estudiantes de Psicología: 5) |
+| `hernan.valencia` | Decano de Ciencias Sociales (estudiantes de Psicología: 6, incluido Miguel sin grupos) |
 | `paula.zuluaga` | Decana de Ciencias de la Salud (facultad sin programas) |
 | `andres.ospina` | Decano sin facultad (debe verse el aviso de falta de facultad y no tener alcance) |
 | `lina.agudelo` | Coordinadora de Psicología (6 estudiantes) |
