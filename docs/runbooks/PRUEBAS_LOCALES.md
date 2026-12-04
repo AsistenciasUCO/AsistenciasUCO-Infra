@@ -120,6 +120,11 @@ Guion de pruebas manuales por rol para la demostración (qué cambió en el cier
   y recibe los cambios por `pulsar://pulsar-parametros:6650`. Preparación única en Seguridad y en el Catálogo: [INT-004](../work-items/INT-004-parametros-m2m-eventos/ESTADO.md) §7.
 * Si la consulta M2M devuelve `parametros: []`, revise que los metadatos del Catálogo apunten al ambiente Desarrollo
   (`00000000-0000-0000-0000-000000000011`) y que la identidad esté asociada a él (TD-127).
+* Catálogo nuevo o recreado: los parámetros del grupo `ASISTENCIA` (días límite de justificación, umbrales de alerta, margen de
+  retardo y tolerancia; la BD ya no los gobierna desde la migración 94) se siembran con
+  `python -X utf8 -I AsistenciasUCO-Infra\scripts\database\sembrar_parametros_asistencia_catalogo.py --backend-repo GestioAsistenciaBackend --db-repo GestioAsistenciaDB --limpiar-cache`.
+  Toma los valores de `GestioAsistenciaDB/schema/seed/03_parametro.sql`, es idempotente, `--simular` solo muestra lo que haría y un valor
+  distinto en el Catálogo no se pisa sin `--actualizar`.
 
 ## Auto-registro de Keycloak desactivado (laboratorio)
 
