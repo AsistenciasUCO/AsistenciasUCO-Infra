@@ -290,8 +290,8 @@ $datasourceUrl = if ($Profile -eq 'docker') {
 
 $backendContent = @"
 SPRING_DATASOURCE_URL=$datasourceUrl
-SPRING_DATASOURCE_USERNAME=sa
-SPRING_DATASOURCE_PASSWORD=$saPassword
+SPRING_DATASOURCE_USERNAME=app_asistencias_user
+SPRING_DATASOURCE_PASSWORD=$appDbPassword
 SPRING_DATASOURCE_DRIVER_CLASS_NAME=com.microsoft.sqlserver.jdbc.SQLServerDriver
 APP_DATABASE_EXPECTED_NAME=$dbName
 

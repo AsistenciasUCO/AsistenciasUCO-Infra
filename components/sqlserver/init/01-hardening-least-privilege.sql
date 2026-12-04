@@ -6,9 +6,9 @@
 --
 -- Reglas de Seguridad Institucionales UCO:
 --  1. La aplicación Spring Boot NUNCA debe conectarse como 'sa' en producción.
---  2. La aplicación solo tiene permisos para ejecutar Procedimientos Almacenados (EXECUTE).
---  3. La aplicación solo puede leer datos a través de Vistas de consulta (SELECT).
---  4. Se deniega terminantemente la manipulación directa de tablas (INSERT/UPDATE/DELETE).
+--  2. La aplicación solo ejecuta los Procedimientos Almacenados públicos que lista rol_asistencias_runtime.
+--  3. La aplicación solo lee datos a través de las vistas de consulta uv_* (SELECT).
+--  4. Sin permisos de manipulación directa de tablas (INSERT/UPDATE/DELETE) ni DDL.
 -- ==============================================================================
 
 USE [master];
@@ -64,37 +64,37 @@ BEGIN
 END
 GO
 
--- 4. Crear Rol de Aplicación para Ejecución y Consulta Controlada
-IF NOT EXISTS (SELECT name FROM sys.database_principals WHERE name = N'db_app_executor' AND type = 'R')
+-- 4. TD-099 (2026-12-04): el usuario de aplicacion queda SOLO en rol_asistencias_runtime, el rol curado del repositorio de
+-- BD (schema/security/rol_asistencias_runtime*.sql: EXEC de los SP publicos y SELECT de las vistas uv_*, con DENY de los
+-- nucleos internos). El rol amplio anterior db_app_executor (GRANT EXECUTE y GRANT SELECT sobre toda la base) se retira.
+-- El mismo mapeo lo repite schema/security/zzz_usuario_aplicacion_runtime.sql en cada despliegue del esquema.
+IF DATABASE_PRINCIPAL_ID(N'rol_asistencias_runtime') IS NULL
 BEGIN
-    CREATE ROLE [db_app_executor];
-    PRINT 'Rol de base de datos [db_app_executor] creado.';
+    PRINT 'AVISO: rol_asistencias_runtime no existe todavia (despliegue primero el esquema del repositorio de BD).';
+END
+ELSE IF DATABASE_PRINCIPAL_ID(N'app_asistencias_user') IS NOT NULL
+   AND IS_ROLEMEMBER(N'rol_asistencias_runtime', N'app_asistencias_user') = 0
+BEGIN
+    ALTER ROLE [rol_asistencias_runtime] ADD MEMBER [app_asistencias_user];
+    PRINT 'Usuario [app_asistencias_user] agregado a rol_asistencias_runtime.';
 END
 GO
 
--- 5. Asignar Permisos Estrictos al Rol
--- A. Permitir ejecución de Procedimientos Almacenados
-GRANT EXECUTE TO [db_app_executor];
-
--- B. Permitir lectura en Vistas y Funciones
-GRANT SELECT TO [db_app_executor];
-
--- C. DENEGAR explícitamente modificación directa de tablas físicas (Zero Direct Table Mutations)
-DENY INSERT TO [db_app_executor];
-DENY UPDATE TO [db_app_executor];
-DENY DELETE TO [db_app_executor];
-
--- D. DENEGAR operaciones DDL (prohibido alterar estructuras desde la aplicación)
-DENY ALTER TO [db_app_executor];
-DENY CREATE TABLE TO [db_app_executor];
-
--- 6. Asignar el usuario de aplicación al rol seguro (si existe)
-IF EXISTS (SELECT name FROM sys.database_principals WHERE name = N'app_asistencias_user')
-    ALTER ROLE [db_app_executor] ADD MEMBER [app_asistencias_user];
+IF DATABASE_PRINCIPAL_ID(N'db_app_executor') IS NOT NULL
+BEGIN
+    IF DATABASE_PRINCIPAL_ID(N'app_asistencias_user') IS NOT NULL AND IS_ROLEMEMBER(N'db_app_executor', N'app_asistencias_user') = 1
+        ALTER ROLE [db_app_executor] DROP MEMBER [app_asistencias_user];
+    IF NOT EXISTS (SELECT 1 FROM sys.database_role_members m
+                   WHERE m.role_principal_id = DATABASE_PRINCIPAL_ID(N'db_app_executor'))
+    BEGIN
+        DROP ROLE [db_app_executor];
+        PRINT 'Rol amplio [db_app_executor] retirado (TD-099).';
+    END
+END
 GO
 
 PRINT '==============================================================================';
 PRINT 'Hardening de mínimo privilegio completado: [app_asistencias_user] configurado.';
-PRINT 'Permisos: EXECUTE (SPs) = GRANT, SELECT (Vistas) = GRANT, INSERT/UPDATE/DELETE = DENY.';
+PRINT 'Permisos: los de rol_asistencias_runtime (EXEC de SP publicos y SELECT de vistas uv_*); sin DML directo ni DDL.';
 PRINT '==============================================================================';
 GO
