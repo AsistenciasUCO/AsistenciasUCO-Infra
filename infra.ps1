@@ -118,6 +118,8 @@ function Show-Help {
     Write-Host ""
     Write-Host "2. BASE DE DATOS (SQL Server 2022+):" -ForegroundColor Yellow
     Write-Host "  db-deploy        Compila el esquema DDL relacional (tablas, funciones, vistas, SPs)." -ForegroundColor White
+    Write-Host "                   Sobre una BD con datos, aplicar ANTES las migraciones (GestioAsistenciaDB\scripts\migrar.ps1);" -ForegroundColor White
+    Write-Host "                   en el laboratorio use 'datos-prueba cargar', que ya respeta ese orden (TD-081)." -ForegroundColor White
     Write-Host "  db-seed          Restablece la semilla limpia institucional (11 usuarios canonicos)." -ForegroundColor White
     Write-Host "  reload-db        Compila esquema DDL y restablece la semilla limpia en un solo paso." -ForegroundColor White
     Write-Host "  db-test          Ejecuta la suite transaccional de pruebas de BD (test_suite.sql)." -ForegroundColor White
@@ -341,6 +343,8 @@ switch ($Command.ToLowerInvariant()) {
     }
 
     "db-deploy" {
+        # TD-081: sobre una BD con datos, las migraciones (scripts/migrar.ps1 del repo de BD) van antes del despliegue del esquema;
+        # algunas recrean SP con el texto de su epoca y, en otro orden, pisarian objetos mas nuevos.
         Invoke-TargetScript (Join-Path $infraRoot "components\sqlserver\scripts\deploy-schema.ps1")
     }
 
