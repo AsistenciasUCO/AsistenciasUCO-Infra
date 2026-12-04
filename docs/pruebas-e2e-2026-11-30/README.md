@@ -1,7 +1,7 @@
 # Campaña E2E por roles (2026-11-30) y correcciones (2026-12-01)
 
-- `HALLAZGOS.md`: los 78 hallazgos, con su estado al 2026-12-03 (tras mezclar BD #181/#182, Backend #196, Frontend #182
-  e Infra #82), el detalle de cada uno y las verificaciones en laboratorio del 2026-12-02 y 2026-12-03.
+- `HALLAZGOS.md`: los 78 hallazgos, con su estado al 2026-12-04 (tras mezclar BD #181/#182/#183, Backend #196/#197, Frontend
+  #182/#183 e Infra #82/#83), el detalle de cada uno y las verificaciones en laboratorio del 2026-12-02 y 2026-12-03.
 - `PENDIENTES-2026-12-01.pdf`: los pendientes por equipo después de mezclar las correcciones (BD #177, Backend #193, Infra #79, Frontend #175).
 - `PLAN.md`: el plan de la campaña.
 - `resultados/`: lo obtenido por rol y por fase, más la revalidación de las correcciones (`revalidacion.md`).
