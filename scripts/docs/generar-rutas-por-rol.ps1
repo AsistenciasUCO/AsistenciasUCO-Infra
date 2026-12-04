@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Genera o valida la matriz documental de rutas por rol desde access-catalog.json.
 

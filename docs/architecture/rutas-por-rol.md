@@ -5,17 +5,17 @@
 > **Generador:** `scripts/docs/generar-rutas-por-rol.ps1` (F-ADM-020)
 
 Este documento detalla todas las rutas expuestas por la API REST de Asistencias UCO,
-sus mÃ©todos HTTP permitidos, roles con acceso y polÃ­ticas de propiedad o Ã¡mbito (*ownership*).
+sus métodos HTTP permitidos, roles con acceso y políticas de propiedad o ámbito (*ownership*).
 
 ## Resumen General
 
-- **Total de Endpoints Protegidos:** 206
-- **Total de Endpoints Exentos (PÃºblicos / Webhook):** 5
+- **Total de Endpoints Protegidos:** 207
+- **Total de Endpoints Exentos (Públicos / Webhook):** 6
 - **Roles Definidos:** ADMINISTRADOR, DECANO, COORDINADOR, DOCENTE, ESTUDIANTE
 
 ## Perfiles Funcionales
 
-| Perfil | Roles Asociados | DescripciÃ³n |
+| Perfil | Roles Asociados | Descripción |
 | :--- | :--- | :--- |
 | **Administración institucional** | `ADMINISTRADOR` | Gestión institucional: facultades, decanos, parámetros, períodos, auditoría y cierre masivo. |
 | **Decanatura** | `DECANO` | Consulta y gestión de la facultad: coordinadores, programas, estructura, estudiantes, cronograma y plan de estudio. |
@@ -23,38 +23,38 @@ sus mÃ©todos HTTP permitidos, roles con acceso y polÃ­ticas de propiedad o �
 | **Docencia** | `DOCENTE` | Grupos y horarios propios, sesiones (UTC v1/v2), registro de asistencia y atención de reclamos. |
 | **Estudiantes** | `ESTUDIANTE` | Materias, sesiones y asistencias propias, solicitudes de revisión y soportes. |
 
-## CatÃ¡logo de Rutas por Rol
+## Catálogo de Rutas por Rol
 
-### Rol: ADMINISTRADOR (73)
+### Rol: ADMINISTRADOR (74)
 
-| MÃ©todo | Ruta | Tipo de Acceso | Ãmbito / Ownership |
+| Método | Ruta | Tipo de Acceso | Ámbito / Ownership |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/admin/areas` | ROLES | â€” |
+| `GET` | `/api/v1/admin/areas` | ROLES | — |
 | `GET` | `/api/v1/admin/asignaturas` | ROLES | HU143: asignaturas de la institucion del administrador; el ambito lo fuerza el procedimiento almacenado. |
 | `GET` | `/api/v1/admin/auditoria` | ROLES | HU172: rastro de auditoria de la institucion; solo lectura, rango maximo de 90 dias; el procedimiento almacenado exige el perfil ADMINISTRADOR. |
 | `GET` | `/api/v1/admin/categorias-justificacion` | ROLES | Catalogo definido por el sistema, solo lectura para el ADMINISTRADOR; no se administra desde la plataforma. |
-| `POST` | `/api/v1/admin/cierre-masivo` | ROLES | â€” |
-| `GET` | `/api/v1/admin/cierre-masivo/historial` | ROLES | â€” |
-| `GET` | `/api/v1/admin/comparativa-facultades` | ROLES | â€” |
-| `GET` | `/api/v1/admin/decanos` | ROLES | â€” |
-| `POST` | `/api/v1/admin/decanos` | ROLES | â€” |
+| `POST` | `/api/v1/admin/cierre-masivo` | ROLES | — |
+| `GET` | `/api/v1/admin/cierre-masivo/historial` | ROLES | — |
+| `GET` | `/api/v1/admin/comparativa-facultades` | ROLES | — |
+| `GET` | `/api/v1/admin/decanos` | ROLES | — |
+| `POST` | `/api/v1/admin/decanos` | ROLES | — |
 | `PUT` | `/api/v1/admin/decanos/{id}/identidad` | ROLES | HU159: el administrador corrige documento, nombres y apellidos del decano (motivo obligatorio, auditado); la jerarquia la fuerza el SP. |
-| `PATCH` | `/api/v1/admin/decanos/{id}/toggle` | ROLES | â€” |
+| `PATCH` | `/api/v1/admin/decanos/{id}/toggle` | ROLES | — |
 | `GET` | `/api/v1/admin/docentes` | ROLES | HU136: docentes con vinculo activo en las facultades de la institucion del administrador (el ambito lo fuerza el procedimiento almacenado); solo consulta. |
 | `GET` | `/api/v1/admin/estados` | ROLES | HU155: estados de solicitudes y del estudiante en el grupo; catalogos base de solo consulta (regla de John 2026-11-04). |
 | `GET` | `/api/v1/admin/estudiantes` | ROLES | HU157: estudiantes de la institucion del administrador; el ambito lo fuerza el procedimiento almacenado. |
 | `GET` | `/api/v1/admin/estudiantes/{estudianteId}/historial` | ROLES | HU157: estudiantes de la institucion del administrador; el ambito lo fuerza el procedimiento almacenado. |
 | `PUT` | `/api/v1/admin/estudiantes/{idEstudiante}/identidad` | ROLES | CULM-001 D.4 (HU156, OBS-6): el administrador corrige la identidad del estudiante de un programa de su institucion (motivo obligatorio, auditado); la jerarquia la fuerza usp_corregir_identidad_usuario. |
 | `POST` | `/api/v1/admin/estudiantes/admision` | ROLES | CULM-001 D.4 (HU156): el administrador admite estudiantes en un programa de su institucion sin matricularlos; usp_admitir_estudiante valida RBAC, ambito, unicidad, correo institucional y clave inicial. |
-| `GET` | `/api/v1/admin/facultades` | ROLES | â€” |
-| `POST` | `/api/v1/admin/facultades` | ROLES | â€” |
-| `PUT` | `/api/v1/admin/facultades/{id}` | ROLES | â€” |
-| `PATCH` | `/api/v1/admin/facultades/{id}/estado` | ROLES | â€” |
+| `GET` | `/api/v1/admin/facultades` | ROLES | — |
+| `POST` | `/api/v1/admin/facultades` | ROLES | — |
+| `PUT` | `/api/v1/admin/facultades/{id}` | ROLES | — |
+| `PATCH` | `/api/v1/admin/facultades/{id}/estado` | ROLES | — |
 | `GET` | `/api/v1/admin/festivos` | ROLES | CULM-001 B.1: catalogo nacional de dias festivos de solo consulta; el procedimiento almacenado exige el perfil ADMINISTRADOR. |
 | `POST` | `/api/v1/admin/festivos/{anio}/recarga` | ROLES | CULM-001 B.1: recarga nacional de festivos; la aplicacion a sesiones se limita a los grupos de la institucion del administrador (SP). |
 | `GET` | `/api/v1/admin/festivos/{anio}/sesiones-con-asistencia` | ROLES | CULM-001 B.1: solo grupos de la institucion del administrador (SP). |
-| `GET` | `/api/v1/admin/indicadores` | ROLES | â€” |
-| `GET` | `/api/v1/admin/instituciones` | ROLES | â€” |
+| `GET` | `/api/v1/admin/indicadores` | ROLES | — |
+| `GET` | `/api/v1/admin/instituciones` | ROLES | — |
 | `GET` | `/api/v1/admin/motivos-cancelacion-sesion` | ROLES | Catalogo definido por el sistema, solo lectura para el ADMINISTRADOR; no se administra desde la plataforma. |
 | `GET` | `/api/v1/admin/notificaciones/cola` | ROLES | NOTIF-002B/TD-069: gestion de correos institucionales; el SP exige el perfil ADMINISTRADOR y el cuerpo no expone direcciones de destinatarios. |
 | `POST` | `/api/v1/admin/notificaciones/cola/{id}/reintentar` | ROLES | NOTIF-002B/TD-069: gestion de correos institucionales; el SP exige el perfil ADMINISTRADOR y el cuerpo no expone direcciones de destinatarios. |
@@ -64,22 +64,22 @@ sus mÃ©todos HTTP permitidos, roles con acceso y polÃ­ticas de propiedad o �
 | `PATCH` | `/api/v1/admin/notificaciones/plantillas/{tipo}/versiones/{version}/activar` | ROLES | NOTIF-002B/TD-069: gestion de correos institucionales; el SP exige el perfil ADMINISTRADOR y el cuerpo no expone direcciones de destinatarios. |
 | `POST` | `/api/v1/admin/notificaciones/plantillas/{tipo}/vista-previa` | ROLES | NOTIF-002B/TD-069: gestion de correos institucionales; el SP exige el perfil ADMINISTRADOR y el cuerpo no expone direcciones de destinatarios. |
 | `POST` | `/api/v1/admin/notificaciones/prueba` | ROLES | NOTIF-002B/TD-069: gestion de correos institucionales; el SP exige el perfil ADMINISTRADOR y el cuerpo no expone direcciones de destinatarios. |
-| `GET` | `/api/v1/admin/parametros` | ROLES | â€” |
-| `PUT` | `/api/v1/admin/parametros/{id}` | ROLES | â€” |
-| `GET` | `/api/v1/admin/parametros/{id}/cambios` | ROLES | â€” |
+| `GET` | `/api/v1/admin/parametros` | ROLES | — |
+| `PUT` | `/api/v1/admin/parametros/{id}` | ROLES | — |
+| `GET` | `/api/v1/admin/parametros/{id}/cambios` | ROLES | — |
 | `GET` | `/api/v1/admin/periodos-academicos` | ROLES | CULM-001 D.9-a: periodos de la institucion del administrador; el perfil y la institucion los fuerza usp_consultar_periodos_academicos_paginado. |
-| `POST` | `/api/v1/admin/periodos-academicos` | ROLES | â€” |
-| `DELETE` | `/api/v1/admin/periodos-academicos/{id}` | ROLES | â€” |
-| `PUT` | `/api/v1/admin/periodos-academicos/{id}` | ROLES | â€” |
+| `POST` | `/api/v1/admin/periodos-academicos` | ROLES | — |
+| `DELETE` | `/api/v1/admin/periodos-academicos/{id}` | ROLES | — |
+| `PUT` | `/api/v1/admin/periodos-academicos/{id}` | ROLES | — |
 | `GET` | `/api/v1/admin/periodos-academicos/{idPeriodo}/recesos` | ROLES | DEC-081: dias de receso del periodo de la institucion del administrador; el ambito lo fuerza usp_consultar_recesos_periodo. |
 | `POST` | `/api/v1/admin/periodos-academicos/{idPeriodo}/recesos` | ROLES | DEC-081: usp_crear_receso_academico exige ADMINISTRADOR de la institucion del periodo. |
 | `DELETE` | `/api/v1/admin/periodos-academicos/{idPeriodo}/recesos/{idReceso}` | ROLES | DEC-081: usp_retirar_receso_academico exige ADMINISTRADOR de la institucion del periodo. |
 | `GET` | `/api/v1/admin/programas` | ROLES | CULM-001 D.4: programas activos de la institucion del administrador (usp_consultar_programas_institucion_paginado, paginado). |
-| `GET` | `/api/v1/admin/tendencia-ausentismo` | ROLES | â€” |
-| `GET` | `/api/v1/admin/tipos-programa` | ROLES | â€” |
+| `GET` | `/api/v1/admin/tendencia-ausentismo` | ROLES | — |
+| `GET` | `/api/v1/admin/tipos-programa` | ROLES | — |
 | `GET` | `/api/v1/archivos/{fileId}` | AUTHENTICATED | Propietario del soporte: un no propietario recibe 404 (resuelto en Application). |
 | `POST` | `/api/v1/asistencias/consultas/grupo` | ROLES | Docente titular del grupo de la sesion; el estudiante solo sus propias asistencias/revisiones. |
-| `GET` | `/api/v1/auth/me` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/auth/me` | AUTHENTICATED | — |
 | `GET` | `/api/v1/categorias-justificacion` | AUTHENTICATED | HU005/HU016: catalogo base de solo consulta (motivos para justificar una inasistencia); sin datos personales. |
 | `GET` | `/api/v1/configuracion/identidad` | AUTHENTICATED | HU159: indica si la correccion del documento esta habilitada (parametro IDENTIDAD.PERMITIR_CORREGIR_DOCUMENTO); sin datos personales. |
 | `GET` | `/api/v1/configuracion/registro-estudiante` | ROLES | Configuracion publica del registro manual (dominio institucional vigente); sin datos personales. DEC-073: ADMINISTRADOR y DECANO la leen para validar el correo del personal que dan de alta. |
@@ -93,23 +93,24 @@ sus mÃ©todos HTTP permitidos, roles con acceso y polÃ­ticas de propiedad o �
 | `POST` | `/api/v1/identidad/cuentas/acceso/consultas` | ROLES | Alcance en Application (AccesoCuentaService): administrador cualquiera; decano coordinadores, docentes y estudiantes de su facultad; coordinador docentes y estudiantes de su programa. Nunca asigna DECANO ni ADMINISTRADOR. |
 | `POST` | `/api/v1/identidad/cuentas/acceso/reconciliaciones` | ROLES | Alcance en Application (AccesoCuentaService): administrador cualquiera; decano coordinadores, docentes y estudiantes de su facultad; coordinador docentes y estudiantes de su programa. Nunca asigna DECANO ni ADMINISTRADOR. |
 | `POST` | `/api/v1/identidad/cuentas/activacion/reenvios` | ROLES | IDENT-002: alcance en Application (InstitutionalScopePort.canGestionarCuenta: administrador cualquiera; decano coordinadores, docentes y estudiantes de su facultad; coordinador docentes y estudiantes de su programa) y en el SP (perfil, cuenta sin activar ACT_002, espera VCE_003). |
-| `GET` | `/api/v1/jornadas-programa` | AUTHENTICATED | â€” |
-| `GET` | `/api/v1/modalidades-programa` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/jornadas-programa` | AUTHENTICATED | — |
+| `GET` | `/api/v1/modalidades-programa` | AUTHENTICATED | — |
 | `POST` | `/api/v1/realtime/emit` | ROLES | Diagnostico: emite un tipo del catalogo con audiencia de la politica y payload JSON validados (CULM-001 D.9-c, F-TRX-016). |
 | `GET` | `/api/v1/realtime/status` | ROLES | Diagnostico del canal; solo ADMINISTRADOR (CULM-001 D.9-c, F-TRX-016). |
 | `GET` | `/api/v1/realtime/stream` | AUTHENTICATED | Ambito al suscribirse (SP): docente titular, estudiante con matricula activa, coordinador o decano con ambito sobre el grupo, administrador de la institucion; entrega por tipo segun RealtimeAudienciaPolicy. |
+| `GET` | `/api/v1/realtime/stream/usuario` | AUTHENTICATED | Canal del propio usuario autenticado (REDIS-001, TD-084): eventos donde es destinatario y solicitudes de sesion de grupos con titularidad o ambito (SP de audiencia por grupo); sin parametros de otro usuario. |
 | `GET` | `/api/v1/sesiones/{sesionId}` | AUTHENTICATED | Docente titular, estudiante matriculado, coordinador del programa o decano de la facultad del grupo de la sesion (Application, InstitutionalScopePort); cualquier otro solicitante recibe 403. |
-| `GET` | `/api/v1/tipos-identificacion` | AUTHENTICATED | â€” |
-| `GET` | `/api/v1/tipos-programa` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/tipos-identificacion` | AUTHENTICATED | — |
+| `GET` | `/api/v1/tipos-programa` | AUTHENTICATED | — |
 | `GET` | `/api/v1/usuarios/perfil` | AUTHENTICATED | Solo el perfil del usuario autenticado; el procedimiento almacenado lee el ejecutor. |
 
-### Rol: DECANO (48)
+### Rol: DECANO (49)
 
-| MÃ©todo | Ruta | Tipo de Acceso | Ãmbito / Ownership |
+| Método | Ruta | Tipo de Acceso | Ámbito / Ownership |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/admin/areas` | ROLES | â€” |
+| `GET` | `/api/v1/admin/areas` | ROLES | — |
 | `GET` | `/api/v1/archivos/{fileId}` | AUTHENTICATED | Propietario del soporte: un no propietario recibe 404 (resuelto en Application). |
-| `GET` | `/api/v1/auth/me` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/auth/me` | AUTHENTICATED | — |
 | `GET` | `/api/v1/categorias-justificacion` | AUTHENTICATED | HU005/HU016: catalogo base de solo consulta (motivos para justificar una inasistencia); sin datos personales. |
 | `GET` | `/api/v1/configuracion/identidad` | AUTHENTICATED | HU159: indica si la correccion del documento esta habilitada (parametro IDENTIDAD.PERMITIR_CORREGIR_DOCUMENTO); sin datos personales. |
 | `GET` | `/api/v1/configuracion/registro-estudiante` | ROLES | Configuracion publica del registro manual (dominio institucional vigente); sin datos personales. DEC-073: ADMINISTRADOR y DECANO la leen para validar el correo del personal que dan de alta. |
@@ -148,22 +149,23 @@ sus mÃ©todos HTTP permitidos, roles con acceso y polÃ­ticas de propiedad o �
 | `POST` | `/api/v1/identidad/cuentas/acceso/consultas` | ROLES | Alcance en Application (AccesoCuentaService): administrador cualquiera; decano coordinadores, docentes y estudiantes de su facultad; coordinador docentes y estudiantes de su programa. Nunca asigna DECANO ni ADMINISTRADOR. |
 | `POST` | `/api/v1/identidad/cuentas/acceso/reconciliaciones` | ROLES | Alcance en Application (AccesoCuentaService): administrador cualquiera; decano coordinadores, docentes y estudiantes de su facultad; coordinador docentes y estudiantes de su programa. Nunca asigna DECANO ni ADMINISTRADOR. |
 | `POST` | `/api/v1/identidad/cuentas/activacion/reenvios` | ROLES | IDENT-002: alcance en Application (InstitutionalScopePort.canGestionarCuenta: administrador cualquiera; decano coordinadores, docentes y estudiantes de su facultad; coordinador docentes y estudiantes de su programa) y en el SP (perfil, cuenta sin activar ACT_002, espera VCE_003). |
-| `GET` | `/api/v1/jornadas-programa` | AUTHENTICATED | â€” |
-| `GET` | `/api/v1/modalidades-programa` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/jornadas-programa` | AUTHENTICATED | — |
+| `GET` | `/api/v1/modalidades-programa` | AUTHENTICATED | — |
 | `GET` | `/api/v1/realtime/stream` | AUTHENTICATED | Ambito al suscribirse (SP): docente titular, estudiante con matricula activa, coordinador o decano con ambito sobre el grupo, administrador de la institucion; entrega por tipo segun RealtimeAudienciaPolicy. |
+| `GET` | `/api/v1/realtime/stream/usuario` | AUTHENTICATED | Canal del propio usuario autenticado (REDIS-001, TD-084): eventos donde es destinatario y solicitudes de sesion de grupos con titularidad o ambito (SP de audiencia por grupo); sin parametros de otro usuario. |
 | `GET` | `/api/v1/sesiones/{sesionId}` | AUTHENTICATED | Docente titular, estudiante matriculado, coordinador del programa o decano de la facultad del grupo de la sesion (Application, InstitutionalScopePort); cualquier otro solicitante recibe 403. |
-| `GET` | `/api/v1/tipos-identificacion` | AUTHENTICATED | â€” |
-| `GET` | `/api/v1/tipos-programa` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/tipos-identificacion` | AUTHENTICATED | — |
+| `GET` | `/api/v1/tipos-programa` | AUTHENTICATED | — |
 | `GET` | `/api/v1/usuarios/perfil` | AUTHENTICATED | Solo el perfil del usuario autenticado; el procedimiento almacenado lee el ejecutor. |
 
-### Rol: COORDINADOR (72)
+### Rol: COORDINADOR (73)
 
-| MÃ©todo | Ruta | Tipo de Acceso | Ãmbito / Ownership |
+| Método | Ruta | Tipo de Acceso | Ámbito / Ownership |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/admin/areas` | ROLES | â€” |
+| `GET` | `/api/v1/admin/areas` | ROLES | — |
 | `GET` | `/api/v1/archivos/{fileId}` | AUTHENTICATED | Propietario del soporte: un no propietario recibe 404 (resuelto en Application). |
 | `POST` | `/api/v1/asistencias/consultas/grupo` | ROLES | Docente titular del grupo de la sesion; el estudiante solo sus propias asistencias/revisiones. |
-| `GET` | `/api/v1/auth/me` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/auth/me` | AUTHENTICATED | — |
 | `GET` | `/api/v1/categorias-justificacion` | AUTHENTICATED | HU005/HU016: catalogo base de solo consulta (motivos para justificar una inasistencia); sin datos personales. |
 | `GET` | `/api/v1/configuracion/identidad` | AUTHENTICATED | HU159: indica si la correccion del documento esta habilitada (parametro IDENTIDAD.PERMITIR_CORREGIR_DOCUMENTO); sin datos personales. |
 | `GET` | `/api/v1/configuracion/registro-estudiante` | ROLES | Configuracion publica del registro manual (dominio institucional vigente); sin datos personales. DEC-073: ADMINISTRADOR y DECANO la leen para validar el correo del personal que dan de alta. |
@@ -225,22 +227,23 @@ sus mÃ©todos HTTP permitidos, roles con acceso y polÃ­ticas de propiedad o �
 | `POST` | `/api/v1/identidad/cuentas/acceso/consultas` | ROLES | Alcance en Application (AccesoCuentaService): administrador cualquiera; decano coordinadores, docentes y estudiantes de su facultad; coordinador docentes y estudiantes de su programa. Nunca asigna DECANO ni ADMINISTRADOR. |
 | `POST` | `/api/v1/identidad/cuentas/acceso/reconciliaciones` | ROLES | Alcance en Application (AccesoCuentaService): administrador cualquiera; decano coordinadores, docentes y estudiantes de su facultad; coordinador docentes y estudiantes de su programa. Nunca asigna DECANO ni ADMINISTRADOR. |
 | `POST` | `/api/v1/identidad/cuentas/activacion/reenvios` | ROLES | IDENT-002: alcance en Application (InstitutionalScopePort.canGestionarCuenta: administrador cualquiera; decano coordinadores, docentes y estudiantes de su facultad; coordinador docentes y estudiantes de su programa) y en el SP (perfil, cuenta sin activar ACT_002, espera VCE_003). |
-| `GET` | `/api/v1/jornadas-programa` | AUTHENTICATED | â€” |
-| `GET` | `/api/v1/modalidades-programa` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/jornadas-programa` | AUTHENTICATED | — |
+| `GET` | `/api/v1/modalidades-programa` | AUTHENTICATED | — |
 | `GET` | `/api/v1/realtime/stream` | AUTHENTICATED | Ambito al suscribirse (SP): docente titular, estudiante con matricula activa, coordinador o decano con ambito sobre el grupo, administrador de la institucion; entrega por tipo segun RealtimeAudienciaPolicy. |
+| `GET` | `/api/v1/realtime/stream/usuario` | AUTHENTICATED | Canal del propio usuario autenticado (REDIS-001, TD-084): eventos donde es destinatario y solicitudes de sesion de grupos con titularidad o ambito (SP de audiencia por grupo); sin parametros de otro usuario. |
 | `GET` | `/api/v1/sesiones/{sesionId}` | AUTHENTICATED | Docente titular, estudiante matriculado, coordinador del programa o decano de la facultad del grupo de la sesion (Application, InstitutionalScopePort); cualquier otro solicitante recibe 403. |
-| `GET` | `/api/v1/tipos-identificacion` | AUTHENTICATED | â€” |
-| `GET` | `/api/v1/tipos-programa` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/tipos-identificacion` | AUTHENTICATED | — |
+| `GET` | `/api/v1/tipos-programa` | AUTHENTICATED | — |
 | `GET` | `/api/v1/usuarios/perfil` | AUTHENTICATED | Solo el perfil del usuario autenticado; el procedimiento almacenado lee el ejecutor. |
 
-### Rol: DOCENTE (64)
+### Rol: DOCENTE (65)
 
-| MÃ©todo | Ruta | Tipo de Acceso | Ãmbito / Ownership |
+| Método | Ruta | Tipo de Acceso | Ámbito / Ownership |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/archivos/{fileId}` | AUTHENTICATED | Propietario del soporte: un no propietario recibe 404 (resuelto en Application). |
 | `POST` | `/api/v1/asistencias/consultas/grupo` | ROLES | Docente titular del grupo de la sesion; el estudiante solo sus propias asistencias/revisiones. |
 | `POST` | `/api/v1/asistencias/lote` | ROLES | Docente titular del grupo de la sesion; el estudiante solo sus propias asistencias/revisiones. |
-| `GET` | `/api/v1/auth/me` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/auth/me` | AUTHENTICATED | — |
 | `GET` | `/api/v1/categorias-justificacion` | AUTHENTICATED | HU005/HU016: catalogo base de solo consulta (motivos para justificar una inasistencia); sin datos personales. |
 | `GET` | `/api/v1/configuracion/identidad` | AUTHENTICATED | HU159: indica si la correccion del documento esta habilitada (parametro IDENTIDAD.PERMITIR_CORREGIR_DOCUMENTO); sin datos personales. |
 | `GET` | `/api/v1/configuracion/reclamos` | ROLES | CULM-001 D.2 (HU015): configuración institucional del formulario de reclamos (tope de soportes, tamaño y tipos de archivo, límite de subidas, días del plazo); sin datos personales, el procedimiento almacenado valida el rol. |
@@ -273,10 +276,11 @@ sus mÃ©todos HTTP permitidos, roles con acceso y polÃ­ticas de propiedad o �
 | `POST` | `/api/v1/grupos/{grupoId}/matricula-qr/rotacion` | ROLES | Docente titular del grupo (Application + SP: RBAC DOCENTE y titularidad); el token solo viaja en la respuesta y en el SSE del titular. |
 | `GET` | `/api/v1/grupos/{grupoId}/programas` | ROLES | CULM-001 B2NM: titular del grupo o coordinador/decano con ambito sobre algun programa del grupo; lo fuerza usp_consultar_programas_grupo. |
 | `GET` | `/api/v1/grupos/{grupoId}/reportes/asistencia-excel` | ROLES | DOCENTE solo grupos propios, COORDINADOR solo de su programa (Application + SP). |
-| `GET` | `/api/v1/jornadas-programa` | AUTHENTICATED | â€” |
-| `GET` | `/api/v1/modalidades-programa` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/jornadas-programa` | AUTHENTICATED | — |
+| `GET` | `/api/v1/modalidades-programa` | AUTHENTICATED | — |
 | `GET` | `/api/v1/realtime/stream` | AUTHENTICATED | Ambito al suscribirse (SP): docente titular, estudiante con matricula activa, coordinador o decano con ambito sobre el grupo, administrador de la institucion; entrega por tipo segun RealtimeAudienciaPolicy. |
-| `POST` | `/api/v1/sesiones` | ROLES | â€” |
+| `GET` | `/api/v1/realtime/stream/usuario` | AUTHENTICATED | Canal del propio usuario autenticado (REDIS-001, TD-084): eventos donde es destinatario y solicitudes de sesion de grupos con titularidad o ambito (SP de audiencia por grupo); sin parametros de otro usuario. |
+| `POST` | `/api/v1/sesiones` | ROLES | — |
 | `GET` | `/api/v1/sesiones/{sesionId}` | AUTHENTICATED | Docente titular, estudiante matriculado, coordinador del programa o decano de la facultad del grupo de la sesion (Application, InstitutionalScopePort); cualquier otro solicitante recibe 403. |
 | `PATCH` | `/api/v1/sesiones/{sesionId}` | ROLES | Docente titular del grupo/sesion: validado en Application (InstitutionalScopePort). |
 | `PUT` | `/api/v1/sesiones/{sesionId}` | ROLES | Docente titular del grupo/sesion: validado en Application (InstitutionalScopePort). |
@@ -287,8 +291,8 @@ sus mÃ©todos HTTP permitidos, roles con acceso y polÃ­ticas de propiedad o �
 | `POST` | `/api/v1/sesiones/consultas` | ROLES | Docente titular del grupo/sesion: validado en Application (InstitutionalScopePort). |
 | `GET` | `/api/v1/sesiones/grupo/{grupoId}` | ROLES | Docente titular del grupo/sesion: validado en Application (InstitutionalScopePort). |
 | `POST` | `/api/v1/sesiones/grupo/{grupoId}/generacion` | ROLES | Docente titular del grupo/sesion: validado en Application (InstitutionalScopePort). |
-| `GET` | `/api/v1/tipos-identificacion` | AUTHENTICATED | â€” |
-| `GET` | `/api/v1/tipos-programa` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/tipos-identificacion` | AUTHENTICATED | — |
+| `GET` | `/api/v1/tipos-programa` | AUTHENTICATED | — |
 | `GET` | `/api/v1/tomas/{tomaId}/asistencias` | ROLES | CULM-001 B.2: docente titular de la sesion de la toma (Application + SP). |
 | `POST` | `/api/v1/tomas/{tomaId}/asistencias` | ROLES | CULM-001 B.2: docente titular de la sesion de la toma (Application + SP). |
 | `POST` | `/api/v1/tomas/{tomaId}/cierre` | ROLES | CULM-001 B.2: docente titular de la sesion de la toma (Application + SP). |
@@ -297,19 +301,19 @@ sus mÃ©todos HTTP permitidos, roles con acceso y polÃ­ticas de propiedad o �
 | `POST` | `/api/v1/tomas/{tomaId}/qr` | ROLES | CULM-001 B.2: docente titular de la sesion de la toma; el token solo viaja en la respuesta y en el SSE del titular. |
 | `POST` | `/api/v1/tomas/{tomaId}/qr/rotacion` | ROLES | CULM-001 B.2: docente titular de la sesion de la toma; el token solo viaja en la respuesta y en el SSE del titular. |
 | `GET` | `/api/v1/usuarios/perfil` | AUTHENTICATED | Solo el perfil del usuario autenticado; el procedimiento almacenado lee el ejecutor. |
-| `POST` | `/api/v2/sesiones` | ROLES | â€” |
+| `POST` | `/api/v2/sesiones` | ROLES | — |
 | `GET` | `/api/v2/sesiones/{sesionId}` | ROLES | Docente titular del grupo/sesion: validado en Application (InstitutionalScopePort) y en usp_*_sesion_v2. |
 | `PATCH` | `/api/v2/sesiones/{sesionId}` | ROLES | Docente titular del grupo/sesion: validado en Application (InstitutionalScopePort) y en usp_*_sesion_v2. |
 | `GET` | `/api/v2/sesiones/grupo/{grupoId}` | ROLES | Docente titular del grupo/sesion: validado en Application (InstitutionalScopePort) y en usp_*_sesion_v2. |
 
-### Rol: ESTUDIANTE (27)
+### Rol: ESTUDIANTE (28)
 
-| MÃ©todo | Ruta | Tipo de Acceso | Ãmbito / Ownership |
+| Método | Ruta | Tipo de Acceso | Ámbito / Ownership |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/archivos/{fileId}` | AUTHENTICATED | Propietario del soporte: un no propietario recibe 404 (resuelto en Application). |
 | `POST` | `/api/v1/archivos/subir` | ROLES | Propietario del soporte: un no propietario recibe 404 (resuelto en Application). |
 | `POST` | `/api/v1/asistencias/revisiones` | ROLES | Docente titular del grupo de la sesion; el estudiante solo sus propias asistencias/revisiones. |
-| `GET` | `/api/v1/auth/me` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/auth/me` | AUTHENTICATED | — |
 | `GET` | `/api/v1/categorias-justificacion` | AUTHENTICATED | HU005/HU016: catalogo base de solo consulta (motivos para justificar una inasistencia); sin datos personales. |
 | `GET` | `/api/v1/configuracion/identidad` | AUTHENTICATED | HU159: indica si la correccion del documento esta habilitada (parametro IDENTIDAD.PERMITIR_CORREGIR_DOCUMENTO); sin datos personales. |
 | `GET` | `/api/v1/configuracion/reclamos` | ROLES | CULM-001 D.2 (HU015): configuración institucional del formulario de reclamos (tope de soportes, tamaño y tipos de archivo, límite de subidas, días del plazo); sin datos personales, el procedimiento almacenado valida el rol. |
@@ -326,21 +330,23 @@ sus mÃ©todos HTTP permitidos, roles con acceso y polÃ­ticas de propiedad o �
 | `GET` | `/api/v1/estudiante/reclamos` | ROLES | Solo datos del estudiante autenticado (Usuario->Estudiante del token). |
 | `DELETE` | `/api/v1/estudiante/reclamos/{id}` | ROLES | CULM-001 A.2-7: solo el reclamo propio y pendiente del estudiante autenticado (usp_retirar_solicitud_revision_asistencia: REV_006 404, REV_007 409). |
 | `GET` | `/api/v1/estudiante/sesiones/calendario` | ROLES | ATA D7: calendario de sesiones de los grupos con matricula inscrita del estudiante autenticado; el rol y el rango (CAL_001) los fuerza usp_consultar_sesiones_calendario_estudiante. |
-| `GET` | `/api/v1/jornadas-programa` | AUTHENTICATED | â€” |
-| `GET` | `/api/v1/modalidades-programa` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/jornadas-programa` | AUTHENTICATED | — |
+| `GET` | `/api/v1/modalidades-programa` | AUTHENTICATED | — |
 | `GET` | `/api/v1/realtime/stream` | AUTHENTICATED | Ambito al suscribirse (SP): docente titular, estudiante con matricula activa, coordinador o decano con ambito sobre el grupo, administrador de la institucion; entrega por tipo segun RealtimeAudienciaPolicy. |
+| `GET` | `/api/v1/realtime/stream/usuario` | AUTHENTICATED | Canal del propio usuario autenticado (REDIS-001, TD-084): eventos donde es destinatario y solicitudes de sesion de grupos con titularidad o ambito (SP de audiencia por grupo); sin parametros de otro usuario. |
 | `GET` | `/api/v1/sesiones/{sesionId}` | AUTHENTICATED | Docente titular, estudiante matriculado, coordinador del programa o decano de la facultad del grupo de la sesion (Application, InstitutionalScopePort); cualquier otro solicitante recibe 403. |
-| `GET` | `/api/v1/tipos-identificacion` | AUTHENTICATED | â€” |
-| `GET` | `/api/v1/tipos-programa` | AUTHENTICATED | â€” |
+| `GET` | `/api/v1/tipos-identificacion` | AUTHENTICATED | — |
+| `GET` | `/api/v1/tipos-programa` | AUTHENTICATED | — |
 | `GET` | `/api/v1/usuarios/perfil` | AUTHENTICATED | Solo el perfil del usuario autenticado; el procedimiento almacenado lee el ejecutor. |
 
-## Endpoints Exentos del PEP (PÃºblicos / IntegraciÃ³n)
+## Endpoints Exentos del PEP (Públicos / Integración)
 
-| MÃ©todo | Ruta | Motivo / JustificaciÃ³n |
+| Método | Ruta | Motivo / Justificación |
 | :--- | :--- | :--- |
 | `POST` | `/api/v1/internal/azure-events` | Webhook de Azure Event Grid: autenticado por AzureEventGridAuthFilter (aeg-sas-token), fuera del PEP. |
 | `POST` | `/api/v1/public/matricula-qr/registro` | HU176B: alta publica y matricula por QR/PIN; la credencial es el token/PIN rotativo. Exige red del campus, interruptor, correo institucional y limite de intentos por IP. No devuelve token de sesion. |
 | `POST` | `/api/v1/public/matricula-qr/validar` | HU176B: validacion publica de la matricula por QR/PIN; la credencial es el token/PIN rotativo (SHA-256 en BD, vigencia por parametros). Exige red del campus, interruptor y limite de intentos por IP (MatriculaQrRateLimitFilter); responde solo los datos minimos del curso y un error generico MQR_001 para cualquier token invalido. |
 | `GET` | `/api/v1/public/mensajes-interfaz/{codigo}` | INT-003 (MessageUcoLab 0.3.0, paso 12): textos de la interfaz para la SPA, tambien antes del login. Solo lectura; responde unicamente codigos UI### del catalogo de mensajes (cualquier otro codigo responde 404 GEN_001, igual que uno inexistente) y tiene limite de peticiones por IP (MensajesInterfazRateLimitFilter). Sin datos personales. |
-| `POST` | `/api/v1/public/verificar-correo` | IDENT-001: verificacion publica del correo; la credencial es el token de un solo uso del enlace (SHA-256 en BD, vigencia por parametro) y la ruta tiene limite de intentos por IP (VerificacionCorreoRateLimitFilter). Sin datos personales en la respuesta. |
+| `POST` | `/api/v1/public/verificar-correo` | IDENT-001: verificacion publica del correo; la credencial es el token de un solo uso del enlace (SHA-256 en BD, vigencia por parametro) y la ruta tiene limite de intentos por IP (VerificacionCorreoRateLimitFilter). Los errores no llevan datos personales; solo la activacion exitosa con un token valido devuelve correoAcceso (H-55), el correo con el que inicia sesion su titular. |
+| `POST` | `/api/v1/public/verificar-correo/estado` | H-27: consulta si el enlace de verificacion o activacion sigue vigente sin consumir el token; misma credencial (token de un solo uso) y mismo limite de intentos por IP que la verificacion. Un token invalido, vencido, usado o mal formado responde igual; sin datos personales. |
 
