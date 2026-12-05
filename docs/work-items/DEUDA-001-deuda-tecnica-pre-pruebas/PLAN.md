@@ -1,0 +1,242 @@
+---
+status: draft
+type: work-item
+scope: fullstack-database-backend-frontend-infra
+owner: fullstack-team
+last-reviewed: 2026-12-05
+---
+
+# DEUDA-001 — Deuda técnica propia antes del período de pruebas
+
+Fase SDD: **01 PLAN**. Este documento es el brief maestro de la ola: lo leen el orquestador y cada subagente antes de tocar
+código. Ningún paquete empieza su fase 04 (implementación) sin haber cerrado y congelado su fase 03 (pruebas en rojo).
+
+## 1. Contexto
+
+- El 2026-12-04 se cerró en `develop` todo lo pendiente del equipo antes del período de pruebas
+  ([TECHNICAL_DEBT](../../baseline/TECHNICAL_DEBT.md), sección "Cierre pre-pruebas"). Quedaron 66 deudas abiertas: 13 de
+  producción y 53 aplazadas a después de las pruebas.
+- El mismo día el responsable decidió abordar ya la deuda propia: grupos **A** (estabilidad de pruebas y CI), **B** (limpieza
+  del frontend), **C** (funcionalidad menor), **D** (operación del laboratorio) y **E** (contratos congelados), más **HU176B**.
+- Fuera de esta ola: deudas de otros equipos (Seguridad, Catálogo de Parámetros, MessageUcoLab, Azure: TD-054, 056, 086, 088,
+  089, 091, 092, 127, 128, 129, TD-CULM001-D-01) y requisitos de producción (TD-003, 011, 014, 018, 020, 023, 027, 063, 108,
+  110, 124).
+
+### 1.1 Línea base medida antes de la ola (2026-12-05)
+
+| Capa | Comando | Resultado |
+| :--- | :--- | :--- |
+| Contratos | `infra.ps1 verify` | PASS: secretos limpios, 21 comprobaciones WORM y de paridad, `rutas-por-rol.md` sincronizado |
+| BD | gate local en contenedor temporal (deploy desde cero, `migrar.ps1` Baseline/Estado, fixture LB-004D, `test_summary.ps1`) | 1320/1320, 0 fallos, 0 errores SQL, `@@TRANCOUNT=0`; 96 migraciones sin deriva |
+| Backend | `mvnw clean verify` (sin `-Pintegration`) | 5547 pruebas, 0 fallos, 0 errores, 5 omitidas; JaCoCo LINE 96,0 % y BRANCH 87,4 % (gate 80/70 cumplido) |
+| Frontend | `npm run verify` (Node 26.14) | 4101/4101; Statements 95,5 %, Branches 85,0 %, Lines 96,4 %; realtime LINE 96,2 % y BRANCH 87,7 %; checks de mensajes, HU, OpenAPI y build de producción en verde |
+| E2E | `scripts/tests/test_all_hus.ps1 -RequiereSoportes` (laboratorio con ClamAV) | 81/82 PASS, 0 FAIL, 1 SKIP (HU170/171/174: el cierre masivo solo corre con `E2E_PERMITIR_CIERRE_MASIVO=1`) |
+| Cobertura de HU | `HU-CATALOG.md` | 144 de 146 HU en alcance certificadas (98,6 %); faltan HU176B (entra en esta ola) y HU177 (Seguridad) |
+
+Todo paquete compara su resultado final contra esta línea base: la cantidad de pruebas solo puede subir y los fallos deben
+seguir en cero.
+
+## 2. Decisiones del responsable
+
+| Fecha | Tema | Decisión |
+| :--- | :--- | :--- |
+| 2026-12-04 | Alcance | Grupos A, B, C, D y E; F y G fuera |
+| 2026-12-04 | TD-078 | `details[]` conserva las claves en inglés `{field, code, message}`. Se cierra por decisión, sin cambiar el Golden Path |
+| 2026-12-04 | TD-079 | Cada toma cuenta por sus horas; no hay equivalencia "2 tomas = 1 toma". Se retira el bloque diferido y se cierra |
+| 2026-12-04 | TD-076 | Solo se aclara: "horas dictadas por grupo" en el contrato y en la pantalla. El cálculo no cambia |
+| 2026-12-04 | TD-CULM001-D-04 | Los soportes en `DRAFT` se depuran a los **7 días**; el plazo es un parámetro del Catálogo |
+| 2026-12-05 | Pruebas primero | En cada paquete las pruebas se escriben y congelan antes de implementar (sección 4) |
+| 2026-12-05 | Aislamiento | Cada paquete trabaja en su propio worktree (sección 5) |
+| 2026-12-05 | Mezcla | Claude deja los PR en verde; el responsable los mezcla al terminar cada ola, en orden BD → Backend → Frontend → Infra |
+| 2026-12-05 | HU176B | Entra en la ola: se verifica nuestra parte de punta a punta y se certifica condicionada a Seguridad (ver 6.7) |
+| 2026-12-05 | Node | El equipo pasa a Node 26.14 LTS; la CI del frontend usa 22.23.4. Para reproducir la CI se usa `C:\jtmp\node22\node-v22.23.4-win-x64` |
+
+**Propuesta pendiente de confirmar (TD-083):** la campana muestra los eventos SSE del usuario recibidos durante la sesión
+(contador de no leídos, lista y enlace a la pantalla del evento), sin tabla nueva en la BD. Lo ocurrido con la sesión cerrada
+ya llega por correo. Si se quiere un historial persistente, es un paquete aparte.
+
+## 3. Inventario: deuda → paquete → prueba que la demuestra
+
+"RED" es la prueba que debe fallar contra `develop` antes de implementar (o la evidencia que se exige cuando la deuda es la
+prueba misma). "Cierre" indica si se resuelve con código, con evidencia o por decisión.
+
+### 3.1 Grupo A — estabilidad de pruebas y CI
+
+| TD | Paquete | RED / criterio de aceptación | Cierre |
+| :--- | :--- | :--- | :--- |
+| TD-085 | P1 | Prueba T-SQL que fija la propiedad del contrato: el código de sesión es único **por construcción** dentro del grupo (derivado de `numero` o con reintento acotado ante colisión). Falla hoy porque la v1 usa `NEWID()` sin reintento. Además: generar 730 sesiones en 20 grupos sin `2601` ni `3915` | Código (supersesión autorizada de la v1 en manifiesto post-freeze; `test_golden_path_immutability.sql` y contrato B1 §2.7.6 actualizados) |
+| TD-111 | P1 | `CULM001_D3_13` y `LB004D_W2_ATTACH_STATE_UTC` con instante fijo del fixture; la prueba se repite 20 veces seguidas sin fallo. Prohibido relajar la aserción o agregar tolerancia sin justificarla en el contrato de la prueba | Código de prueba |
+| TD-066 | P1 | La prueba de la migración 19 compara el hash SHA-256 del SP restaurado contra el texto de origen | Código de prueba |
+| TD-067 | P1 | Arnés `test/test_cdb50_cdb46_concurrencia.ps1` con al menos dos sesiones SQL concurrentes (patrón de `test_lb004d_concurrency.ps1`), integrado a `test_summary.ps1` | Código de prueba |
+| TD-068 | P1 | Prueba automatizada de despliegue desde cero que reproduce el orden del gate y verifica `migrar.ps1 Estado` sin pendientes ni deriva | Código de prueba |
+| TD-079 | P1 | Retirar el bloque diferido de `test_culm001_b2_horas` y dejar escrita la regla "cada toma cuenta por sus horas" | Decisión (2026-12-04) |
+| TD-125 | P3 | `CatalogoParametrosHttpParameterCatalogAdapterTest.fallo_sincrono_al_lanzar_el_refresco` con ejecutor síncrono o sincronización explícita; 50 repeticiones seguidas sin fallo. La aserción de invocaciones no cambia | Código de prueba |
+| TD-105 | P3 | Cero `assume*` que omitan en silencio en `src/test` (hoy 55 llamadas en 18 clases): cada una pasa a fixture propio o a fallo explícito. Una prueba de arquitectura nueva impide reintroducirlas | Código de prueba |
+| TD-069 | P3 | Crear `CierreMasivoRcn012IT` (bloqueo `RCN_012` del cierre masivo, HU174) contra BD canónica; si falla, se corrige el código de producción | Código |
+| TD-070 | P5 | `test_all_hus.ps1` cubre los escenarios del paquete C de CULM-001 (alertas, revisión de cancelación); lo que falte se agrega como casos nuevos | Código de prueba |
+
+### 3.2 Grupo B — limpieza del frontend
+
+| TD | Paquete | RED / criterio de aceptación | Cierre |
+| :--- | :--- | :--- | :--- |
+| TD-114 | P4a | Spec que falla si existen `CourseService.getDeanCourses` o `CoordinatorManagementService.getEstudiantesDirectorio`, y que exige un único `getStudentsByGroup` | Código |
+| TD-113 | P4a | `check:mensajes-ui` (o un spec nuevo) falla con los literales "Ningún estudiante del grupo coincide con la búsqueda." y "Semestre 2026-II"; el rótulo del período sale del servidor | Código |
+| TD-119 | P4a | Specs que fallan con `|| 'CC'` y con la preselección del primer tipo de identificación; los totales de `dean-programas`, `admin-decanos` y `admin-facultades` usan lo que entrega el servidor cuando ya existe. La ventana de toma y el marcado masivo se quedan en el cliente (el backend revalida): se documenta como decisión | Código + decisión parcial |
+| TD-034 | P3 | `SesionErrorCode` sin `ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA`; búsqueda en backend, frontend y catálogo sin referencias | Código |
+| TD-CULM001-A-02 | P4a | Spec: el 409 `ERR_MATRICULA_DUPLICADA` muestra el `message` del backend; sin `MENSAJE_MATRICULA_DUPLICADA_DOCENTE` local | Código |
+
+### 3.3 Grupo C — funcionalidad menor
+
+| TD | Paquete | RED / criterio de aceptación | Cierre |
+| :--- | :--- | :--- | :--- |
+| TD-076 | P4a (+ nota de contrato en P3) | Spec del rótulo "Horas dictadas por grupo" en el consolidado; la descripción del campo en el contrato del backend lo aclara | Decisión + rótulo |
+| TD-082 | P1 → P3 → P4b | BD: el resumen por grupo del docente devuelve `esParcial` por toma. Backend: el DTO lo expone (`SqlStoredProcedureContractIT` actualizado). Frontend: la sábana lo muestra. Una prueba roja por capa | Código vertical |
+| TD-CULM001-D-04 | P1 → P3 (+ P5) | BD: SP que lista soportes `DRAFT` vencidos y los marca expirados (prueba con soportes de 6, 7 y 8 días). Backend: tarea programada que borra el objeto en MinIO y marca la fila; si MinIO falla, la fila no se marca. Parámetro `SOPORTES.DIAS_DEPURACION_BORRADOR = 7` (siembra en P5) | Código vertical |
+| TD-083 | P3 → P4b | Backend: prueba de que `RECLAMO_ASISTENCIA_RESUELTO` (y los demás eventos del rol) llegan por SSE al dueño. Frontend: specs de la campana (contador, lista, marcar leído, enlace) sin `setInterval` | Código vertical (alcance según la propuesta de la sección 2) |
+
+### 3.4 Grupo D — operación del laboratorio (P5)
+
+| TD | RED / criterio | Cierre |
+| :--- | :--- | :--- |
+| TD-072, TD-073 | `provision_asistencias.py pdp --prune` en el laboratorio; luego `verify` con `clean=true` y `verify-decisions` sin diferencias. Medir antes y después | Operación (autorizada por el responsable al elegir el grupo D) |
+| TD-122 | `infra.ps1 datos-prueba cargar -Yes` con todo mezclado y `verificar_datos_prueba.py` 28/28 | Operación, al final de la ola |
+
+### 3.5 Grupo E — contratos congelados
+
+| TD | Paquete | RED / criterio de aceptación | Cierre |
+| :--- | :--- | :--- | :--- |
+| TD-074 | P1 | Verificación previa: `infra.ps1 verify` ya da OK para ambos SP (2026-12-05). Si `verify-contracts.ps1` del repo de BD también da OK, se cierra por evidencia | Evidencia o regeneración formal |
+| TD-071 | P1 | `freeze-manifest.ps1` tiene un modo que regenera `DB_UTC_D06_POST_FREEZE_MANIFEST.sha256`; prueba de `-Mode Verify` sobre ese manifiesto | Código o evidencia |
+| TD-080 | P1 | `sp_describe_first_result_set` funciona en `usp_consultar_cambios_parametro_paginado`, `usp_consultar_parametros_paginado` y `usp_validar_carga_masiva_usuarios`; salen de las excepciones de `PUBLIC_CANONICAL_RESULTSET` (la prueba falla hoy al quitar la excepción) | Código |
+| TD-046 | P1 | `DB_BASELINE_CONTRACT.md` documenta `uv_estudiante_identidad` y `uv_usuario`; nuevo `.sha256`; copias idénticas en backend e Infra (`infra.ps1 verify` en verde) | Contrato |
+| TD-CULM001-A-01 | P1 | Prueba: con `MATRICULA/ESTADO_RETIRADA` distinto de `'I'`, el retiro usa el valor del parámetro (falla hoy por el literal) | Código |
+| TD-CULM001-A-03 | P3 | `SES_017` en la tabla §G de `BACKEND_GOLDEN_PATH_CONTRACT.md`; nuevo hash y paridad con Infra | Contrato |
+| TD-007 | P2 → P3 | BD: prueba que recorre los SP y exige `DBCODE=<código>` en todo rechazo de negocio. Backend: prueba que recorre todos los códigos que emite la BD y exige una clasificación distinta de `ERR_DB_UNCLASSIFIED`; después se retira el respaldo heurístico por texto de `DbFailureClassifier` | Código |
+| TD-115 | P2 | Prueba T-SQL que busca en `sys.sql_modules` llamadas a `usp_validar_permiso_rbac_usuario_interno` con nombres de perfil (`'DOCENTE'`, etc.) y exige cero; `uv_periodo_academico` sin estados literales | Código |
+| TD-078 | P5 | — | Decisión (2026-12-04) |
+
+### 3.6 HU176B (P5, con apoyo de P4b si aparece un defecto de interfaz)
+
+E2E de punta a punta: el docente abre la ventana, el estudiante valida y se registra (201), se le asigna el rol a mano en el
+PDP (procedimiento H-03), entra y ve el grupo. Si todo pasa, la HU queda `[CERTIFICADA]` con la nota "asignación automática del
+rol a cargo de Seguridad". Lo que falle del lado de Asistencias se corrige en P4b.
+
+## 4. Método: pruebas primero y congeladas
+
+Regla de `AGENTS.md` §4: las pruebas no se acomodan para que pasen. Para hacerla verificable, cada paquete sigue estos pasos:
+
+1. **Fase 03 (RED), subagente "tester":** escribe solo las pruebas de la sección 3 en su worktree y las corre contra el
+   código actual. Entrega: un commit `test(<scope>): ...` y `RED.md` en la carpeta del paquete con cada prueba, el comando y
+   la salida que demuestra el fallo (o, para las deudas que son la prueba misma, la evidencia de inestabilidad).
+2. **Revisión de las pruebas (orquestador):** comprueba que cada prueba mide el criterio de la sección 3 y no una versión
+   más débil. Si aprueba, genera `TESTS_FROZEN.sha256` con el hash de cada archivo de prueba y lo commitea
+   (`test(<scope>): congelar pruebas de <paquete>`).
+3. **Fase 04 (GREEN), subagente "implementador":** cambia código de producción, migraciones y documentación. **No puede
+   modificar ningún archivo listado en `TESTS_FROZEN.sha256`.** Si cree que una prueba está mal, se detiene y lo reporta;
+   solo el orquestador puede corregirla, con una nota en `DECISIONES.md` del paquete que diga qué estaba mal y por qué.
+4. **Fase 05 (AUDIT), orquestador:** verifica los hashes (`Get-FileHash` contra `TESTS_FROZEN.sha256`), revisa el diff y
+   corre las compuertas completas una sola vez.
+5. **Fase 06 (CLOSURE):** PR por repositorio, CI en verde, `VALIDATION.md` con resultados y actualización de
+   `TECHNICAL_DEBT.md` (en P5).
+
+Las pruebas de integración y E2E que necesiten datos crean su propio fixture; no se agregan `assume*` nuevos (TD-105).
+
+## 5. Worktrees y aislamiento
+
+| Paquete | Repositorios | Worktree | Rama |
+| :--- | :--- | :--- | :--- |
+| P1 | BD | `C:\Proyectos\GestionAsistencia-wt-deuda-p1-db` | `fix/deuda-001-p1-bd-estabilidad` |
+| P2 | BD | `C:\Proyectos\GestionAsistencia-wt-deuda-p2-db` | `fix/deuda-001-p2-bd-codigos-rbac` |
+| P3 | Backend | `C:\Proyectos\GestionAsistencia-wt-deuda-p3-be` | `fix/deuda-001-p3-backend` |
+| P4a | Frontend | `C:\Proyectos\GestionAsistencia-wt-deuda-p4a-fe` | `fix/deuda-001-p4a-frontend-limpieza` |
+| P4b | Frontend | `C:\Proyectos\GestionAsistencia-wt-deuda-p4b-fe` | `fix/deuda-001-p4b-frontend-campana` |
+| P5 y plan | Infra | `C:\Proyectos\GestionAsistencia-wt-deuda-infra` | `docs/deuda-001-plan` |
+
+- Base de cada worktree: `develop` del remoto vigente (BD y Backend: `repo-antiguo`; Frontend e Infra: `origin`).
+- Los checkouts principales (`C:\Proyectos\GestionAsistencia\<repo>`) los usa el laboratorio: **ningún subagente trabaja en
+  ellos**, ni cambia su rama, ni hace commit en ellos.
+- Frontend: `node_modules` por junction al del checkout principal; antes de borrar el worktree, quitar la junction con
+  `rmdir` (nunca borrado recursivo a través de ella).
+- Contenedores desechables con sufijo del paquete (`sql_gate_p1`, `sql_it_p3`, ...) y `--tmpfs`. **Prohibido** montar volúmenes
+  del laboratorio (`asis-datos-mssql`, `asistencias-minio-data`) o tocar `sql_server_asistencias`.
+- Gate de BD de uno en uno: candado `C:\jtmp\gate-bd.lock`; antes del gate se pausa el laboratorio y al final se reanuda.
+- Números reservados por adelantado: P1 migraciones **97–99** y seed **89**; P2 migraciones **100–104** y seed **90**. Un
+  paquete que necesite más lo pide al orquestador.
+- Archivos de registro que chocan entre paquetes (`test_suite.sql`, `test_summary.ps1`, manifiestos, `migrar-marcadores.json`,
+  matrices HU, simulador del frontend): cada paquete trae `develop` y repite las compuertas antes del PR.
+
+## 6. Paquetes
+
+### 6.1 P1 — BD: estabilidad de la suite, contratos y base de C
+TD-085, TD-111, TD-066, TD-067, TD-068, TD-079, TD-074, TD-071, TD-080, TD-046, TD-CULM001-A-01; SP de TD-CULM001-D-04 y
+`esParcial` de TD-082. Todo SP o vista que cambie va con `CREATE OR ALTER` en su migración (el laboratorio y producción se
+actualizan por migraciones). Sin BOM dentro de los scripts de migración. `migrar-marcadores.json` se edita a mano,
+conservando una línea por marcador. Si cambia un archivo con hash: `freeze-manifest.ps1 -Mode UpdateCulm001D -Paths ...`.
+
+### 6.2 P2 — BD: códigos estables y RBAC por código (después de mezclar P1)
+TD-007 (lado BD) y TD-115. Migración con `CREATE OR ALTER` de cada objeto tocado (unos 91 archivos llaman a
+`usp_validar_permiso_rbac_usuario_interno`). Sonar: sin bloques copiados entre SP (duplicación < 3 %).
+
+### 6.3 P3 — Backend (después de mezclar P1; TD-007 al final, tras P2)
+TD-125, TD-105, TD-069, TD-034, TD-CULM001-A-03, nota de TD-076 en el contrato, D-04 (tarea programada y puerto de
+almacenamiento), TD-082 (DTO), TD-083 (eventos SSE) y TD-007 (clasificador por código).
+
+### 6.4 P4a — Frontend: limpieza (en paralelo con P1)
+TD-114, TD-113, TD-119, TD-CULM001-A-02 y rótulo de TD-076.
+
+### 6.5 P4b — Frontend: campana y `esParcial` (después de mezclar P3)
+TD-083 y TD-082; defectos de interfaz de HU176B si aparecen.
+
+### 6.6 P5 — Infra y laboratorio (al final)
+TD-070, TD-072/073, TD-122, siembra de `SOPORTES.DIAS_DEPURACION_BORRADOR` en
+`scripts/database/sembrar_parametros_asistencia_catalogo.py`, cierre de TD-078 y TD-079, HU176B, `TECHNICAL_DEBT.md`,
+`INDEX.md`, `HU-CATALOG.md` y copias de contratos con su `.sha256`.
+
+### 6.7 Orden, paralelismo y mezcla
+
+| Ola | Paquetes (máximo dos a la vez) | Mezcla por el responsable |
+| :--- | :--- | :--- |
+| 1 | P1 ∥ P4a | BD (P1) → Frontend (P4a) |
+| 2 | P2 ∥ P3 (P3 deja TD-007 para el final y trae `develop` tras mezclar P2) | BD (P2) → Backend (P3) |
+| 3 | P4b | Frontend (P4b) |
+| 4 | P5 | Infra |
+
+## 7. Subagentes
+
+| Rol | Modelo | Qué hace |
+| :--- | :--- | :--- |
+| Orquestador | sesión principal | Plan, worktrees, revisión y congelamiento de pruebas, auditoría, PR, actualización de este plan |
+| Tester (fase 03) | Sonnet, esfuerzo medio | Solo pruebas y `RED.md` |
+| Implementador (fase 04) | Sonnet, esfuerzo medio | Código de producción; no toca pruebas congeladas |
+| Revisor independiente | Fable | Revisión del diff de cada paquete antes del PR, sin el razonamiento del implementador |
+| Documentación mecánica | Haiku, esfuerzo bajo | Matrices HU, `TECHNICAL_DEBT.md`, índices |
+
+Cada brief incluye: la sección del paquete de este plan, los criterios de la sección 3, las rutas exactas, los números
+reservados, la lista de trampas de la sección 8 y la orden de entregar una respuesta corta con hallazgos y comandos corridos.
+
+## 8. Trampas de CI que todo brief repite
+
+- Backend: `mvnw clean verify -Pintegration` en local contra una BD desechable con el esquema de la rama de BD (de noche en
+  Bogotá, `TIEMPO/ZONA_HORARIA_*` en Asia/Bangkok). `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\jtmp` (y
+  `-Djdk.net.hosts.file=C:\jtmp\hosts` si existe).
+- `SqlStoredProcedureContractIT` fija los parámetros de cada SP; `*JpaParityIT` compara contra la referencia JDBC de prueba;
+  `@MockitoBean(extraInterfaces = …)` para puertos nuevos; `JpaRepositoryBeanUniquenessTest` cuenta repositorios.
+- Matrices HU: backend `python -X utf8 -I scripts/testing/matriz_hu_pruebas.py --write`; frontend `npm run sync:matriz-hu`.
+- SonarCloud: duplicación < 3 % en código nuevo, también en SQL (usar `usp_validar_*_interno`).
+- ArchUnit: el dominio no depende de puertos de salida; los casos de uso no dependen de `primaryports.dto`.
+- Rutas nuevas: `access-catalog.json`, `HTTP_AS_IS_MATRIX.md`, `rutas-por-rol.md` y PDP del laboratorio
+  (`provision_asistencias.py verify` y luego `pdp`). Sin cambiar firmas del Golden Path.
+- Frontend: toda petición de carga atendida por el simulador; `lint:tokens` sin colores literales; `ng build` y E2E de
+  Playwright (Chrome del sistema) antes del PR; nada de `setInterval`.
+- BD: gate desde PowerShell con `C:\Windows\System32` primero en el PATH; CodeQL del backend puede fallar por 429 de Maven
+  Central: `gh run rerun --failed`.
+
+## 9. Lo que esta ola no cierra (para revisar antes de declarar el proyecto al 100 %)
+
+1. **Período de pruebas con usuarios**: la certificación final depende de sus resultados.
+2. **HU177** (recuperar contraseña) y la **asignación automática del rol** (HU176B, H-03): dependen de Seguridad.
+3. **Deudas de otros equipos** (grupo F) y **requisitos de producción** (grupo G): siguen abiertas y documentadas en
+   `REQUISITOS_PRODUCCION.md`.
+4. **Alertas abiertas de SonarCloud, Dependabot y code scanning**: medir al cierre de la ola.
+5. **Documentación navegable** (`docs/sitio`) y `HU-CATALOG.md`: actualizar con lo de esta ola.
+6. **Entregable de la demostración**: imágenes Docker construidas desde `develop` final y guion de demostración.
