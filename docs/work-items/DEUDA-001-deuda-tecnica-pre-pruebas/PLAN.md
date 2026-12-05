@@ -78,7 +78,6 @@ Antes de asignar trabajo se revisó cada deuda en el código vigente para no reh
 | TD-034 | Vigente | `SesionErrorCode.java:13`, `application.yml:405` (ERR037) y el catálogo de prueba | P3 |
 | TD-CULM001-A-03 | Vigente | `SES_017` no aparece en `BACKEND_GOLDEN_PATH_CONTRACT.md` | P3 |
 | TD-CULM001-D-04 | Vigente | No hay depuración de soportes `DRAFT` en el backend | P1 → P3 |
-| TD-082 | Vigente | `esParcial` solo existe del lado del estudiante | P1 → P3 → P4b |
 | TD-083 | Vigente (alcance: toast) | Las pantallas se recargan por SSE (`recargar-por-eventos.ts`), pero no hay aviso global | P4b |
 | TD-114 | Vigente | `getDeanCourses` y `getEstudiantesDirectorio` sin llamadores fuera de su servicio; dos `getStudentsByGroup` | P4a |
 | TD-113 | Vigente | Literales en `overview-student/teacher` ("Semestre 2026-II") y en la planilla y la lista del docente | P4a |
@@ -89,6 +88,33 @@ Antes de asignar trabajo se revisó cada deuda en el código vigente para no reh
 | TD-072, TD-073 | Vigente, creció | `provision_asistencias.py verify` (2026-12-05): FALTA 0, **SOBRA 141** (antes 128), **HUÉRFANO 56** (antes 48) | P5 |
 | TD-122 | Vigente | La E2E del 2026-12-05 creó más datos `CULM1-E2E-*` | P5, al final |
 | TD-078 | — | Decisión del 2026-12-04 | Cerrar (P5) |
+| TD-082 | Resuelta | Desde CIERRE-W3M `usp_consultar_matriz_asistencia_grupo_docente_paginado` entrega por celda `codigoEstado = PARCIAL` (de `esParcial` en `uv_asistencia_sesion_horas`), `MatrizAsistenciaGrupoDTO` lo documenta y `teacher-grupo-sabana.component.ts:212` lo pinta | Cerrar por evidencia (P5) |
+
+### 2.2 Contratos nuevos de esta ola (fase 02)
+
+**TD-CULM001-D-04: depuración de soportes en borrador (BD en P1, backend en P3)**
+
+- Parámetros (seed 89, tabla de parámetros de la BD; en P5 también en el Catálogo):
+  `ARCHIVO/ESTADO_HUERFANO = ORPHAN` (STRING) y `ARCHIVO/DIAS_DEPURACION_BORRADOR = 7` (INT, rango 1–365 si la tabla de rangos
+  aplica). Sin literales `'DRAFT'` ni `'ORPHAN'` en los SP (se leen `ARCHIVO/ESTADO_BORRADOR` y `ARCHIVO/ESTADO_HUERFANO`).
+- `dbo.usp_consultar_soportes_borrador_vencidos(@idCorrelacion UNIQUEIDENTIFIER, @fechaReferenciaUtc DATETIME2(7) = NULL,
+  @maximoRegistros INT = 100)`: `READ_QUERY_RESULTSET` de sistema (lo llama la tarea programada, sin RBAC de usuario).
+  Columnas: `idArchivoSoporte`, `usuarioPropietario`, `fechaRegistroUtc`. Vencido = estado borrador, sin
+  `solicitudRevisionAsistencia` y `fechaRegistroUtc <= referencia − DIAS días` (`referencia` = `@fechaReferenciaUtc` o
+  `SYSUTCDATETIME()`). Orden `fechaRegistroUtc, id`. `@maximoRegistros` fuera de 1..1000: `THROW 51000` con `DBCODE=GEN_002`.
+- `dbo.usp_marcar_soporte_huerfano(@idArchivoSoporte UNIQUEIDENTIFIER, @idCorrelacion UNIQUEIDENTIFIER,
+  @fechaReferenciaUtc DATETIME2(7) = NULL)`: comando con la tupla canónica de 4 columnas. Con `UPDLOCK, HOLDLOCK` revalida que
+  siga vencido y lo pasa a huérfano (`estado`, `fechaCambioEstadoUtc`). Ya huérfano: éxito sin cambios (idempotente).
+  Inexistente: `estadoResultado = 0` con el código de "soporte inexistente" que ya exista en `ARC_*` (o `ARC_006` nuevo).
+  Adjuntado o aún no vencido: `estadoResultado = 0` con `ARC_007` nuevo ("soporte no elegible para depuración"), sin cambios.
+- Backend (P3): tarea programada del servidor que pide los vencidos, borra `soportes/<id>` en MinIO y luego marca la fila.
+  Si el borrado falla, no marca (se reintenta en la siguiente corrida); si el objeto ya no existe, marca igual.
+
+**TD-113: rótulo del período en los tableros (P4a)**
+
+El resumen de los tableros del estudiante y del docente no trae el nombre del período. Para no abrir BD y backend en esta ola,
+"Semestre 2026-II" se reemplaza por un texto del catálogo (`MENSAJES_UI`) "Periodo académico vigente". Mostrar el nombre real
+exige agregar `nombrePeriodo` a esos resúmenes: queda como mejora si el responsable la pide.
 
 ## 3. Inventario: deuda → paquete → prueba que la demuestra
 
@@ -125,8 +151,8 @@ prueba misma). "Cierre" indica si se resuelve con código, con evidencia o por d
 | TD | Paquete | RED / criterio de aceptación | Cierre |
 | :--- | :--- | :--- | :--- |
 | TD-076 | P4a (+ nota de contrato en P3) | Spec del rótulo "Horas dictadas por grupo" en el consolidado; la descripción del campo en el contrato del backend lo aclara | Decisión + rótulo |
-| TD-082 | P1 → P3 → P4b | BD: el resumen por grupo del docente devuelve `esParcial` por toma. Backend: el DTO lo expone (`SqlStoredProcedureContractIT` actualizado). Frontend: la sábana lo muestra. Una prueba roja por capa | Código vertical |
-| TD-CULM001-D-04 | P1 → P3 (+ P5) | BD: SP que lista soportes `DRAFT` vencidos y los marca expirados (prueba con soportes de 6, 7 y 8 días). Backend: tarea programada que borra el objeto en MinIO y marca la fila; si MinIO falla, la fila no se marca. Parámetro `SOPORTES.DIAS_DEPURACION_BORRADOR = 7` (siembra en P5) | Código vertical |
+| TD-082 | — | Resuelta en `develop` (ver 2.1) | Evidencia |
+| TD-CULM001-D-04 | P1 → P3 (+ P5) | BD: SP que lista soportes `DRAFT` vencidos y los marca expirados (prueba con soportes de 6, 7 y 8 días). Backend: tarea programada que borra el objeto en MinIO y marca la fila; si MinIO falla, la fila no se marca. Parámetro `ARCHIVO.DIAS_DEPURACION_BORRADOR = 7` (siembra en P5) | Código vertical |
 | TD-083 | P4b (P3 solo si falta un evento) | Frontend: spec de un servicio global que, ante `RECLAMO_ASISTENCIA_RESUELTO`, `SESION_CANCELADA`, `ALERTA_RIESGO_INASISTENCIA`, `ALERTA_PERDIDA_INASISTENCIA` y `ESTUDIANTE_RETIRADO` del usuario, muestra un toast con texto del catálogo y enlace a la pantalla del evento; sin duplicar el aviso si la pantalla ya está abierta; sin `setInterval`. Backend: solo si la verificación encuentra un evento que no llega al dueño | Código (toast, decisión del 2026-12-05) |
 
 ### 3.4 Grupo D — operación del laboratorio (P5)
@@ -203,8 +229,8 @@ Las pruebas de integración y E2E que necesiten datos crean su propio fixture; n
 ## 6. Paquetes
 
 ### 6.1 P1 — BD: estabilidad de la suite, contratos y base de C
-TD-085, TD-111 (si el tester la reproduce), TD-066, TD-067, TD-080, TD-046, TD-CULM001-A-01; SP de TD-CULM001-D-04 y
-`esParcial` de TD-082. TD-068, TD-071, TD-074 y TD-079 ya están resueltas en `develop` (sección 2.1) y solo se cierran en el
+TD-085, TD-111 (si el tester la reproduce), TD-066, TD-067, TD-080, TD-046, TD-CULM001-A-01; SP de TD-CULM001-D-04 (contrato 2.2).
+TD-068, TD-071, TD-074 y TD-079 ya están resueltas en `develop` (sección 2.1) y solo se cierran en el
 registro en P5. Todo SP o vista que cambie va con `CREATE OR ALTER` en su migración (el laboratorio y producción se
 actualizan por migraciones). Sin BOM dentro de los scripts de migración. `migrar-marcadores.json` se edita a mano,
 conservando una línea por marcador. Si cambia un archivo con hash: `freeze-manifest.ps1 -Mode UpdateCulm001D -Paths ...`.
@@ -215,16 +241,16 @@ TD-007 (lado BD) y TD-115. Migración con `CREATE OR ALTER` de cada objeto tocad
 
 ### 6.3 P3 — Backend (después de mezclar P1; TD-007 al final, tras P2)
 TD-125, TD-105, TD-069, TD-034, TD-CULM001-A-03, nota de TD-076 en el contrato, D-04 (tarea programada y puerto de
-almacenamiento), TD-082 (DTO), TD-083 (eventos SSE) y TD-007 (clasificador por código).
+almacenamiento), TD-083 (solo si falta un evento SSE) y TD-007 (clasificador por código).
 
 ### 6.4 P4a — Frontend: limpieza (en paralelo con P1)
 TD-114, TD-113, TD-119, TD-CULM001-A-02 y rótulo de TD-076.
 
-### 6.5 P4b — Frontend: toast de eventos y `esParcial` (después de mezclar P3)
-TD-083 (toast global por SSE) y TD-082; defectos de interfaz de HU176B si aparecen.
+### 6.5 P4b — Frontend: toast de eventos (después de mezclar P3)
+TD-083 (toast global por SSE); defectos de interfaz de HU176B si aparecen.
 
 ### 6.6 P5 — Infra y laboratorio (al final)
-TD-070, TD-072/073, TD-122, cierre por evidencia de TD-068, TD-071, TD-074 y TD-079, siembra de `SOPORTES.DIAS_DEPURACION_BORRADOR` en
+TD-070, TD-072/073, TD-122, cierre por evidencia de TD-068, TD-071, TD-074, TD-079 y TD-082, siembra de `ARCHIVO.DIAS_DEPURACION_BORRADOR` en
 `scripts/database/sembrar_parametros_asistencia_catalogo.py`, cierre de TD-078 y TD-079, HU176B, `TECHNICAL_DEBT.md`,
 `INDEX.md`, `HU-CATALOG.md` y copias de contratos con su `.sha256`.
 
