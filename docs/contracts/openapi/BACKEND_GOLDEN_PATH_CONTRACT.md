@@ -76,12 +76,18 @@ Nota Consolidado (TD-076, DEUDA-001 P3): en `ConsolidadoGrupoDTO` (consolidado d
 | `RESOURCE_NOT_FOUND` | 404 | DB `SES_001` |
 | `FEATURE_UNAVAILABLE` | 501 | DB `SES_003` (cierre legacy; fuera del Golden Path) |
 | `CONFLICT` | 409 | conflicto de estado |
-| `INTERNAL_ERROR` / `ERR_DB_UNCLASSIFIED` | 500 | DBCODE desconocido/malformado (fail-closed) o error no clasificado |
+| `ERR_DB_CONFLICTO_NATIVO` | 409 | conflicto de origen nativo de SQL Server (2627, 2601, 547), por SP de lectura o por `[NUMBER=n]` de `DBCODE=SYS_001`; distinto del `CONFLICT` de negocio que decide la BD |
+| `ERR_BD_NO_DISPONIBLE` | 503 | SQL Server sin conexión, y errores nativos 1205 (interbloqueo) y 1222 (lock timeout), por SP de lectura o `[NUMBER=n]` de `SYS_001`; con `Retry-After` |
+| `INTERNAL_ERROR` / `ERR_DB_UNCLASSIFIED` | 500 | DBCODE desconocido/malformado (fail-closed), mensaje sin DBCODE o error no clasificado |
+| `ERR_DB_SYSTEM_ERROR` | 500 | `DBCODE=SYS_001` (error nativo de un SP de comando); con `[NUMBER=n]` conocido se traduce: 2627/2601/547 → 409 `ERR_DB_CONFLICTO_NATIVO`, 1205/1222 → 503, 8152/2628 → 400 `VALIDATION_ERROR`, 9820 → 500 `ERR_DB_NATIVE_CONFIGURATION`; sin número o con otro → 500 |
+| `ERR_DB_TECHNICAL_REJECTION` | 500 | DB `ALR_002`, `ERR_CAPACIDAD_GRUPO_INVALIDA` (fallo técnico conocido) |
+| `ERR_DB_NATIVE_CONFIGURATION` | 500 | error nativo 9820 (zona horaria inválida) |
+| `ERR_DB_CATALOG_INCONSISTENT` | 500 | DB `CAT_001`..`CAT_009`, `CORR_001`, `KPI_002` (catálogo o configuración inconsistente) |
 | `ERR_*` de catálogo de feature (p. ej. `ERR_ESTADO_ASISTENCIA_INVALIDO`, `ERR_FECHA_HORA_INVALIDA`) | según `ErrorKind` | validaciones de Application/HTTP |
 
 ## H. DBCODE es interno
 
-El canal `DBCODE=<código>|<detalle>` (parser estricto `^DBCODE=([A-Z0-9_]+)\|(.*)$`, `DbTechnicalError`/`DbFailureClassifier`) es **exclusivamente DB↔backend**. `DBCODE`, `mensajeTecnicoResultado` y el detalle **nunca** forman parte del contrato ni de la respuesta al frontend. Sin marcador DBCODE aplica el clasificador textual legacy, solo fuera del Golden Path.
+El canal `DBCODE=<código>|<detalle>` (parser estricto `^DBCODE=([A-Z0-9_]+)\|(.*)$`, `DbTechnicalError`/`DbFailureClassifier`) es **exclusivamente DB↔backend**. `DBCODE`, `mensajeTecnicoResultado` y el detalle **nunca** forman parte del contrato ni de la respuesta al frontend. Sin marcador DBCODE al inicio del mensaje técnico no hay clasificador textual (retirado en TD-007): el fallo es `ERR_DB_UNCLASSIFIED` (500). El único dato adicional que el backend lee es el campo estructurado `[NUMBER=n]` del detalle de `DBCODE=SYS_001` (`ufn_obtener_detalle_error`) y, en SP de lectura, `SQLException.getErrorCode()`; ambos son códigos numéricos estables, no texto libre.
 
 ## I. Temporal
 
