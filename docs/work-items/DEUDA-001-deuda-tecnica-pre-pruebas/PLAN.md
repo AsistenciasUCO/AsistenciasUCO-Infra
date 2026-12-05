@@ -51,9 +51,44 @@ seguir en cero.
 | 2026-12-05 | HU176B | Entra en la ola: se verifica nuestra parte de punta a punta y se certifica condicionada a Seguridad (ver 6.7) |
 | 2026-12-05 | Node | El equipo pasa a Node 26.14 LTS; la CI del frontend usa 22.23.4. Para reproducir la CI se usa `C:\jtmp\node22\node-v22.23.4-win-x64` |
 
-**Propuesta pendiente de confirmar (TD-083):** la campana muestra los eventos SSE del usuario recibidos durante la sesión
-(contador de no leídos, lista y enlace a la pantalla del evento), sin tabla nueva en la BD. Lo ocurrido con la sesión cerrada
-ya llega por correo. Si se quiere un historial persistente, es un paquete aparte.
+| 2026-12-05 | TD-083 | **Toast emergente**, no campana: en cualquier pantalla, un aviso breve con enlace cuando llega por SSE un evento relevante para el usuario (reclamo resuelto, sesión cancelada, alerta 15 %/20 %, retiro de matrícula). Sin historial ni tabla nueva. La campana nunca fue requisito de HU (HU026C y HU042 ya están certificadas) |
+
+### 2.1 Verificación previa contra `develop` (2026-12-05)
+
+Antes de asignar trabajo se revisó cada deuda en el código vigente para no rehacer lo resuelto.
+
+| TD | Estado en `develop` | Evidencia | Acción |
+| :--- | :--- | :--- | :--- |
+| TD-079 | Resuelta | `test_culm001_b2_horas.sql:336`: "La equivalencia 2 tomas = 1 toma ... ya no aplica" | Cerrar en el registro (P5) |
+| TD-068 | Resuelta | La CI de BD despliega desde cero y exige `migrar.ps1` Detectar/Baseline/Estado sin pendientes ni deriva; además existe `test/test_culm001_b2nm_deploy_limpio.ps1` | Cerrar por evidencia (P5) |
+| TD-071 | Resuelta | `freeze-manifest.ps1 -Mode GeneratePostFreeze` escribe `DB_UTC_D06_POST_FREEZE_MANIFEST.sha256` y `-Mode Verify` lo valida | Cerrar por evidencia (P5) |
+| TD-074 | Resuelta | `infra.ps1 verify` (2026-12-05): `usp_generar_sesiones_grupo` y `usp_registrar_asistencias_sesion` OK en el manifiesto de congelamiento | Cerrar por evidencia (P5) |
+| TD-085 | Vigente | `usp_generar_sesiones_grupo.sql:308` y `usp_precargar_sesiones_grupo_interno.sql:182` generan el código con `NEWID()` de 6 hex, sin reintento | P1 (ambos SP) |
+| TD-066 | Vigente | `test_culm001_c_migraciones.sql:55-57` solo usa `LIKE`; `Get-NormalizedHashNoUsado` de `test_culm001_c.ps1` no se usa | P1 |
+| TD-067 | Vigente | `test_culm001_c.ps1` (52 líneas) solo prueba la migración 19; no hay sesiones concurrentes para C-DB-46/C-DB-50 | P1 |
+| TD-080 | Vigente, se reduce | `test_contract_closure.sql:301,332,369` excluye los tres SP. `usp_validar_carga_masiva_usuarios` no tiene llamadores en el backend (carga masiva retirada, DEC-074): se elimina con su migración en vez de reescribirse. Los dos de parámetros sí se usan y se reescriben | P1 |
+| TD-046 | Vigente | `DB_BASELINE_CONTRACT.md` no menciona `uv_estudiante_identidad` ni `uv_usuario` | P1 |
+| TD-CULM001-A-01 | Vigente | `usp_retirar_estudiante_grupo.sql:42` resuelve el estado con `codigo = 'I'` | P1 |
+| TD-111 | Por confirmar | El gate del 2026-12-05 pasó; los fallos se vieron con el laboratorio cargado. El tester debe reproducirlos (repetición bajo carga) antes de cambiar nada | P1 |
+| TD-115 | Vigente | 85 llamadas pasan `@codigoPerfilRequerido = 'DOCENTE'` u otro nombre; `uv_periodo_academico.sql:20-22` con estados literales | P2 |
+| TD-007 | Vigente | `DbFailureClassifier` conserva 14 reglas heurísticas `contains(message, ...)` | P2 → P3 |
+| TD-125 | Vigente | La prueba usa `Thread.sleep(10)` y `times(n)` sobre el refresco asíncrono | P3 |
+| TD-105 | Vigente | 55 llamadas `assume*` en `src/test` | P3 |
+| TD-069 | Vigente | No existe `CierreMasivoRcn012IT` | P3 |
+| TD-034 | Vigente | `SesionErrorCode.java:13`, `application.yml:405` (ERR037) y el catálogo de prueba | P3 |
+| TD-CULM001-A-03 | Vigente | `SES_017` no aparece en `BACKEND_GOLDEN_PATH_CONTRACT.md` | P3 |
+| TD-CULM001-D-04 | Vigente | No hay depuración de soportes `DRAFT` en el backend | P1 → P3 |
+| TD-082 | Vigente | `esParcial` solo existe del lado del estudiante | P1 → P3 → P4b |
+| TD-083 | Vigente (alcance: toast) | Las pantallas se recargan por SSE (`recargar-por-eventos.ts`), pero no hay aviso global | P4b |
+| TD-114 | Vigente | `getDeanCourses` y `getEstudiantesDirectorio` sin llamadores fuera de su servicio; dos `getStudentsByGroup` | P4a |
+| TD-113 | Vigente | Literales en `overview-student/teacher` ("Semestre 2026-II") y en la planilla y la lista del docente | P4a |
+| TD-119 | Vigente | `|| 'CC'` en `dean-management.service.ts:81`, `admin-facultades` (375, 393), `dean-coordinadores:175` y `datos-persona-seleccionada.ts:35` | P4a |
+| TD-CULM001-A-02 | Vigente | `MENSAJE_MATRICULA_DUPLICADA_DOCENTE` en `attendance-control.component.ts:77,1314` | P4a |
+| TD-076 | Vigente | Solo un comentario en el modelo ("por estudiante"); falta el rótulo | P4a |
+| TD-070 | Vigente | `test_all_hus.ps1` no prueba la revisión de cancelación ni las alertas del estudiante | P5 |
+| TD-072, TD-073 | Vigente, creció | `provision_asistencias.py verify` (2026-12-05): FALTA 0, **SOBRA 141** (antes 128), **HUÉRFANO 56** (antes 48) | P5 |
+| TD-122 | Vigente | La E2E del 2026-12-05 creó más datos `CULM1-E2E-*` | P5, al final |
+| TD-078 | — | Decisión del 2026-12-04 | Cerrar (P5) |
 
 ## 3. Inventario: deuda → paquete → prueba que la demuestra
 
@@ -92,7 +127,7 @@ prueba misma). "Cierre" indica si se resuelve con código, con evidencia o por d
 | TD-076 | P4a (+ nota de contrato en P3) | Spec del rótulo "Horas dictadas por grupo" en el consolidado; la descripción del campo en el contrato del backend lo aclara | Decisión + rótulo |
 | TD-082 | P1 → P3 → P4b | BD: el resumen por grupo del docente devuelve `esParcial` por toma. Backend: el DTO lo expone (`SqlStoredProcedureContractIT` actualizado). Frontend: la sábana lo muestra. Una prueba roja por capa | Código vertical |
 | TD-CULM001-D-04 | P1 → P3 (+ P5) | BD: SP que lista soportes `DRAFT` vencidos y los marca expirados (prueba con soportes de 6, 7 y 8 días). Backend: tarea programada que borra el objeto en MinIO y marca la fila; si MinIO falla, la fila no se marca. Parámetro `SOPORTES.DIAS_DEPURACION_BORRADOR = 7` (siembra en P5) | Código vertical |
-| TD-083 | P3 → P4b | Backend: prueba de que `RECLAMO_ASISTENCIA_RESUELTO` (y los demás eventos del rol) llegan por SSE al dueño. Frontend: specs de la campana (contador, lista, marcar leído, enlace) sin `setInterval` | Código vertical (alcance según la propuesta de la sección 2) |
+| TD-083 | P4b (P3 solo si falta un evento) | Frontend: spec de un servicio global que, ante `RECLAMO_ASISTENCIA_RESUELTO`, `SESION_CANCELADA`, `ALERTA_RIESGO_INASISTENCIA`, `ALERTA_PERDIDA_INASISTENCIA` y `ESTUDIANTE_RETIRADO` del usuario, muestra un toast con texto del catálogo y enlace a la pantalla del evento; sin duplicar el aviso si la pantalla ya está abierta; sin `setInterval`. Backend: solo si la verificación encuentra un evento que no llega al dueño | Código (toast, decisión del 2026-12-05) |
 
 ### 3.4 Grupo D — operación del laboratorio (P5)
 
@@ -168,8 +203,9 @@ Las pruebas de integración y E2E que necesiten datos crean su propio fixture; n
 ## 6. Paquetes
 
 ### 6.1 P1 — BD: estabilidad de la suite, contratos y base de C
-TD-085, TD-111, TD-066, TD-067, TD-068, TD-079, TD-074, TD-071, TD-080, TD-046, TD-CULM001-A-01; SP de TD-CULM001-D-04 y
-`esParcial` de TD-082. Todo SP o vista que cambie va con `CREATE OR ALTER` en su migración (el laboratorio y producción se
+TD-085, TD-111 (si el tester la reproduce), TD-066, TD-067, TD-080, TD-046, TD-CULM001-A-01; SP de TD-CULM001-D-04 y
+`esParcial` de TD-082. TD-068, TD-071, TD-074 y TD-079 ya están resueltas en `develop` (sección 2.1) y solo se cierran en el
+registro en P5. Todo SP o vista que cambie va con `CREATE OR ALTER` en su migración (el laboratorio y producción se
 actualizan por migraciones). Sin BOM dentro de los scripts de migración. `migrar-marcadores.json` se edita a mano,
 conservando una línea por marcador. Si cambia un archivo con hash: `freeze-manifest.ps1 -Mode UpdateCulm001D -Paths ...`.
 
@@ -184,11 +220,11 @@ almacenamiento), TD-082 (DTO), TD-083 (eventos SSE) y TD-007 (clasificador por c
 ### 6.4 P4a — Frontend: limpieza (en paralelo con P1)
 TD-114, TD-113, TD-119, TD-CULM001-A-02 y rótulo de TD-076.
 
-### 6.5 P4b — Frontend: campana y `esParcial` (después de mezclar P3)
-TD-083 y TD-082; defectos de interfaz de HU176B si aparecen.
+### 6.5 P4b — Frontend: toast de eventos y `esParcial` (después de mezclar P3)
+TD-083 (toast global por SSE) y TD-082; defectos de interfaz de HU176B si aparecen.
 
 ### 6.6 P5 — Infra y laboratorio (al final)
-TD-070, TD-072/073, TD-122, siembra de `SOPORTES.DIAS_DEPURACION_BORRADOR` en
+TD-070, TD-072/073, TD-122, cierre por evidencia de TD-068, TD-071, TD-074 y TD-079, siembra de `SOPORTES.DIAS_DEPURACION_BORRADOR` en
 `scripts/database/sembrar_parametros_asistencia_catalogo.py`, cierre de TD-078 y TD-079, HU176B, `TECHNICAL_DEBT.md`,
 `INDEX.md`, `HU-CATALOG.md` y copias de contratos con su `.sha256`.
 
