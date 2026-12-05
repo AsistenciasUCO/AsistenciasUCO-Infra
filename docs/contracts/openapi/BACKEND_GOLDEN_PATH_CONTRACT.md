@@ -3,7 +3,7 @@ status: active
 type: normative
 scope: backend
 owner: backend-team
-last-reviewed: 2026-09-24
+last-reviewed: 2026-12-05
 ---
 
 # Contrato backend del Golden Path (LB-001B.4)
@@ -59,6 +59,8 @@ Dominio cerrado `AN | SJC | EX` (`RegistroAsistenciaSesionDomain.ESTADOS_VALIDOS
 
 La lectura (4) solo devuelve asistencias persistidas (`INNER JOIN` desde `uv_detalle_asistencia`). **Ausencia = sin fila.** El backend no sintetiza `AN` ni ningún estado por estudiante sin registro; el frontend la presenta como «Sin registrar» (DR-002).
 
+Nota Consolidado (TD-076, DEUDA-001 P3): en `ConsolidadoGrupoDTO` (consolidado de asistencia por grupo, coordinador y decano) el campo `horasDictadas` son las **horas dictadas por grupo** (las horas del grupo, una vez), no la suma institucional por estudiante; los porcentajes usan `D = horas × estudiantes activos`. Aclaración semántica: el cálculo y la firma no cambian.
+
 ## F. Envelope de error HTTP
 
 `ApiErrorResponse { timestamp (OffsetDateTime), status, error, code, message, path, correlationId, details[] }`; `details` (`{field, code, message}`, códigos `FIELD_REQUIRED|FIELD_INVALID_FORMAT|FIELD_INVALID_LENGTH|FIELD_OUT_OF_RANGE|FIELD_INVALID_TYPE|FIELD_INVALID_UUID|FIELD_UNKNOWN|FIELD_INVALID_VALUE`) se omite si está vacío. Status derivado de `ErrorKind` (`ApiErrorCatalog`). La serialización común de errores emitidos por la cadena de seguridad (401/403 previos al controller) es [TD-021](../baseline/TECHNICAL_DEBT.md#td-021), abierta: verificar en LB-001C.
@@ -69,7 +71,7 @@ La lectura (4) solo devuelve asistencias persistidas (`INNER JOIN` desde `uv_det
 |---|---:|---|
 | `UNAUTHORIZED` | 401 | sin/invalid Bearer |
 | `FORBIDDEN` | 403 | rol/titularidad; DB `SEC_001`, `SEC_002`, `EST_004` |
-| `VALIDATION_ERROR` | 400 | DB `ATT_001`, `ATT_002`, `ATT_003`, `GEN_002`, `RC_001`, `SES_004`; validación de request |
+| `VALIDATION_ERROR` | 400 | DB `ATT_001`, `ATT_002`, `ATT_003`, `GEN_002`, `RC_001`, `SES_004`, `SES_017` (solape: la sesión se cruza con otra del grupo o del docente en ese horario; `SesionErrorCode.SES_017`, `ErrorKind.VALIDATION`); validación de request |
 | `INVALID_REQUEST` | 400 | cuerpo/tipos no interpretables |
 | `RESOURCE_NOT_FOUND` | 404 | DB `SES_001` |
 | `FEATURE_UNAVAILABLE` | 501 | DB `SES_003` (cierre legacy; fuera del Golden Path) |
