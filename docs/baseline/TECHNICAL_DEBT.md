@@ -3,7 +3,7 @@ status: active
 type: ledger
 scope: backend
 owner: backend-team
-last-reviewed: 2026-12-04
+last-reviewed: 2026-12-05
 ---
 
 # Ledger único de deuda técnica
@@ -21,6 +21,7 @@ Revisión previa al período de pruebas: se cierra todo lo que corresponde al eq
 - **Cerradas por no aplicar en este alcance (se reabren si cambia el supuesto):** TD-012, TD-024, TD-025, TD-062, TD-064, TD-065, TD-121, TD-123, TD-CULM001-D-02, D-03 y D-05.
 - **Requisito para producción (sigue abierto, no bloquea las pruebas):** TD-003, TD-011, TD-014, TD-018, TD-020, TD-023, TD-027, TD-063, TD-072, TD-073, TD-108, TD-110 y TD-124.
 - **Después de las pruebas (no bloquean; cambian contratos congelados, dependen de otro equipo o son trabajo mayor):** TD-004, TD-006, TD-007, TD-013, TD-015, TD-016, TD-019, TD-034, TD-045, TD-046, TD-050, TD-054, TD-056, TD-066 a TD-071, TD-074, TD-076 a TD-080, TD-082, TD-083, TD-085, TD-086, TD-088 a TD-092, TD-105, TD-106, TD-111 a TD-115, TD-119, TD-122, TD-125 a TD-129, TD-CULM001-A-01 a A-03, TD-CULM001-D-01 y TD-CULM001-D-04. TD-114 se aplaza porque retirar el código sin uso toca cuatro archivos de pruebas, entre ellos guardas de regresión del tablero; TD-122 es operativa y se resuelve recargando los datos de prueba (`infra.ps1 datos-prueba cargar -Yes`) al preparar el período de pruebas.
+- **DEUDA-001, ola 1 (2026-12-05):** cerradas TD-085, TD-066, TD-067, TD-080, TD-046, TD-CULM001-A-01 y, por no reproducible, TD-111 (BD PR 187); TD-114, TD-113, TD-119, TD-CULM001-A-02 y TD-076 por rótulo (Frontend PR 186); por evidencia TD-068, TD-071, TD-074 y TD-082; por decisión TD-078 y TD-079. Siguen abiertas, con su paquete en `docs/work-items/DEUDA-001-deuda-tecnica-pre-pruebas/PLAN.md`: TD-007, TD-115, TD-125, TD-105, TD-069, TD-034, TD-CULM001-A-03, TD-CULM001-D-04, TD-083, TD-070, TD-072/073 y TD-122.
 - **Parámetros de asistencia en el Catálogo:** `AsistenciasUCO-Infra/scripts/database/sembrar_parametros_asistencia_catalogo.py` siembra el grupo `ASISTENCIA` en un Catálogo nuevo (ver `docs/runbooks/PRUEBAS_LOCALES.md`).
 
 ## Estado para el cierre (2026-11-17, histórico; vigente: cierre pre-pruebas)
@@ -86,7 +87,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-043](#td-043) | NON_GOLDEN_DB_CONTRACT_DRIFT: 3 SP consumidos por el backend no existen en la DB oficial (`usp_sincronizar_usuario`, `usp_registrar_o_actualizar_plan_estudio`, `usp_registrar_estudiante_en_grupo_usuario_no_existente`) | CERRADA (2026-11-16) | no |
 | [TD-044](#td-044) | 2 skips de `DocenteRepositorySqlServerIT` (`assumeTrue` por datos, sin fixture propio) | CERRADA — RESUELTA POR EVIDENCIA (2026-12-04) | no (fuera del Golden Path) |
 | [TD-045](#td-045) | Riesgo de `CPI`/`CPVP` históricos en `RazonCausa` frente a la lectura fail-closed de estado | ABIERTA | no |
-| [TD-046](#td-046) | Vistas `uv_estudiante_grupo`, `uv_estudiante_identidad`, `uv_usuario` sin documentar en `DB_BASELINE_CONTRACT.md` | ABIERTA (acción equipo DB) | no |
+| [TD-046](#td-046) | Vistas `uv_estudiante_grupo`, `uv_estudiante_identidad`, `uv_usuario` sin documentar en `DB_BASELINE_CONTRACT.md` | CERRADA (2026-12-05; BD PR 187) | no |
 | [TD-047](#td-047) | `USU_001` sin mapeo formal DBCODE (cae en `ERR_DB_UNCLASSIFIED`) | CERRADA (2026-11-16) | no |
 | [TD-048](#td-048) | `Sesion.nombre` es `nvarchar(50)` en DB pero el backend valida 1..150 (nombres de 51..150 fallarían en persistencia como error técnico) | CLOSED (LB-001B.4B) | no |
 | [TD-049](#td-049) | `/usuarios/perfil` responde 501 | CERRADA (2026-11-16) | no |
@@ -95,8 +96,8 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-052](#td-052) | Webhook Azure acepta credencial por URL/query | RESUELTA (LB-001D.2) | no |
 | [TD-053](#td-053) | Cloud Integration Azure corre como test normal | RESUELTA (LB-001D.2) | no |
 | [TD-054](#td-054) | Semántica Azure→realtime sin decisión explícita | DECISION_REQUIRED | no para documentación; sí para cambio realtime futuro |
-| [TD-CULM001-A-01](#td-culm001-a-01) | Dos fuentes del código `I` de matrícula retirada | ABIERTA / NON_BLOCKING | no |
-| [TD-CULM001-A-02](#td-culm001-a-02) | Texto local del 409 de matrícula duplicada en el frontend | ABIERTA / NON_BLOCKING | no |
+| [TD-CULM001-A-01](#td-culm001-a-01) | Dos fuentes del código `I` de matrícula retirada | CERRADA (2026-12-05; BD PR 187) | no |
+| [TD-CULM001-A-02](#td-culm001-a-02) | Texto local del 409 de matrícula duplicada en el frontend | CERRADA (2026-12-05; Frontend PR 186) | no |
 | [TD-CULM001-A-03](#td-culm001-a-03) | `SES_017` ausente de la tabla §G del Golden Path | ABIERTA / NON_BLOCKING | no |
 | [TD-055](#td-055) | MessageUcoLab: validación operacional extremo a extremo pendiente | CERRADA (2026-11-16) | no |
 | [TD-056](#td-056) | MessageUcoLab: límites de código (10) y contenido (100) incompatibles con el catálogo canónico | DECISION_REQUIRED | no mientras `azure` sea el provider por defecto |
@@ -112,26 +113,26 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | TD-063 | SSE `local-sse` de una JVM con audiencias por instantánea | ABIERTA / NON_BLOCKING | no |
 | TD-064 | Vista de revisiones del administrador diferida | CERRADA — NO APLICA (2026-12-04) | no |
 | TD-065 | Revisión sin resolutor posible y marca de agua con solape | CERRADA — NO APLICA (2026-12-04) | no |
-| [TD-066](#td-066) | Prueba de la migración 19 sin comparación byte a byte del SP restaurado | ABIERTA / NON_BLOCKING | no |
-| [TD-067](#td-067) | Pruebas C-DB-50 y C-DB-46 sin ejecución en paralelo real | ABIERTA / NON_BLOCKING | no |
-| [TD-068](#td-068) | C-DB-62 (despliegue limpio) cubierta solo por el gate del lote | ABIERTA / NON_BLOCKING | no |
+| [TD-066](#td-066) | Prueba de la migración 19 sin comparación byte a byte del SP restaurado | CERRADA (2026-12-05; BD PR 187) | no |
+| [TD-067](#td-067) | Pruebas C-DB-50 y C-DB-46 sin ejecución en paralelo real | CERRADA (2026-12-05; BD PR 187) | no |
+| [TD-068](#td-068) | C-DB-62 (despliegue limpio) cubierta solo por el gate del lote | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
 | [TD-069](#td-069) | `CierreMasivoRcn012IT` pendiente de ejecución o ajuste | ABIERTA / NON_BLOCKING (revisada 2026-11-16) | no |
 | [TD-070](#td-070) | E2E PKCE de C (`test_culm001_c.ps1`) sin ejecutar | ABIERTA / NON_BLOCKING (revisada 2026-11-16) | no |
-| [TD-071](#td-071) | Manifiesto post-freeze de C sin modo en `freeze-manifest.ps1` (`DB_UTC_D06`) | ABIERTA / NON_BLOCKING | no |
+| [TD-071](#td-071) | Manifiesto post-freeze de C sin modo en `freeze-manifest.ps1` (`DB_UTC_D06`) | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
 | [TD-072](#td-072) | `--prune` del PDP pendiente (128 concesiones sobrantes medidas el 2026-11-17) | ABIERTA / NON_BLOCKING | no |
 | [TD-073](#td-073) | 48 recursos huérfanos en el PDP (medidos el 2026-11-17) | ABIERTA / NON_BLOCKING | no |
-| [TD-074](#td-074) | Drift de dos SP congelados (`usp_generar_sesiones_grupo`, `usp_registrar_asistencias_sesion`) | ABIERTA / NON_BLOCKING | no |
+| [TD-074](#td-074) | Drift de dos SP congelados (`usp_generar_sesiones_grupo`, `usp_registrar_asistencias_sesion`) | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
 | [TD-075](#td-075) | Presupuesto del bundle frontend excedido (aviso de ~3,2 kB sobre 500 kB en los builds del 2026-11-16; antes +7,6 kB) | CERRADA — RESUELTA POR EVIDENCIA (2026-12-04) | no |
-| [TD-076](#td-076) | `horasDictadas` del consolidado sin multiplicar por activos | ABIERTA / NON_BLOCKING | no |
+| [TD-076](#td-076) | `horasDictadas` del consolidado sin multiplicar por activos | CERRADA — POR ROTULO (2026-12-05; Frontend PR 186) | no |
 | [TD-077](#td-077) | `codigo_programa` y `codigo_facultad` del CSV resueltos por nombre | ABIERTA / NON_BLOCKING | no |
-| [TD-078](#td-078) | `details[]` en inglés `{field, code, message}` | ABIERTA / NON_BLOCKING | no |
-| [TD-079](#td-079) | Bloque '2 tomas = 1 toma' de `test_culm001_b2_horas` diferido | ABIERTA / NON_BLOCKING | no |
-| [TD-080](#td-080) | Resultsets de tres SP excluidos del cierre canónico | ABIERTA / NON_BLOCKING | no |
+| [TD-078](#td-078) | `details[]` en inglés `{field, code, message}` | CERRADA — RESUELTA POR DECISIÓN (2026-12-05) | no |
+| [TD-079](#td-079) | Bloque '2 tomas = 1 toma' de `test_culm001_b2_horas` diferido | CERRADA — RESUELTA POR DECISIÓN (2026-12-05) | no |
+| [TD-080](#td-080) | Resultsets de tres SP excluidos del cierre canónico | CERRADA (2026-12-05; BD PR 187) | no |
 | [TD-081](#td-081) | Orden de despliegue de BD: migraciones antes de `deploy_schema` | CERRADA (2026-12-04; Infra PR 86) | no |
-| [TD-082](#td-082) | Detalle `esParcial` por toma sin endpoint | ABIERTA / NON_BLOCKING | no |
+| [TD-082](#td-082) | Detalle `esParcial` por toma sin endpoint | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
 | [TD-083](#td-083) | HU042 por SSE y campana de notificaciones diferidas (C.2) | ABIERTA / NON_BLOCKING | no |
 | [TD-084](#td-084) | Regla escrita de seguridad web (cookies HttpOnly y CSRF) contradice la implementación Bearer | CERRADA — RESUELTA POR DECISIÓN (2026-11-16) | no |
-| [TD-085](#td-085) | Código aleatorio de sesión en `usp_generar_sesiones_grupo` colisiona con `UX_Sesion_Grupo_Codigo` (CI de BD intermitente) | ABIERTA / NON_BLOCKING | no |
+| [TD-085](#td-085) | Código aleatorio de sesión en `usp_generar_sesiones_grupo` colisiona con `UX_Sesion_Grupo_Codigo` (CI de BD intermitente) | CERRADA (2026-12-05; BD PR 187) | no |
 | [TD-086](#td-086) | Security Baseline 0.1.13: el entrypoint de Keycloak fija el Admin API en 8080 (relevo `keycloak-relay` en el compose endurecido) | ABIERTA / NON_BLOCKING | no |
 | [TD-087](#td-087) | `provision_asistencias.py verify` falla en `develop`: `extract_endpoints.py` no admite rutas constantes (`RecuperacionClaveController`, HU177) | CERRADA (backend PR #153) | no |
 | [TD-088](#td-088) | Catálogo de Parámetros 0.1.7: plantilla de recursos vacía, `tipos-parametro` sin semilla y sin validación de referencia en `POST /parametros` | ABIERTA / NON_BLOCKING | no |
@@ -157,15 +158,15 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-108](#td-108) | Sin configuración ni runbook de producción (Keycloak en `start-dev`, HTTP, sin TLS, sin rollback) | ABIERTA | no; requisito de producción |
 | [TD-109](#td-109) | Sin política de caché en nginx para `index.html` y los assets con hash | CERRADA (Frontend PR 140, 2026-11-17) | no |
 | [TD-110](#td-110) | Migración futura a sesión por cookie HttpOnly / BFF para producción (diferida) | DIFERIDA A PRODUCCIÓN | no |
-| [TD-111](#td-111) | Dos pruebas de BD inestables ajenas a los cambios (`CULM001_D3_13`, `LB004D_W2_ATTACH_STATE_UTC`) | ABIERTA / NON_BLOCKING | no |
+| [TD-111](#td-111) | Dos pruebas de BD inestables ajenas a los cambios (`CULM001_D3_13`, `LB004D_W2_ATTACH_STATE_UTC`) | CERRADA — NO REPRODUCIBLE (2026-12-05) | no |
 | [TD-112](#td-112) | Simulador del frontend incompleto o divergente del backend real | ABIERTA / NON_BLOCKING | no |
-| [TD-113](#td-113) | Textos de interfaz literales fuera del catálogo y rótulos de período escritos a mano | ABIERTA / NON_BLOCKING | no |
-| [TD-114](#td-114) | Código del frontend sin uso tras el cierre y servicio duplicado | ABIERTA / NON_BLOCKING | no |
+| [TD-113](#td-113) | Textos de interfaz literales fuera del catálogo y rótulos de período escritos a mano | CERRADA (2026-12-05; Frontend PR 186) | no |
+| [TD-114](#td-114) | Código del frontend sin uso tras el cierre y servicio duplicado | CERRADA (2026-12-05; Frontend PR 186) | no |
 | [TD-115](#td-115) | RBAC por perfil acepta código o nombre; ~120 llamadores pasan el nombre; perfiles y estados literales en SP y vistas | ABIERTA / NON_BLOCKING | no |
 | [TD-116](#td-116) | Cifras de pérdida: el consolidado cuenta matrículas y el indicador del decano cuenta personas (958 frente a 675) | CERRADA — RESUELTA POR DECISIÓN (2026-12-04; Frontend PR 185) | no |
 | [TD-117](#td-117) | F-DOC-03: el tablero del docente no enlaza directo a las decisiones de cancelación pendientes | CERRADA (2026-12-04; Frontend PR 185) | no |
 | [TD-118](#td-118) | `esResolutorActual` del docente queda siempre en 0 | CERRADA — RESUELTA POR DECISIÓN (2026-12-04; Backend PR 198) | no |
-| [TD-119](#td-119) | Restos de filtrado, conteo y valores por defecto en el cliente declarados por los paquetes del cierre | ABIERTA / NON_BLOCKING | no |
+| [TD-119](#td-119) | Restos de filtrado, conteo y valores por defecto en el cliente declarados por los paquetes del cierre | CERRADA (2026-12-05; Frontend PR 186) | no |
 | [TD-120](#td-120) | El interceptor global de errores solo avisa 403 y 5xx; 400/409/422 dependen de cada pantalla | CERRADA — RESUELTA POR EVIDENCIA (2026-12-04; Frontend PR 168) | no |
 | [TD-121](#td-121) | `/admin/docentes` muestra solo docentes con vínculo activo (HU136): un docente sin vínculo no aparece en el selector del administrador | CERRADA — NO APLICA (2026-12-04) | no |
 | [TD-122](#td-122) | 14 cuentas de prueba posteriores al conjunto de datos alteran los conteos de `verificar_datos_prueba.py` (26 de 28) | ABIERTA / NON_BLOCKING | no |
@@ -762,6 +763,7 @@ GOLDEN PATH EFFECT:         NONE
 - **Bloquea línea base:** no.
 - **Estado:** ABIERTA (acción externa, equipo DB). **Work item relacionado:** [LB-001B.4](../work-items/LB-001B.4-final-backend-contract-closure/CLOSURE.md).
 - **Revisada 2026-11-16: sigue vigente, acotada.** `DB_BASELINE_CONTRACT.md` ya documenta `uv_estudiante_grupo`; `uv_estudiante_identidad` y `uv_usuario` siguen sin aparecer en ese contrato (solo se mencionan en `openapi-golden-path.yaml`, descripción de `GET /api/v1/grupos/{grupoId}/estudiantes`). El contrato está congelado: la acción corresponde al equipo de BD con un nuevo snapshot.
+- **Cierre (2026-12-05):** CERRADA. BD PR 187 (johnjduque/gestion-asistencia-db, mezclado 2026-12-05; `docs/work-items/DEUDA-001-P1-bd-estabilidad/` RED.md y VALIDATION.md). `DB_BASELINE_CONTRACT.md` documenta `uv_usuario` y `uv_estudiante_identidad` (SHA-256 `384daa6a...`); copia en Infra `docs/contracts/db/` y manifiesto alineados en esta rama; prueba `test_deuda001_p1_td046_contrato_vistas.ps1`. La copia del backend llega con P3.
 
 ## TD-047
 
@@ -892,6 +894,7 @@ GOLDEN PATH EFFECT:         NONE
 - **Motivo:** No se toca `usp_retirar_estudiante_grupo` (HU051 certificada) fuera del alcance del paquete A.
 - **Resolución esperada:** que el retiro lea el mismo parámetro que la reactivación.
 - **Bloquea línea base:** no. **Estado:** ABIERTA. **Work item:** CULM-001 A.
+- **Cierre (2026-12-05):** CERRADA. BD PR 187 (johnjduque/gestion-asistencia-db, mezclado 2026-12-05; `docs/work-items/DEUDA-001-P1-bd-estabilidad/` RED.md y VALIDATION.md). `usp_retirar_estudiante_grupo` resuelve el estado de retiro con `MATRICULA/ESTADO_RETIRADA` (migración 97) en lugar del literal `'I'`; prueba `DEUDA001_P1_A01_01_RETIRO_USA_PARAMETRO`.
 
 ## TD-CULM001-A-02
 
@@ -900,6 +903,7 @@ GOLDEN PATH EFFECT:         NONE
 - **Evidencia:** contrato CULM-001 paquete A, A-C5 y riesgo R-9.
 - **Resolución esperada:** pasar a `messages:user:ERR_MATRICULA_DUPLICADA` con un texto para el docente.
 - **Bloquea línea base:** no. **Estado:** ABIERTA. **Work item:** CULM-001 A.
+- **Cierre (2026-12-05):** CERRADA. Frontend PR 186 (shesho22/AsistenciasUCO-Frontend, mezclado 2026-12-05; `docs/work-items/DEUDA-001-P4a-frontend-limpieza/` VALIDATION.md: 4148/4148, cobertura realtime 96,2 % / 87,7 %, E2E 21/21). El 409 `ERR_MATRICULA_DUPLICADA` muestra el `message` del backend; se retiró `MENSAJE_MATRICULA_DUPLICADA_DOCENTE`.
 
 ## TD-CULM001-A-03
 
@@ -1003,6 +1007,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Bajo.
 - **Resolución esperada / propuesta:** Comparar el SP restaurado con el texto de origen (hash) en la prueba de migración.
 - **Prioridad:** BAJA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
+- **Cierre (2026-12-05):** CERRADA. BD PR 187 (johnjduque/gestion-asistencia-db, mezclado 2026-12-05; `docs/work-items/DEUDA-001-P1-bd-estabilidad/` RED.md y VALIDATION.md). `test_culm001_c_migraciones.sql` emite el hash SHA-256 de los SP restaurados por el down de la migración 19 y `test_culm001_c.ps1` lo compara con el literal del down (`CULM001_C_MIG_19_DOWN_HASH_SP_RESTAURADOS`, `C-DB-60-HASH`); un control negativo con un comentario extra rompe la comparación, que los `LIKE` anteriores no detectaban.
 
 ## TD-067
 
@@ -1012,6 +1017,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Medio.
 - **Resolución esperada / propuesta:** Añadir un arnés PowerShell con dos o más sesiones SQL concurrentes (patrón de `test_lb004d_concurrency.ps1`).
 - **Prioridad:** MEDIA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
+- **Cierre (2026-12-05):** CERRADA. BD PR 187 (johnjduque/gestion-asistencia-db, mezclado 2026-12-05; `docs/work-items/DEUDA-001-P1-bd-estabilidad/` RED.md y VALIDATION.md). Arnés `test/test_cdb50_cdb46_concurrencia.ps1` con dos procesos `sqlcmd` y barrera por instante UTC (C-DB-50 sin duplicados y C-DB-46 con un solo ganador), fixture limpiado en `finally`, integrado a `test_summary.ps1`; 4/4 corridas. Limitación: la semilla trae un solo coordinador resolutor, así que los "dos resolutores" son dos sesiones del mismo coordinador.
 
 ## TD-068
 
@@ -1021,6 +1027,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Bajo.
 - **Resolución esperada / propuesta:** Convertir el orden del gate en una prueba automatizada de despliegue desde cero.
 - **Prioridad:** BAJA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
+- **Cierre (2026-12-05):** CERRADA — RESUELTA POR EVIDENCIA. La CI de BD despliega desde cero y exige `migrar.ps1` Detectar/Baseline/Estado sin pendientes ni deriva; además existe `test/test_culm001_b2nm_deploy_limpio.ps1` (verificado en `develop` el 2026-12-05, DEUDA-001 sección 2.1). El gate de P1 repitió el despliegue desde cero.
 
 ## TD-069
 
@@ -1050,6 +1057,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Medio.
 - **Resolución esperada / propuesta:** Re-integrar #105/#29 sobre `integracion/CULM-001`, añadir el modo y regenerar las líneas afectadas con registro en DECISIONES.
 - **Prioridad:** MEDIA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
+- **Cierre (2026-12-05):** CERRADA — RESUELTA POR EVIDENCIA. `freeze-manifest.ps1 -Mode GeneratePostFreeze` escribe `DB_UTC_D06_POST_FREEZE_MANIFEST.sha256` y `-Mode Verify` lo valida (`FREEZE_MANIFEST_OK` en el gate de P1, BD PR 187).
 
 ## TD-072
 
@@ -1078,6 +1086,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Medio (gate de contratos no totalmente en verde).
 - **Resolución esperada / propuesta:** Regenerar las entradas con registro formal (relacionado con TD-071) o restaurar el texto congelado.
 - **Prioridad:** MEDIA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
+- **Cierre (2026-12-05):** CERRADA — RESUELTA POR EVIDENCIA. `infra.ps1 verify` (2026-12-05) da OK para `usp_generar_sesiones_grupo` y `usp_registrar_asistencias_sesion` y `freeze-manifest.ps1 -Mode Verify` es OK. Tras BD PR 187 la copia del manifiesto de Infra se alineó con el nuevo hash de `usp_generar_sesiones_grupo` (supersesión TD-085 en el manifiesto post-freeze), por el precedente de CULM-001.
 
 ## TD-075
 
@@ -1099,6 +1108,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Bajo.
 - **Resolución esperada / propuesta:** Aclarar la semántica en el contrato o exponer la suma real.
 - **Prioridad:** BAJA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
+- **Cierre (2026-12-05):** CERRADA — POR ROTULO. Decisión del responsable (2026-12-04): solo se aclara, el cálculo no cambia. Frontend PR 186 (shesho22/AsistenciasUCO-Frontend, mezclado 2026-12-05; `docs/work-items/DEUDA-001-P4a-frontend-limpieza/` VALIDATION.md: 4148/4148, cobertura realtime 96,2 % / 87,7 %, E2E 21/21): rótulo "Horas dictadas por grupo". La nota equivalente en `BACKEND_GOLDEN_PATH_CONTRACT.md` llega con P3 (copia ya sincronizada en Infra, hash `e11315aa...`); confirmar al mezclar P3.
 
 ## TD-077
 
@@ -1117,6 +1127,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Bajo.
 - **Resolución esperada / propuesta:** Revisarlo en una próxima versión formal del golden path con nuevo hash.
 - **Prioridad:** BAJA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
+- **Cierre (2026-12-05):** CERRADA — RESUELTA POR DECISIÓN. Decisión del responsable (2026-12-04): `details[]` conserva las claves `{field, code, message}` en inglés; es el vocabulario técnico del contrato. El Golden Path no cambia.
 
 ## TD-079
 
@@ -1126,6 +1137,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Bajo.
 - **Resolución esperada / propuesta:** Reactivarlo cuando se defina el criterio de tomas equivalentes.
 - **Prioridad:** BAJA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
+- **Cierre (2026-12-05):** CERRADA — RESUELTA POR DECISIÓN. Decisión del responsable (2026-12-04): cada toma cuenta por sus horas; no hay equivalencia "2 tomas = 1 toma". El bloque diferido ya se retiró de `test_culm001_b2_horas.sql` (nota "ya no aplica" en la prueba).
 
 ## TD-080
 
@@ -1135,6 +1147,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Bajo.
 - **Resolución esperada / propuesta:** Reescribir los SP para admitir descripción de metadatos o fijar su contrato por otra vía.
 - **Prioridad:** BAJA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
+- **Cierre (2026-12-05):** CERRADA. BD PR 187 (johnjduque/gestion-asistencia-db, mezclado 2026-12-05; `docs/work-items/DEUDA-001-P1-bd-estabilidad/` RED.md y VALIDATION.md). Migración 99: `usp_consultar_cambios_parametro_paginado` y `usp_consultar_parametros_paginado` describen con `sp_describe_first_result_set`; `usp_validar_carga_masiva_usuarios` ya no existe (retirado con la carga masiva, migración 44; la prueba `DEUDA001_P1_TD080_01` lo exige). Los dos SP de consulta conservan la excepción de 4 columnas canónicas porque son `READ_QUERY_RESULTSET` consumidos por el backend (12 y 20 columnas); la excepción de "no describible" se retiró.
 
 ## TD-081
 
@@ -1154,6 +1167,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Bajo.
 - **Resolución esperada / propuesta:** Exponerlo en el resumen por grupo o en un detalle por toma.
 - **Prioridad:** BAJA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
+- **Cierre (2026-12-05):** CERRADA — RESUELTA POR EVIDENCIA. Desde CIERRE-W3M `usp_consultar_matriz_asistencia_grupo_docente_paginado` entrega por celda `codigoEstado = PARCIAL` (de `esParcial` en `uv_asistencia_sesion_horas`), `MatrizAsistenciaGrupoDTO` lo documenta y `teacher-grupo-sabana.component.ts` lo pinta; no se necesita un endpoint aparte.
 
 ## TD-083
 
@@ -1185,6 +1199,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Medio para la CI (falsos negativos intermitentes, reintento manual); bajo en producción (un grupo real rara vez supera 100 sesiones: ≈ 0,03 %), pero una generación fallida deja la tupla `SYS_001` sin filas.
 - **Resolución esperada / propuesta:** Sustituir la v1 congelada mediante supersesión autorizada en un manifiesto post-freeze (`scripts/freeze-manifest.ps1`, mecanismo `SUPERSEDES`) con un código determinista por grupo (p. ej. derivado de `numero`) o un reintento acotado ante colisión; actualizar `test_golden_path_immutability.sql` y el contrato B1 (§2.7.6) que fijan su texto. No se corrige dentro de la revisión 2 porque exige cambio de contrato WORM.
 - **Prioridad:** MEDIA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001 (revisión 2).
+- **Cierre (2026-12-05):** CERRADA. BD PR 187 (johnjduque/gestion-asistencia-db, mezclado 2026-12-05; `docs/work-items/DEUDA-001-P1-bd-estabilidad/` RED.md y VALIDATION.md). `usp_generar_sesiones_grupo` y `usp_precargar_sesiones_grupo_interno` derivan el código de sesión del número (`GEN-<numero>`), único por construcción dentro del grupo (migración 97); supersesión autorizada registrada en `DB_UTC_D06_POST_FREEZE_MANIFEST.sha256`. Pruebas `test_deuda001_p1_td085_estructura.sql` (determinista) y `test_deuda001_p1_td085_carga.sql` (20 grupos sin `2601` ni `3915`).
 
 ## TD-086
 
@@ -1468,6 +1483,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Resolución esperada:** hacer deterministas las comparaciones de tiempo (instante fijo del fixture o tolerancia explícita y justificada en el contrato de la prueba); no relajar la aserción para que pase (regla de integridad de pruebas de `AGENTS.md`).
 - **Bloquea línea base:** no.
 - **Estado:** ABIERTA / NON_BLOCKING.
+- **Cierre (2026-12-05):** CERRADA — NO REPRODUCIBLE. DEUDA-001 P1 (RED.md, BD PR 187): `CULM001_D3_13` y `LB004D_W2_ATTACH_STATE_UTC` pasaron 40/40 en secuencial y 40/40 con carga de CPU en contenedor desechable; no se cambió ninguna prueba ni aserción. `LB004D_W2_ATTACH_STATE_UTC` ya usa ventanas de tiempo capturadas en la propia prueba; las fallas del 2026-11-16/17 se vieron con el laboratorio cargado (datos residuales o metadatos del Catálogo). Se reabre si reaparece en la CI.
 
 ## TD-112
 
@@ -1488,6 +1504,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Resolución esperada:** códigos nuevos en `MENSAJES_UI` (y en el catálogo de MessageUcoLab) y el nombre del período tomado del servidor.
 - **Bloquea línea base:** no.
 - **Estado:** ABIERTA / NON_BLOCKING.
+- **Cierre (2026-12-05):** CERRADA. Frontend PR 186 (shesho22/AsistenciasUCO-Frontend, mezclado 2026-12-05; `docs/work-items/DEUDA-001-P4a-frontend-limpieza/` VALIDATION.md: 4148/4148, cobertura realtime 96,2 % / 87,7 %, E2E 21/21). Los literales pasaron a `MENSAJES_UI`; "Semestre 2026-II" se reemplazó por el rótulo de catálogo "Periodo académico vigente". Mostrar el nombre real del período exigiría `nombrePeriodo` en los resúmenes del backend: mejora opcional si el responsable la pide (DEUDA-001 sección 2.2).
 
 ## TD-114
 
@@ -1498,6 +1515,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Resolución esperada:** eliminar los dos métodos sin uso y unificar los dos `getStudentsByGroup` en un servicio.
 - **Bloquea línea base:** no.
 - **Estado:** ABIERTA / NON_BLOCKING.
+- **Cierre (2026-12-05):** CERRADA. Frontend PR 186 (shesho22/AsistenciasUCO-Frontend, mezclado 2026-12-05; `docs/work-items/DEUDA-001-P4a-frontend-limpieza/` VALIDATION.md: 4148/4148, cobertura realtime 96,2 % / 87,7 %, E2E 21/21). Se retiraron `CourseService.getDeanCourses` y `CoordinatorManagementService.getEstudiantesDirectorio` y se unificó `getStudentsByGroup`.
 
 ## TD-115
 
@@ -1551,6 +1569,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Resolución esperada:** mover los totales al SP si los catálogos crecen; sin valores por defecto de negocio en los formularios; decidir si la ventana de toma sale del cliente.
 - **Bloquea línea base:** no.
 - **Estado:** ABIERTA / NON_BLOCKING.
+- **Cierre (2026-12-05):** CERRADA. Frontend PR 186 (shesho22/AsistenciasUCO-Frontend, mezclado 2026-12-05; `docs/work-items/DEUDA-001-P4a-frontend-limpieza/` VALIDATION.md: 4148/4148, cobertura realtime 96,2 % / 87,7 %, E2E 21/21). Se eliminaron los `|| 'CC'` y la preselección del primer tipo de identificación (formularios de decanos, coordinadores y matrícula QR; hallazgos I-1 e I-2 de auditoría). La ventana de toma y el marcado masivo se quedan en el cliente porque el backend revalida (decisión documentada).
 
 ## TD-120
 

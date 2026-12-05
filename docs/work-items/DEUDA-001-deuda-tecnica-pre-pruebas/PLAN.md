@@ -302,3 +302,17 @@ reservados, la lista de trampas de la sección 8 y la orden de entregar una resp
 4. **Alertas abiertas de SonarCloud, Dependabot y code scanning**: medir al cierre de la ola.
 5. **Documentación navegable** (`docs/sitio`) y `HU-CATALOG.md`: actualizar con lo de esta ola.
 6. **Entregable de la demostración**: imágenes Docker construidas desde `develop` final y guion de demostración.
+
+## 10. Avance (2026-12-05)
+
+| Ola / paquete | Estado |
+| :--- | :--- |
+| Ola 1: P1 (BD) y P4a (Frontend) | **Mezclada** el 2026-12-05: BD PR 187 (TD-085, 066, 067, 080, 046, A-01; SP de D-04; TD-111 no reproducible) y Frontend PR 186 (TD-114, 113, 119, A-02, rótulo de TD-076) |
+| P2 (BD: TD-007 lado BD, TD-115) | PR BD 188 en verde; en espera de que P3 avance para mezclar en orden BD -> Backend |
+| P3 (Backend) | En implementación (TD-125, 105, 069, 034, A-03, nota de TD-076, D-04 y, al final, TD-007) |
+| P3b (TD-007 clasificador por código) y P4b (toast de TD-083) | En fase 03 (pruebas en rojo), en paralelo |
+| P5 (Infra) | Preparación hecha sin operar el laboratorio: ver [P5_PREPARACION.md](P5_PREPARACION.md) (TD-070, siembra del Catálogo, contratos, borrador de cierres en `TECHNICAL_DEBT.md`). Falta lo que usa el laboratorio: TD-072/073, TD-122, HU176B y la corrida de la suite |
+
+Contratos de la ola ya copiados a Infra: `DB_BASELINE_CONTRACT.md` (P1) y `BACKEND_GOLDEN_PATH_CONTRACT.md` (P3, hash `e11315aa...`),
+más el manifiesto de BD alineado con P1 (el de `usp_registrar_asistencias_sesion` espera a P2).
+
