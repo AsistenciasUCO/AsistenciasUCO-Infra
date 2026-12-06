@@ -48,7 +48,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-004](#td-004) | Storage local y ownership | ABIERTA | sí, LB-004 |
 | [TD-005](#td-005) | Política temporal DB/API | CLOSED_FOR_GOLDEN_PATH (wire HTTP congelado en LB-001C.1; política global no cerrada) | no para Golden Path |
 | [TD-006](#td-006) | Identificación numérica | ABIERTA | no, salvo alcance de identificación |
-| [TD-007](#td-007) | Códigos DB machine-readable | ABIERTA | sí, si bloquea contrato de errores LB-001/002 |
+| [TD-007](#td-007) | Códigos DB machine-readable | CERRADA (2026-12-05; BD PR 188, Backend PR 200) | sí, si bloquea contrato de errores LB-001/002 |
 | [TD-008](#td-008) | Validación runtime de sesión/asistencia | CLOSED — LB-003 | no |
 | [TD-009](#td-009) | Estados de asistencia y registro individual | CLOSED (2026-11-07, CULM-001 D.7) | no |
 | [TD-010](#td-010) | Auditoría SQL con DML directo | CERRADA — RESUELTA POR DECISIÓN (2026-11-16; Opción A, JPA directo) | no |
@@ -75,7 +75,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-031](#td-031) | Frontend: orden de interceptores puede anular el refresco silencioso tras un 401 HTTP | CERRADA (frontend LB-001B.1C) | no |
 | [TD-032](#td-032) | Frontend: credencial por defecto embebida en el flujo de matrícula (SECURITY_FINDING) | CERRADA (frontend LB-001B.1C) | no |
 | [TD-033](#td-033) | Frontend: fallos de carga de sesiones y del canal realtime no se muestran al usuario | CERRADA (frontend LB-001B.1C) | no |
-| [TD-034](#td-034) | Código muerto: `SesionErrorCode.ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA` sin lanzador tras LB-001B.1 | ABIERTA | no |
+| [TD-034](#td-034) | Código muerto: `SesionErrorCode.ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA` sin lanzador tras LB-001B.1 | CERRADA (2026-12-05; Backend PR 200) | no |
 | [TD-035](#td-035) | Frontend: `attendance.mapper.ts` mantiene un contrato paralelo (`studentFromDTO()`/`ClassSessionDTO`) con residuo `estado_asistencia \|\| 'AN'` | CERRADA (frontend LB-001B.1C) | no |
 | [TD-036](#td-036) | Mapeo determinista de errores DB (`SEC_001/SEC_002/ATT_001-3/SES_003/SES_004/GEN_002`) sin señal de clasificación formal | CLOSED (LB-001B.4) | no |
 | [TD-037](#td-037) | `SesionMateriaEstudianteSqlServerAdapter` lee `Sesion.fechaHoraInicio/fechaHoraFin` con `toLocalDateTime` dependiente de `TimeZone.getDefault()`, no UTC fijo | CLOSED (LB-001B.4) | no |
@@ -98,7 +98,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-054](#td-054) | Semántica Azure→realtime sin decisión explícita | DECISION_REQUIRED | no para documentación; sí para cambio realtime futuro |
 | [TD-CULM001-A-01](#td-culm001-a-01) | Dos fuentes del código `I` de matrícula retirada | CERRADA (2026-12-05; BD PR 187) | no |
 | [TD-CULM001-A-02](#td-culm001-a-02) | Texto local del 409 de matrícula duplicada en el frontend | CERRADA (2026-12-05; Frontend PR 186) | no |
-| [TD-CULM001-A-03](#td-culm001-a-03) | `SES_017` ausente de la tabla §G del Golden Path | ABIERTA / NON_BLOCKING | no |
+| [TD-CULM001-A-03](#td-culm001-a-03) | `SES_017` ausente de la tabla §G del Golden Path | CERRADA (2026-12-05; Backend PR 200) | no |
 | [TD-055](#td-055) | MessageUcoLab: validación operacional extremo a extremo pendiente | CERRADA (2026-11-16) | no |
 | [TD-056](#td-056) | MessageUcoLab: límites de código (10) y contenido (100) incompatibles con el catálogo canónico | DECISION_REQUIRED | no mientras `azure` sea el provider por defecto |
 | [TD-059](#td-059) | `DELETE` sobre `SolicitudRevisionAsistencia` falla con Msg 8624 (FK + índice filtrado LB-004D) | CLOSED (2026-11-08, CULM-001 D.2) | no |
@@ -107,7 +107,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-CULM001-D-01](#td-culm001-d-01) | Propagación BD → Azure App Configuration de parámetros editados (`PUT /admin/parametros/{id}`) | ABIERTA / NON_BLOCKING | no |
 | [TD-CULM001-D-02](#td-culm001-d-02) | Invalidación distribuida de caché de parámetros en entornos multi-instancia | CERRADA — NO APLICA (2026-12-04) | no |
 | [TD-CULM001-D-03](#td-culm001-d-03) | Parámetros y auditoría particionados por institución [SUPUESTO-D-16] | CERRADA — NO APLICA (2026-12-04) | no para monoinstitucional; sí multi-institución |
-| [TD-CULM001-D-04](#td-culm001-d-04) | Depuración y limpieza periódica de archivos soporte huérfanos (`DRAFT` / `ORPHAN`) | ABIERTA / NON_BLOCKING | no |
+| [TD-CULM001-D-04](#td-culm001-d-04) | Depuración y limpieza periódica de archivos soporte huérfanos (`DRAFT` / `ORPHAN`) | CERRADA (2026-12-05; BD PR 187, Backend PR 200) | no |
 | [TD-CULM001-D-05](#td-culm001-d-05) | Manejo paginado en sesiones de estudiante si total supera `PAGINACION/TAMANO_MAXIMO` | CERRADA — NO APLICA (2026-12-04) | no |
 | TD-062 | Avisos de alertas sin reintento previo al outbox (detalle en la sección TD-062 a TD-065) | CERRADA — NO APLICA (2026-12-04) | no |
 | TD-063 | SSE `local-sse` de una JVM con audiencias por instantánea | ABIERTA / NON_BLOCKING | no |
@@ -116,7 +116,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-066](#td-066) | Prueba de la migración 19 sin comparación byte a byte del SP restaurado | CERRADA (2026-12-05; BD PR 187) | no |
 | [TD-067](#td-067) | Pruebas C-DB-50 y C-DB-46 sin ejecución en paralelo real | CERRADA (2026-12-05; BD PR 187) | no |
 | [TD-068](#td-068) | C-DB-62 (despliegue limpio) cubierta solo por el gate del lote | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
-| [TD-069](#td-069) | `CierreMasivoRcn012IT` pendiente de ejecución o ajuste | ABIERTA / NON_BLOCKING (revisada 2026-11-16) | no |
+| [TD-069](#td-069) | `CierreMasivoRcn012IT` pendiente de ejecución o ajuste | CERRADA (2026-12-05; Backend PR 200) | no |
 | [TD-070](#td-070) | E2E PKCE de C (`test_culm001_c.ps1`) sin ejecutar | ABIERTA / NON_BLOCKING (revisada 2026-11-16) | no |
 | [TD-071](#td-071) | Manifiesto post-freeze de C sin modo en `freeze-manifest.ps1` (`DB_UTC_D06`) | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
 | [TD-072](#td-072) | `--prune` del PDP pendiente (128 concesiones sobrantes medidas el 2026-11-17) | ABIERTA / NON_BLOCKING | no |
@@ -130,7 +130,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-080](#td-080) | Resultsets de tres SP excluidos del cierre canónico | CERRADA (2026-12-05; BD PR 187) | no |
 | [TD-081](#td-081) | Orden de despliegue de BD: migraciones antes de `deploy_schema` | CERRADA (2026-12-04; Infra PR 86) | no |
 | [TD-082](#td-082) | Detalle `esParcial` por toma sin endpoint | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
-| [TD-083](#td-083) | HU042 por SSE y campana de notificaciones diferidas (C.2) | ABIERTA / NON_BLOCKING | no |
+| [TD-083](#td-083) | HU042 por SSE y campana de notificaciones diferidas (C.2) | CERRADA (2026-12-05; Backend PR 200, Frontend PR 187) | no |
 | [TD-084](#td-084) | Regla escrita de seguridad web (cookies HttpOnly y CSRF) contradice la implementación Bearer | CERRADA — RESUELTA POR DECISIÓN (2026-11-16) | no |
 | [TD-085](#td-085) | Código aleatorio de sesión en `usp_generar_sesiones_grupo` colisiona con `UX_Sesion_Grupo_Codigo` (CI de BD intermitente) | CERRADA (2026-12-05; BD PR 187) | no |
 | [TD-086](#td-086) | Security Baseline 0.1.13: el entrypoint de Keycloak fija el Admin API en 8080 (relevo `keycloak-relay` en el compose endurecido) | ABIERTA / NON_BLOCKING | no |
@@ -152,7 +152,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-102](#td-102) | El simulador del frontend viaja en el bundle de producción y se activa con `USE_MOCKS` sin fallo cerrado | CERRADA en cuanto al arranque (Frontend PR 140, 2026-11-17); el simulador sigue en el bundle (TD-106) | no |
 | [TD-103](#td-103) | `environment.production` queda en `false` en el build de producción | CERRADA — RESUELTA POR EVIDENCIA (2026-12-04; Frontend PR 168) | no; requisito de producción |
 | [TD-104](#td-104) | SSE sin límite de conexiones por usuario ni revalidación de ámbito tras suscribir | CERRADA (2026-12-04; Backend PR 199) | no; requisito de producción |
-| [TD-105](#td-105) | 59 llamadas `assume*` en 18 pruebas de integración del backend pueden omitirse en silencio (17 omitidas en la última corrida) | ABIERTA / NON_BLOCKING | no (relacionada con TD-044) |
+| [TD-105](#td-105) | 59 llamadas `assume*` en 18 pruebas de integración del backend pueden omitirse en silencio (17 omitidas en la última corrida) | CERRADA (2026-12-05; Backend PR 200) | no (relacionada con TD-044) |
 | [TD-106](#td-106) | Los E2E del frontend corren solo contra el simulador y en modo `legacy` | ABIERTA / NON_BLOCKING | no |
 | [TD-107](#td-107) | Frontend con filtrado, paginación y cálculos de negocio en el cliente | CERRADA (seis paquetes W1A a W3I, 2026-11-17); remanentes en TD-119 | no |
 | [TD-108](#td-108) | Sin configuración ni runbook de producción (Keycloak en `start-dev`, HTTP, sin TLS, sin rollback) | ABIERTA | no; requisito de producción |
@@ -162,7 +162,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-112](#td-112) | Simulador del frontend incompleto o divergente del backend real | ABIERTA / NON_BLOCKING | no |
 | [TD-113](#td-113) | Textos de interfaz literales fuera del catálogo y rótulos de período escritos a mano | CERRADA (2026-12-05; Frontend PR 186) | no |
 | [TD-114](#td-114) | Código del frontend sin uso tras el cierre y servicio duplicado | CERRADA (2026-12-05; Frontend PR 186) | no |
-| [TD-115](#td-115) | RBAC por perfil acepta código o nombre; ~120 llamadores pasan el nombre; perfiles y estados literales en SP y vistas | ABIERTA / NON_BLOCKING | no |
+| [TD-115](#td-115) | RBAC por perfil acepta código o nombre; ~120 llamadores pasan el nombre; perfiles y estados literales en SP y vistas | CERRADA (2026-12-05; BD PR 188) | no |
 | [TD-116](#td-116) | Cifras de pérdida: el consolidado cuenta matrículas y el indicador del decano cuenta personas (958 frente a 675) | CERRADA — RESUELTA POR DECISIÓN (2026-12-04; Frontend PR 185) | no |
 | [TD-117](#td-117) | F-DOC-03: el tablero del docente no enlaza directo a las decisiones de cancelación pendientes | CERRADA (2026-12-04; Frontend PR 185) | no |
 | [TD-118](#td-118) | `esResolutorActual` del docente queda siempre en 0 | CERRADA — RESUELTA POR DECISIÓN (2026-12-04; Backend PR 198) | no |
@@ -172,11 +172,13 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-122](#td-122) | 14 cuentas de prueba posteriores al conjunto de datos alteran los conteos de `verificar_datos_prueba.py` (26 de 28) | ABIERTA / NON_BLOCKING | no |
 | [TD-123](#td-123) | Incidente operativo del 2026-11-16: contenedor desechable montó el volumen de MinIO del laboratorio; verificación de objetos pendiente | CERRADA — NO APLICA (2026-12-04) | no |
 | [TD-124](#td-124) | Notificaciones: autenticación entre servicios con `X-Api-Key` (secreto compartido); falta OAuth2 client-credentials | ABIERTA | no; requisito de producción |
-| [TD-125](#td-125) | Prueba inestable del Backend `CatalogoParametrosHttpParameterCatalogAdapterTest.fallo_sincrono_al_lanzar_el_refresco` (TooManyActualInvocations por tiempos) | ABIERTA | no |
+| [TD-125](#td-125) | Prueba inestable del Backend `CatalogoParametrosHttpParameterCatalogAdapterTest.fallo_sincrono_al_lanzar_el_refresco` (TooManyActualInvocations por tiempos) | CERRADA (2026-12-05; Backend PR 200) | no |
 | [TD-126](#td-126) | Notificaciones: el token de verificación de correo vive en memoria (`VerificacionCorreoMarcadorProvider`); un reinicio entre intentos reemite y revoca el enlace previo | ABIERTA | no |
 | [TD-127](#td-127) | Catálogo de Parámetros 0.1.17: los ambientes y estados de metadato-ambiente pasaron a ids fijos sin migrar los datos de 0.1.7 (metadatos huérfanos; `GET /ambientes/<id viejo>` 404) | ABIERTA | no |
 | [TD-128](#td-128) | Catálogo de Parámetros 0.1.17: el compose obliga a `app` a depender de `otel-collector` y este de `jaeger`; sin observabilidad no se puede levantar solo el núcleo | ABIERTA | no |
 | [TD-129](#td-129) | Seguridad 0.1.13/0.1.14: crear una identidad de servicio puede responder 500 por timeout de 3 s y dejar el cliente en Keycloak sin fila en el PDP | ABIERTA | no |
+| [TD-130](#td-130) | Depuración de borradores: si falla el borrado en MinIO después de marcar `ORPHAN`, el objeto queda sin dueño y ninguna pasada lo reintenta | ABIERTA / NON_BLOCKING | no |
+| [TD-131](#td-131) | 32 códigos `DBCODE` que emite la BD no tienen entrada en el clasificador del backend (caen al genérico) | ABIERTA / NON_BLOCKING | no |
 
 ## TD-001
 
@@ -267,6 +269,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 - **Resolución esperada:** Catálogo DB liberado y traducción/tests por código estable.
 - **Bloquea línea base:** sí, si bloquea contrato de errores LB-001/002.
 - **Estado:** ABIERTA.
+- **Cierre (2026-12-05):** CERRADA. BD PR 188 (johnjduque/gestion-asistencia-db) y Backend PR 200 (alejovh12/AsistenciasUCO), mezclados el 2026-12-05 (`docs/work-items/DEUDA-001-deuda-tecnica-pre-pruebas/PLAN.md`). BD: todo rechazo de negocio sale con `DBCODE=<código>`; `ufn_obtener_detalle_error` deja pasar un error que ya trae `DBCODE=` y prefija `DBCODE=SYS_001|` a los demás; códigos nuevos CAT_001 a CAT_009, SES_032 y SES_033. Backend: la clasificación usa solo el código y se retiró el respaldo heurístico por texto; los errores nativos de SQL Server se mapean por `[NUMBER=n]` (2627/2601/547 → 409 de origen nativo, 1205/1222 → 503 con `Retry-After`, 8152/2628 → 400, 9820 → código técnico propio) con una cadena de causas segura ante ciclos; `SYS_001` se registra en ERROR. Golden Path §G/§H actualizado (hash `61e7b197…`, copia de Infra en paridad). Integración local 376/376 contra la BD de la PR 188 desplegada desde cero. Residual en TD-131.
 
 ## TD-008
 
@@ -595,6 +598,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 - **Bloquea línea base:** no.
 - **Estado:** ABIERTA. **Work item relacionado:** [LB-001B.1](../work-items/LB-001B.1-db-source-of-truth-cleanup/CLOSURE.md).
 - **Re-confirmación LB-001B.3 (2026-09-23):** `05-auditor` de ese work item re-encontró el mismo hallazgo de forma independiente (`grep -rn "ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA" src/` — solo la declaración, cero lanzadores) durante el barrido de auditoría §32. Mismo código muerto, sin cambio de estado; no se abre un ID nuevo para evitar duplicar la misma deuda. Ver [LB-001B.3 CLOSURE](../work-items/LB-001B.3-backend-db-alignment/CLOSURE.md).
+- **Cierre (2026-12-05):** CERRADA. Backend PR 200 (alejovh12/AsistenciasUCO): se retiró `ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA` de `SesionErrorCode`, `application.yml` y el catálogo de mensajes; guarda `CodigoDescripcionSesionRetiradoTest`.
 
 ## TD-035
 
@@ -912,6 +916,7 @@ GOLDEN PATH EFFECT:         NONE
 - **Evidencia:** contrato CULM-001 paquete A, §8.1 (nota para la próxima revisión formal).
 - **Resolución esperada:** añadir `SES_017` a la tabla §G en la próxima revisión formal del contrato (WORM: requiere nuevo hash).
 - **Bloquea línea base:** no. **Estado:** ABIERTA. **Work item:** CULM-001 A.
+- **Cierre (2026-12-05):** CERRADA. Backend PR 200 (alejovh12/AsistenciasUCO): la tabla §G del Golden Path lista `SES_017` en la fila de `VALIDATION_ERROR` (400), guarda `GoldenPathContractRevisionP3Test`; copia de Infra con hash `61e7b197…` y `infra.ps1 verify` en verde.
 
 ## TD-059
 
@@ -977,6 +982,7 @@ GOLDEN PATH EFFECT:         NONE
 - **Impacto:** Acumulación progresiva de archivos no vinculados en el bucket MinIO y filas `DRAFT` en BD.
 - **Resolución esperada:** Implementar un job batch programado que identifique soportes en estado `DRAFT` con más de X días de antigüedad (definido por parámetro), elimine el objeto en MinIO y marque la fila como eliminada/expirada.
 - **Bloquea línea base:** No. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001 D.2 (§12).
+- **Cierre (2026-12-05):** CERRADA. BD PR 187: `usp_consultar_soportes_borrador_vencidos` y `usp_marcar_soporte_huerfano` (revalida con bloqueo). Backend PR 200 (alejovh12/AsistenciasUCO): tarea programada `DepuracionSoportesBorradorScheduler` (cada hora, máximo 200 por corrida) que marca la fila como `ORPHAN` y después borra el objeto en MinIO, en ese orden para no perder el archivo de un borrador que se adjunta durante la pasada. Plazo: parámetro `ARCHIVO/DIAS_DEPURACION_BORRADOR = 7` (decisión del 2026-12-04), sembrado también en el Catálogo por `scripts/database/sembrar_parametros_asistencia_catalogo.py`. Residual en TD-130.
 
 ## TD-CULM001-D-05
 
@@ -1038,6 +1044,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Resolución esperada / propuesta:** Ejecutarla en la Fase 3 sobre BD canónica y corregir el código, no la prueba.
 - **Prioridad:** MEDIA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
 - **Revisada 2026-11-16: sigue vigente porque la prueba no existe.** No hay ninguna clase `CierreMasivoRcn012IT` en `src/test` del backend (solo `CierreMasivoRequestValidatorTest`; `RCN_012` aparece únicamente en `DbFailureClassifierMrmCancelacionTest`). La resolución es crearla y ejecutarla contra la BD canónica. Su alcance se solapa con TD-097.
+- **Cierre (2026-12-05):** CERRADA. Backend PR 200 (alejovh12/AsistenciasUCO): `CierreMasivoRcn012IT` creada y ejecutada contra una BD desplegada desde cero con el fixture de integración (376/376 IT en verde, también en la CI de la PR).
 
 ## TD-070
 
@@ -1177,6 +1184,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Medio.
 - **Resolución esperada / propuesta:** Implementar C.2 (el SSE por ámbito ya existe desde C.1).
 - **Prioridad:** MEDIA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
+- **Cierre (2026-12-05):** CERRADA. Decisión del 2026-12-05: aviso emergente (toast), sin campana ni historial. Backend PR 200 (alejovh12/AsistenciasUCO): `SESION_CANCELADA` del coordinador y del receso llega a los estudiantes del grupo; la métrica de negocio cuenta `ALERTA_INASISTENCIA`. Frontend PR 187 (shesho22/AsistenciasUCO-Frontend): `AvisosTiempoRealService` muestra al estudiante, en cualquier pantalla, hasta tres avisos con enlace para los eventos SSE de su canal de usuario (pausa al pasar el puntero o enfocar).
 
 ## TD-084
 
@@ -1413,6 +1421,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Resolución esperada:** fixtures propios y fallo explícito (o un reporte de omitidas en la CI).
 - **Bloquea línea base:** no.
 - **Estado:** ABIERTA / NON_BLOCKING (aplazable).
+- **Cierre (2026-12-05):** CERRADA. Backend PR 200 (alejovh12/AsistenciasUCO): ninguna prueba usa `assume*` (guarda `SinAssumptionsEnPruebasArchitectureTest`); las IT que dependían de datos del entorno crean y limpian los suyos (`DatosAcademicosFixture`); las tres IT que necesitan servicios externos reales llevan `@Tag("live")`, fallan con `fail()` si falta el entorno y se excluyen por defecto de failsafe. Integración local: 376 IT, 0 omitidas.
 
 ## TD-106
 
@@ -1526,6 +1535,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Resolución esperada:** si se decide, migrar los llamadores a códigos de perfil y resolver los estados contra catálogos; mientras tanto, mantener la comparación exacta.
 - **Bloquea línea base:** no.
 - **Estado:** ABIERTA / NON_BLOCKING.
+- **Cierre (2026-12-05):** CERRADA. BD PR 188 (johnjduque/gestion-asistencia-db), mezclado el 2026-12-05 (migraciones 100 a 104, semilla 90). Los 97 SP llamadores de `usp_validar_permiso_rbac_usuario_interno` pasan `Perfil.codigo` (AD, DE, CD, DO, ES) y el validador rechaza nombres con `SEC_001`; los estados de período salen de `PERIODO/ESTADO_*` (vista y SP con `ufn_obtener_parametro`; sin parámetro, `CAT_009`); `usp_resolver_revision_cancelacion` usa `PERFIL/CODIGO_COORDINADOR`. Nota: la migración 21 se editó (deriva en BD existentes); el laboratorio se recargó desde cero (TD-122).
 
 ## TD-116
 
@@ -1633,6 +1643,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Resolución esperada:** volver determinista la prueba (ejecutor síncrono o sincronización explícita en lugar de depender de los tiempos), sin relajar la aserción de invocaciones.
 - **Bloquea línea base:** no.
 - **Estado:** ABIERTA / NON_BLOCKING.
+- **Cierre (2026-12-05):** CERRADA. Backend PR 200 (alejovh12/AsistenciasUCO): `CatalogoParametrosHttpParameterCatalogAdapter` recibe un `Executor` inyectable y la prueba usa un ejecutor síncrono (determinista, sin dependencia de tiempos).
 
 ## TD-126
 
@@ -1671,5 +1682,24 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Medio en el laboratorio; operación riesgosa en cualquier ambiente.
 - **Evidencia:** log de `ext-seguridad-pdp` (`Error no manejado al atender la petición`), clientes `svc-*` de `security-baseline`.
 - **Resolución esperada:** del equipo de Seguridad: timeout configurable, creación idempotente o compensación (borrar el cliente si falla el registro).
+- **Bloquea línea base:** no.
+- **Estado:** ABIERTA / NON_BLOCKING.
+
+## TD-130
+
+- **Origen:** revisión independiente de DEUDA-001 P3 (2026-12-05).
+- **Descripción:** la depuración de soportes en borrador marca la fila como `ORPHAN` y después borra el objeto en MinIO (orden elegido para no perder evidencia). Si el borrado falla, el objeto queda en el almacenamiento sin dueño: `usp_consultar_soportes_borrador_vencidos` solo devuelve filas `DRAFT`, así que ninguna pasada lo reintenta.
+- **Impacto:** Bajo: fuga de almacenamiento, sin pérdida de datos ni exposición (el objeto no es descargable sin fila válida).
+- **Evidencia:** `DepurarSoportesBorradorUseCaseImpl` (registra ERROR con el id y la clave del objeto); `docs/work-items/DEUDA-001-P3-backend/DECISIONES.md` del backend.
+- **Resolución esperada:** SP que liste los `ORPHAN` pendientes de borrado (o estado intermedio) y que la tarea los reintente.
+- **Bloquea línea base:** no.
+- **Estado:** ABIERTA / NON_BLOCKING.
+
+## TD-131
+
+- **Origen:** revisión independiente de DEUDA-001 P3 (2026-12-05), al retirar la heurística por texto (TD-007).
+- **Descripción:** 32 códigos que la BD emite con `DBCODE=` (p. ej. ADS_001, REC_001, TOM_008 a TOM_011) no tienen entrada en el clasificador del backend y se publican con el error genérico. Ya faltaban antes de TD-007 (no es regresión); algunos son mensajes de éxito (GEN_004, GEN_005) y no aplican. También quedan divergencias entre el Catálogo de mensajes y el clasificador (CORR_001, KPI_002, FES_003, FES_009, AQR_006).
+- **Impacto:** Bajo/Medio: el usuario ve un mensaje genérico en vez del específico en esos rechazos.
+- **Resolución esperada:** inventario de códigos emitidos por la BD contra el clasificador y el Catálogo, con una prueba de paridad que falle ante un código sin clasificar.
 - **Bloquea línea base:** no.
 - **Estado:** ABIERTA / NON_BLOCKING.
