@@ -118,7 +118,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-067](#td-067) | Pruebas C-DB-50 y C-DB-46 sin ejecución en paralelo real | CERRADA (2026-12-05; BD PR 187) | no |
 | [TD-068](#td-068) | C-DB-62 (despliegue limpio) cubierta solo por el gate del lote | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
 | [TD-069](#td-069) | `CierreMasivoRcn012IT` pendiente de ejecución o ajuste | CERRADA (2026-12-05; Backend PR 200) | no |
-| [TD-070](#td-070) | E2E PKCE de C (`test_culm001_c.ps1`) sin ejecutar | ABIERTA / NON_BLOCKING (2026-12-05: casos de lectura cubiertos) | no |
+| [TD-070](#td-070) | E2E PKCE de C (`test_culm001_c.ps1`) sin ejecutar | CERRADA (2026-12-05; DEUDA-002) | no |
 | [TD-071](#td-071) | Manifiesto post-freeze de C sin modo en `freeze-manifest.ps1` (`DB_UTC_D06`) | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
 | [TD-072](#td-072) | `--prune` del PDP pendiente (128 concesiones sobrantes medidas el 2026-11-17) | CERRADA (2026-12-05; laboratorio) | no |
 | [TD-073](#td-073) | 48 recursos huérfanos en el PDP (medidos el 2026-11-17) | ABIERTA / NON_BLOCKING (2026-12-05: sin concesiones) | no |
@@ -1057,6 +1057,8 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Prioridad:** MEDIA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
 - **Revisada 2026-11-16: sigue vigente.** El script `test_culm001_c.ps1` ya no existe en Infra. La suite vigente es `scripts/tests/test_all_hus.ps1`, que usa PKCE (`Get-SpaToken.ps1`, Security Baseline); no se confirmó que cubra los escenarios del paquete C ni se ejecutó contra un backend en esta revisión.
 - **Avance (2026-12-05):** `test_all_hus.ps1` suma `HU026C,HU013-Alertas` (alertas del estudiante y bandejas de revisión de cancelación de docente, coordinador y decano) y `HU026C-Ambito` (403 en rutas cruzadas); ambos pasan en el laboratorio (83/84 PASS). Faltan los casos de escritura (decisión del docente, resolución del coordinador, `RCN_016` del decano, motor de alertas y SSE), que necesitan un fixture `CULM1-E2E-*` con una matrícula al 20 % (detalle en `docs/work-items/DEUDA-001-deuda-tecnica-pre-pruebas/P5_PREPARACION.md` §1).
+- **Cierre (2026-12-05):** CERRADA (DEUDA-002, paquete B). `scripts/tests/test_all_hus.ps1` suma el fixture `CULM1-E2E-Alertas` (grupo propio del docente creado por la API, estudiante matriculado, sesiones de 1 h con faltas SJC hasta el umbral de perdida leido del catalogo; las sesiones pasadas se trasladan con el UPDATE como `sa` de H-02) y 8 casos: `TD070-Fixture`, `TD070-SSE-Conectar`, `TD070-Motor` (el job del backend crea las alertas ADVERTENCIA+PERDIDA y la revision al 25 %), `TD070-SSE-Evento` (`ALERTA_INASISTENCIA` por `/realtime/stream/usuario`), `HU026C-Docente-Propone` (PROPUESTA), `HU026C-Decano-RCN016` (403 con RCN_016), `HU026C-Coordinador-Aprueba` (APROBADA y matricula en CI) y `CLEANUP-E2E-Alertas` (`scripts/tests/fixtures/culm1_e2e_alertas_limpieza.sql`, solo grupos `CULM1-E2E-Alertas%`). Dos corridas seguidas con `-RequiereSoportes`: 92 casos, 91 PASS / 0 FAIL / 1 SKIP (cierre masivo, regla CULM-001), sin grupos del fixture al terminar. Nota: el porcentaje es horas de falta / horas programadas del periodo (no solo las dictadas).
+
 
 ## TD-071
 

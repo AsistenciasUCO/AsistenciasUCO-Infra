@@ -297,6 +297,51 @@ function Move-SesionAlPasado($sesionId, $nombre) {
     Set-SesionVentanaFixture $sesionId $ini $ini.AddMinutes(10)
 }
 
+# TD-070 (DEUDA-002 B): ejecuta una consulta como sa en el contenedor SQL del laboratorio (fixture de prueba, no flujo de negocio) y
+# devuelve la salida sin cabeceras. La clave viaja en el entorno del proceso, no en los argumentos de docker.
+function Invoke-SqlFixture([string]$consulta) {
+    $sa = Get-EnvValor $InfraEnvPath 'MSSQL_SA_PASSWORD'
+    if (-not $sa) { throw "No se encontro MSSQL_SA_PASSWORD en $InfraEnvPath (necesario para el fixture CULM1-E2E de alertas)" }
+    $env:SQLCMDPASSWORD = $sa
+    try {
+        $salida = docker exec -e SQLCMDPASSWORD $SqlContainer /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -I -d gestionasistenciadb -b -h -1 -W -Q ("SET NOCOUNT ON; " + $consulta) 2>&1
+        $codigo = $LASTEXITCODE
+    } finally { Remove-Item Env:\SQLCMDPASSWORD -ErrorAction SilentlyContinue }
+    if ($codigo -ne 0) { throw "sqlcmd fallo ($codigo): $($salida -join ' ')" }
+    return (($salida | ForEach-Object { "$_".Trim() } | Where-Object { $_ }) -join "`n")
+}
+
+# TD-070: lector SSE minimo para Windows PowerShell 5.1 (HttpWebRequest con lectura asincrona y espera acotada).
+function Open-SseStream([string]$ruta, $headers) {
+    $req = [System.Net.HttpWebRequest]::Create("$BASE$ruta")
+    $req.Method = "GET"
+    $req.Accept = "text/event-stream"
+    $req.Headers.Add("Authorization", [string]$headers.Authorization)
+    $tarea = $req.GetResponseAsync()
+    if (-not $tarea.Wait(15000)) { $req.Abort(); throw "El stream SSE $ruta no respondio en 15 s" }
+    $resp = $tarea.Result
+    return @{ req = $req; resp = $resp; stream = $resp.GetResponseStream(); buf = (New-Object byte[] 8192); task = $null; texto = "" }
+}
+
+function Read-SseHasta($ctx, [string]$patron, [int]$segundos) {
+    $reloj = [System.Diagnostics.Stopwatch]::StartNew()
+    while ($reloj.Elapsed.TotalSeconds -lt $segundos) {
+        if ($ctx.texto -match $patron) { return $true }
+        if (-not $ctx.task) { $ctx.task = $ctx.stream.ReadAsync($ctx.buf, 0, $ctx.buf.Length) }
+        if ($ctx.task.Wait(500)) {
+            $n = $ctx.task.Result
+            $ctx.task = $null
+            if ($n -le 0) { break }
+            $ctx.texto += [System.Text.Encoding]::UTF8.GetString($ctx.buf, 0, $n)
+        }
+    }
+    return ($ctx.texto -match $patron)
+}
+
+function Close-SseStream($ctx) {
+    if ($ctx -and $ctx.req) { try { $ctx.req.Abort() } catch { } }
+}
+
 Write-Host "==============================================================================" -ForegroundColor Cyan
 Write-Host " INICIANDO SUITE DE PRUEBAS DE HISTORIAS DE USUARIO (HU001 - HU174) " -ForegroundColor Cyan
 Write-Host "==============================================================================" -ForegroundColor Cyan
@@ -734,9 +779,192 @@ Run-Test "HU037,HU038,HU042" "Resolver justificacion de inasistencia con retroal
     return "Reclamo $($script:reclamoId) resuelto como APROBADA; el estudiante ve el estado y la respuesta"
 }
 
+# ------------------------------------------------------------------------------
+# TD-070 (DEUDA-002 B): escenarios de escritura del paquete C de CULM-001 (alertas de inasistencia al 20 % y revision de cancelacion).
+# Fixture CULM1-E2E-Alertas: un grupo propio del docente de prueba creado por la API (coordinador), el estudiante de prueba matriculado
+# por el docente y sesiones de 1 h. Las sesiones nacen en el futuro por la API y se trasladan con un UPDATE como sa (H-02, igual que
+# PREP-E2E); la asistencia se registra por la API (/asistencias/lote). El motor de alertas lo ejecuta el job del backend
+# (usp_evaluar_alertas_inasistencia_grupo con aviso por SSE); la suite no escribe nunca en AlertaInasistencia ni RevisionCancelacion.
+# El numero de faltas sale del umbral de PERDIDA vigente del catalogo de parametros y de las horas programadas del grupo.
+# La limpieza (CLEANUP-E2E-Alertas) borra solo lo que cuelga de los grupos CULM1-E2E-Alertas.
+# ------------------------------------------------------------------------------
+$script:td70 = @{ grupoId = $null; revisionId = $null; sesionesFinales = @(); sse = $null; total = 0 }
+
+Run-Test "TD070-Fixture" "Fixture CULM1-E2E-Alertas: grupo propio del docente, estudiante matriculado y sesiones con inasistencias hasta el umbral de perdida" {
+    if (-not $script:carlosId) { throw "No hay estudiante de prueba (falla HU003)" }
+    $umbralTxt = Invoke-SqlFixture "SELECT TOP 1 CONVERT(VARCHAR(20), dbo.ufn_umbral_alerta_inasistencia(t.id)) FROM dbo.uv_tipo_alerta_inasistencia t WHERE t.creaRevisionCancelacion = 1 ORDER BY t.nivel DESC"
+    $umbral = [decimal]::Parse($umbralTxt, [System.Globalization.CultureInfo]::InvariantCulture)
+    if ($umbral -le 0 -or $umbral -gt 100) { throw "Umbral de perdida invalido en el catalogo: $umbralTxt" }
+
+    $yo = Invoke-Api GET "/auth/me" $hDoc
+    $docentes = Invoke-Api GET "/coordinador/docentes?pagina=1&tamano=100" $hCoord
+    $docId = [string]@($docentes.datos | Where-Object { $_.idUsuario -ieq [string]$yo.datos.idUsuario })[0].idDocente
+    if (-not $docId) { throw "El docente de prueba no esta vinculado a un programa del coordinador" }
+    $grupoDelDocente = @((Invoke-Api GET "/docente/asignaturas" $hDoc).datos | Where-Object { $_.idGrupo -ieq $script:grupoBaseId })[0]
+    $periodos = Invoke-Api GET "/coordinador/periodos-academicos" $hCoord
+    $hoy = [datetime]::UtcNow.Date
+    $vig = @($periodos.datos | Where-Object { [datetime]::Parse($_.fechaInicio) -le $hoy -and [datetime]::Parse($_.fechaFin) -ge $hoy })
+    $periodoId = if ($vig.Count -gt 0) { [string]$vig[0].id } else { [string]$periodos.datos[0].id }
+
+    # Grupo propio + matricula del estudiante de prueba (un cruce de horario con su horario base reintenta con otra franja).
+    $dias = @("LU", "MA", "MI", "JU", "VI", "SA")
+    $ultimo = ""
+    $gid = $null
+    for ($i = 0; $i -lt 12 -and -not $gid; $i++) {
+        $codigo = Get-Random -Minimum 1000 -Maximum 9999
+        $hora = Get-Random -Minimum 6 -Maximum 20
+        $body = @{
+            idAsignatura = [string]$grupoDelDocente.idAsignatura; idPeriodoAcademico = $periodoId; codigo = $codigo
+            nombre = "CULM1-E2E-Alertas $codigo"; idDocente = $docId
+            franjas = @(@{ dia = $dias[(Get-Random -Minimum 0 -Maximum 6)]; horaInicio = ("{0:D2}:00" -f $hora); horaFin = ("{0:D2}:00" -f ($hora + 2)) })
+            generarSesionesAutomaticas = $false
+        }
+        try {
+            $nuevo = [string](Invoke-Api POST "/grupos" $hCoord $body).datos.id
+            try {
+                Invoke-Api POST "/grupos/$nuevo/estudiantes" $hDoc @{ estudianteId = $script:carlosId } | Out-Null
+                $gid = $nuevo
+            } catch {
+                $ultimo = $_.Exception.Message
+                if ($ultimo -notmatch 'ERR_CRUCE_HORARIO_ESTUDIANTE') { throw }
+            }
+        } catch {
+            $ultimo = $_.Exception.Message
+            if ((Get-ApiStatus $ultimo) -ne 409) { throw }
+        }
+    }
+    if (-not $gid) { throw "No se logro crear el grupo CULM1-E2E-Alertas con matricula sin cruce. Ultimo error: $ultimo" }
+    $script:td70.grupoId = $gid
+
+    # El porcentaje de inasistencia es horasFalta / horasPeriodo (todas las horas programadas del grupo, vencidas o futuras: el grupo
+    # trae sesiones automaticas de su franja). Se leen las horas ya programadas y se calcula cuantas faltas de 1 h alcanzan el umbral
+    # con 4 sesiones asistidas (AN): faltas = la menor F con F / (horasProgramadas + 4 + F) >= umbral.
+    $horasTxt = Invoke-SqlFixture "SELECT CONVERT(VARCHAR(20), ISNULL(SUM(DATEDIFF(MINUTE, fechaHoraInicio, fechaHoraFin)) / 60.0, 0)) FROM dbo.Sesion WHERE grupo = '$gid'"
+    $horasProg = [decimal]::Parse($horasTxt, [System.Globalization.CultureInfo]::InvariantCulture)
+    $presentes = 4
+    $faltas = 1
+    while (($faltas * 100 / ($horasProg + $presentes + $faltas)) -lt $umbral -and $faltas -lt 40) { $faltas++ }
+    $total = $presentes + $faltas
+    $script:td70.total = $total
+    $script:td70.sesionesFinales = @()
+
+    # Sesiones de 1 h: cada una se crea por la API (futuro, aprobada por el coordinador), se traslada a una ventana en curso para
+    # registrar la asistencia por la API y las asistidas se envian al pasado. Las sesiones con falta (SJC) quedan en curso y se vencen
+    # juntas mas adelante (TD070-Motor), despues de abrir el stream SSE, para que el evento llegue con el canal ya conectado y el
+    # motor no vea un porcentaje parcial.
+    for ($k = 1; $k -le $total; $k++) {
+        $s = New-SesionLibre $gid "CULM1-E2E-Alertas-S$k" 30 300
+        $ahora = [datetime]::UtcNow
+        Set-SesionVentanaFixture $s.id $ahora.AddMinutes(-2) $ahora.AddMinutes(58)
+        $estado = if ($k -gt $presentes) { "SJC" } else { "AN" }
+        $res = Invoke-Api POST "/asistencias/lote" $hDoc @{ sesionId = $s.id; registros = @(@{ estudianteId = $script:carlosId; estado = $estado }) }
+        if (-not $res.exitoso) { throw "No se pudo registrar la asistencia de la sesion $k" }
+        if ($k -le $presentes) {
+            $ini = ([datetime]::UtcNow.Date).AddDays(-1 * ($presentes - $k + 1)).AddHours(10)
+            Set-SesionVentanaFixture $s.id $ini $ini.AddHours(1)
+        } else {
+            $script:td70.sesionesFinales += $s.id
+        }
+    }
+    return "Grupo $($gid): $presentes sesiones asistidas y $faltas con falta (SJC) de 1 h sobre $horasProg h ya programadas; umbral de perdida $umbral %"
+}
+
+Run-Test "TD070-SSE-Conectar" "El estudiante abre su canal SSE /realtime/stream/usuario con Bearer antes de que el motor evalue el grupo" {
+    $ctx = Open-SseStream "/realtime/stream/usuario" $hEst
+    $tipo = [string]$ctx.resp.ContentType
+    if ([int]$ctx.resp.StatusCode -ne 200 -or $tipo -notlike "text/event-stream*") { Close-SseStream $ctx; throw "Respuesta inesperada del stream: HTTP $([int]$ctx.resp.StatusCode) $tipo" }
+    $script:td70.sse = $ctx
+    return "Canal SSE del usuario abierto ($tipo)"
+}
+
+Run-Test "TD070-Motor" "El motor de alertas evalua el grupo y crea la alerta y la revision de cancelacion del estudiante al alcanzar el umbral de perdida" {
+    if (@($script:td70.sesionesFinales).Count -lt 1) { throw "No hay sesiones con falta (falla TD070-Fixture)" }
+    # Las sesiones con falta terminan hace 1 minuto (un solo UPDATE): pasan a vencidas con registro y el job del servidor
+    # (cada minuto) evalua el grupo. Misma tecnica que Set-SesionVentanaFixture (el trigger exige reafirmar procedenciaTemporal).
+    $fin = [datetime]::UtcNow.AddMinutes(-1)
+    $ids = (@($script:td70.sesionesFinales) | ForEach-Object { "'" + ([guid]"$_").ToString() + "'" }) -join ","
+    Invoke-SqlFixture ("UPDATE dbo.Sesion SET fechaHoraInicio = '{0}', fechaHoraFin = '{1}', procedenciaTemporal = procedenciaTemporal WHERE id IN ({2}); IF @@ROWCOUNT <> {3} THROW 59991, 'sesiones no encontradas', 1;" -f `
+        $fin.AddHours(-1).ToString("yyyy-MM-dd HH:mm:ss", [System.Globalization.CultureInfo]::InvariantCulture), $fin.ToString("yyyy-MM-dd HH:mm:ss", [System.Globalization.CultureInfo]::InvariantCulture), $ids, @($script:td70.sesionesFinales).Count) | Out-Null
+    $gid = $script:td70.grupoId
+    $alertas = @()
+    $reloj = [System.Diagnostics.Stopwatch]::StartNew()
+    while ($reloj.Elapsed.TotalSeconds -lt 180) {
+        $res = Invoke-Api GET "/estudiante/alertas?grupoId=$gid&pagina=1&tamano=50" $hEst
+        $alertas = @(@(if ($null -ne $res.elementos) { $res.elementos } else { $res.datos }) | Where-Object { [string]$_.grupo.id -ieq $gid })
+        if ($alertas | Where-Object { $_.tipo -eq "PERDIDA" }) { break }
+        Start-Sleep -Seconds 5
+    }
+    $perdida = @($alertas | Where-Object { $_.tipo -eq "PERDIDA" })
+    if ($perdida.Count -ne 1) { throw "El motor no creo la alerta de PERDIDA del grupo $gid en 180 s (alertas del grupo: $($alertas.Count))" }
+    if ([decimal]$perdida[0].porcentajeCruce -lt [decimal]$perdida[0].umbral) { throw "La alerta no alcanza el umbral: $($perdida[0].porcentajeCruce) < $($perdida[0].umbral)" }
+    $rev = Invoke-Api GET "/docente/revisiones-cancelacion?grupoId=$gid&soloPendientes=false" $hDoc
+    $filas = @(if ($null -ne $rev.elementos) { $rev.elementos } else { $rev.datos })
+    if ($filas.Count -ne 1) { throw "Se esperaba 1 revision de cancelacion del grupo y hay $($filas.Count)" }
+    if (-not $filas[0].requiereAccionDocente) { throw "La revision nueva debia esperar la decision del docente (estado $($filas[0].estado))" }
+    $script:td70.revisionId = [string]$filas[0].id
+    return "Alertas del grupo: $(@($alertas | ForEach-Object { $_.tipo }) -join '+'); PERDIDA $($perdida[0].porcentajeCruce) % (umbral $($perdida[0].umbral)); revision $($script:td70.revisionId) en estado $($filas[0].estado)"
+}
+
+Run-Test "TD070-SSE-Evento" "El canal SSE del estudiante recibe el evento ALERTA_INASISTENCIA del grupo del fixture" {
+    $ctx = $script:td70.sse
+    if (-not $ctx) { throw "No hay canal SSE abierto (falla TD070-SSE-Conectar)" }
+    try {
+        if (-not (Read-SseHasta $ctx 'ALERTA_INASISTENCIA' 30)) { throw "No llego ALERTA_INASISTENCIA por SSE en 30 s tras crearse la alerta" }
+        if ($ctx.texto -notmatch [regex]::Escape($script:td70.grupoId)) { throw "El evento ALERTA_INASISTENCIA no trae el grupo del fixture ($($script:td70.grupoId))" }
+        if ($ctx.texto -match 'eyJ[A-Za-z0-9_-]{10,}\.') { throw "El stream expone un token en el cuerpo" }
+    } finally { Close-SseStream $ctx; $script:td70.sse = $null }
+    return "Evento ALERTA_INASISTENCIA recibido por SSE para el grupo $($script:td70.grupoId)"
+}
+
+Run-Test "HU026C-Docente-Propone" "El docente titular decide la revision de cancelacion: propone la cancelacion con motivo (PATCH /docente/revisiones-cancelacion/{id})" {
+    if (-not $script:td70.revisionId) { throw "No hay revision (falla TD070-Motor)" }
+    $id = $script:td70.revisionId
+    Expect-ApiStatus 403 { Invoke-Api PATCH "/docente/revisiones-cancelacion/$id" $hEst @{ decision = "PROPONER"; motivo = "CULM1-E2E el estudiante no puede decidir" } }
+    $res = Invoke-Api PATCH "/docente/revisiones-cancelacion/$id" $hDoc @{ decision = "PROPONER"; motivo = "CULM1-E2E inasistencia al umbral de perdida; se propone la cancelacion." }
+    if (-not $res.exitoso) { throw "Respuesta no exitosa al proponer la cancelacion" }
+    if ($res.datos.estado -ne "PROPUESTA" -or $res.datos.perfilResolutor -ne "COORDINADOR") { throw "Se esperaba PROPUESTA hacia el COORDINADOR y es $($res.datos.estado)/$($res.datos.perfilResolutor)" }
+    return "Revision $($id): $($res.datos.estadoAnterior) -> $($res.datos.estado), resolutor $($res.datos.perfilResolutor)"
+}
+
+Run-Test "HU026C-Decano-RCN016" "El decano no resuelve la revision de cancelacion: PATCH responde 403 con RCN_016 y no cambia el estado" {
+    if (-not $script:td70.revisionId) { throw "No hay revision (falla TD070-Motor)" }
+    $id = $script:td70.revisionId
+    $obtenido = ""
+    try { Invoke-Api PATCH "/decano/revisiones-cancelacion/$id" $hDec @{ decision = "APROBAR"; motivo = "CULM1-E2E el decano no resuelve." } | Out-Null; $obtenido = "HTTP 200" }
+    catch { $obtenido = $_.Exception.Message }
+    if ((Get-ApiStatus $obtenido) -ne 403) { throw "Se esperaba HTTP 403 y se obtuvo: $obtenido" }
+    if ($obtenido -notmatch 'RCN_016') { throw "El 403 del decano no trae el codigo RCN_016: $obtenido" }
+    $lista = Invoke-Api GET "/coordinador/revisiones-cancelacion?grupoId=$($script:td70.grupoId)&soloPendientes=false" $hCoord
+    $fila = @(@($lista.elementos) + @($lista.datos) | Where-Object { $_ -and $_.id -ieq $id })
+    if ($fila.Count -ne 1 -or $fila[0].estado -ne "PROPUESTA") { throw "La revision debia seguir en PROPUESTA tras el rechazo del decano" }
+    return "403 RCN_016 para el decano; la revision sigue en PROPUESTA: $obtenido"
+}
+
+Run-Test "HU026C-Coordinador-Aprueba" "El coordinador resuelve la revision (PATCH /coordinador/revisiones-cancelacion/{id}: APROBAR) y la matricula pasa a cancelada (CI)" {
+    if (-not $script:td70.revisionId) { throw "No hay revision (falla TD070-Motor)" }
+    $id = $script:td70.revisionId
+    Expect-ApiStatus 403 { Invoke-Api PATCH "/coordinador/revisiones-cancelacion/$id" $hDoc @{ decision = "APROBAR"; motivo = "CULM1-E2E el docente no resuelve" } }
+    $res = Invoke-Api PATCH "/coordinador/revisiones-cancelacion/$id" $hCoord @{ decision = "APROBAR"; motivo = "CULM1-E2E se aprueba la cancelacion por perdida de la asignatura." }
+    if (-not $res.exitoso) { throw "Respuesta no exitosa al aprobar la cancelacion" }
+    if ($res.datos.estado -ne "APROBADA" -or -not $res.datos.cambioMatricula) { throw "Se esperaba APROBADA con cambio de matricula y es $($res.datos.estado)/cambioMatricula=$($res.datos.cambioMatricula)" }
+    $padron = Invoke-Api GET "/grupos/$($script:td70.grupoId)/estudiantes" $hDoc
+    $fila = @($padron.datos | Where-Object { $_.idEstudiante -ieq $script:carlosId })[0]
+    if ($fila.codigoEstado -ne "CI") { throw "La matricula debia quedar en CI y esta $($fila.codigoEstado)" }
+    return "Revision $($id): $($res.datos.estadoAnterior) -> $($res.datos.estado); matricula del estudiante en $($fila.codigoEstado)"
+}
+
 Run-Test "CLEANUP-E2E" "Cerrar la sesion CULM1-E2E-EnCurso moviendola al pasado para no bloquear la siguiente corrida" {
     Move-SesionAlPasado $script:sesEnCurso.id $script:sesEnCurso.nombre
     return "Sesion de prueba en curso cerrada"
+}
+
+Run-Test "CLEANUP-E2E-Alertas" "Borrar el fixture CULM1-E2E-Alertas (grupos propios y lo que cuelga de ellos) para que la suite sea repetible" {
+    Close-SseStream $script:td70.sse
+    $sql = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'fixtures\culm1_e2e_alertas_limpieza.sql')
+    $sql = $sql.Replace('__SIMULAR__', '0') -replace '(?m)^--.*$', ''
+    $r = Invoke-SqlFixture $sql
+    if ($r -notmatch 'restantes=0') { throw "La limpieza no dejo el laboratorio limpio: $r" }
+    return "Fixture eliminado ($r)"
 }
 
 Write-Host "`n -- Grupos y matricula manual (HU043-HU051) --" -ForegroundColor DarkCyan
