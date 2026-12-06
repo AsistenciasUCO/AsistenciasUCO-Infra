@@ -19,10 +19,11 @@ Revisión previa al período de pruebas: se cierra todo lo que corresponde al eq
 - **Cerradas con código:** TD-093 y TD-101 (BD PR 186); TD-093 y TD-104 (Backend PR 199); TD-118 (Backend PR 198); TD-116 y TD-117 (Frontend PR 185); TD-099 (BD PR 186 y Infra PR 86); TD-081 (Infra PR 86).
 - **Cerradas por evidencia (ya resueltas en `develop`):** TD-100 (migración 66, SEG-11), TD-103 y TD-120 (Frontend PR 168), TD-026, TD-044, TD-075 y TD-087.
 - **Cerradas por no aplicar en este alcance (se reabren si cambia el supuesto):** TD-012, TD-024, TD-025, TD-062, TD-064, TD-065, TD-121, TD-123, TD-CULM001-D-02, D-03 y D-05.
-- **Requisito para producción (sigue abierto, no bloquea las pruebas):** TD-003, TD-011, TD-014, TD-018, TD-020, TD-023, TD-027, TD-063, TD-072, TD-073, TD-108, TD-110 y TD-124.
+- **Requisito para producción (sigue abierto, no bloquea las pruebas):** TD-003, TD-011, TD-014, TD-018, TD-020, TD-023, TD-027, TD-063, TD-072, TD-108, TD-110 y TD-124.
 - **Después de las pruebas (no bloquean; cambian contratos congelados, dependen de otro equipo o son trabajo mayor):** TD-004, TD-006, TD-007, TD-013, TD-015, TD-016, TD-019, TD-034, TD-045, TD-046, TD-050, TD-054, TD-056, TD-066 a TD-071, TD-074, TD-076 a TD-080, TD-082, TD-083, TD-085, TD-086, TD-088 a TD-092, TD-105, TD-106, TD-111 a TD-115, TD-119, TD-122, TD-125 a TD-129, TD-CULM001-A-01 a A-03, TD-CULM001-D-01 y TD-CULM001-D-04. TD-114 se aplaza porque retirar el código sin uso toca cuatro archivos de pruebas, entre ellos guardas de regresión del tablero; TD-122 es operativa y se resuelve recargando los datos de prueba (`infra.ps1 datos-prueba cargar -Yes`) al preparar el período de pruebas.
 - **DEUDA-001, ola 1 (2026-12-05):** cerradas TD-085, TD-066, TD-067, TD-080, TD-046, TD-CULM001-A-01 y, por no reproducible, TD-111 (BD PR 187); TD-114, TD-113, TD-119, TD-CULM001-A-02 y TD-076 por rótulo (Frontend PR 186); por evidencia TD-068, TD-071, TD-074 y TD-082; por decisión TD-078 y TD-079. Siguen abiertas, con su paquete en `docs/work-items/DEUDA-001-deuda-tecnica-pre-pruebas/PLAN.md`: TD-007, TD-115, TD-125, TD-105, TD-069, TD-034, TD-CULM001-A-03, TD-CULM001-D-04, TD-083, TD-070, TD-072/073 y TD-122.
 - **DEUDA-001, ola 2 y P5 (2026-12-05):** cerradas TD-007 y TD-115 (BD PR 188 y Backend PR 200), TD-125, TD-105, TD-069, TD-034 y TD-CULM001-A-03 (Backend PR 200), TD-CULM001-D-04 (BD PR 187 y Backend PR 200), TD-083 (Backend PR 200 y Frontend PR 187), TD-072 y TD-122 (laboratorio). Siguen abiertas: TD-070 (casos de escritura con fixture al 20 %) y TD-073 (56 recursos sin concesiones; falta la operación de borrado). Nuevas: TD-130 y TD-131.
+- **DEUDA-002 (2026-12-05):** cerradas TD-070 (fixture `CULM1-E2E` al 20 % y ocho casos nuevos en `test_all_hus.ps1`), TD-073 (Backend PR 201: `prune-resources` y `verify-decisions` reparado), TD-130 (BD PR 190 y Backend PR 203) y TD-131 (BD PR 189 y Backend PR 202). Nueva: TD-132. Plan en `docs/work-items/DEUDA-002-cierre-deuda-propia/PLAN.md`.
 - **Parámetros de asistencia en el Catálogo:** `AsistenciasUCO-Infra/scripts/database/sembrar_parametros_asistencia_catalogo.py` siembra el grupo `ASISTENCIA` en un Catálogo nuevo (ver `docs/runbooks/PRUEBAS_LOCALES.md`).
 
 ## Estado para el cierre (2026-11-17, histórico; vigente: cierre pre-pruebas)
@@ -118,10 +119,10 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-067](#td-067) | Pruebas C-DB-50 y C-DB-46 sin ejecución en paralelo real | CERRADA (2026-12-05; BD PR 187) | no |
 | [TD-068](#td-068) | C-DB-62 (despliegue limpio) cubierta solo por el gate del lote | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
 | [TD-069](#td-069) | `CierreMasivoRcn012IT` pendiente de ejecución o ajuste | CERRADA (2026-12-05; Backend PR 200) | no |
-| [TD-070](#td-070) | E2E PKCE de C (`test_culm001_c.ps1`) sin ejecutar | ABIERTA / NON_BLOCKING (2026-12-05: casos de lectura cubiertos) | no |
+| [TD-070](#td-070) | E2E PKCE de C (`test_culm001_c.ps1`) sin ejecutar | CERRADA (2026-12-05; DEUDA-002) | no |
 | [TD-071](#td-071) | Manifiesto post-freeze de C sin modo en `freeze-manifest.ps1` (`DB_UTC_D06`) | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
 | [TD-072](#td-072) | `--prune` del PDP pendiente (128 concesiones sobrantes medidas el 2026-11-17) | CERRADA (2026-12-05; laboratorio) | no |
-| [TD-073](#td-073) | 48 recursos huérfanos en el PDP (medidos el 2026-11-17) | ABIERTA / NON_BLOCKING (2026-12-05: sin concesiones) | no |
+| [TD-073](#td-073) | 48 recursos huérfanos en el PDP (medidos el 2026-11-17) | CERRADA (2026-12-05; Backend PR 201) | no |
 | [TD-074](#td-074) | Drift de dos SP congelados (`usp_generar_sesiones_grupo`, `usp_registrar_asistencias_sesion`) | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
 | [TD-075](#td-075) | Presupuesto del bundle frontend excedido (aviso de ~3,2 kB sobre 500 kB en los builds del 2026-11-16; antes +7,6 kB) | CERRADA — RESUELTA POR EVIDENCIA (2026-12-04) | no |
 | [TD-076](#td-076) | `horasDictadas` del consolidado sin multiplicar por activos | CERRADA — POR ROTULO (2026-12-05; Frontend PR 186) | no |
@@ -178,8 +179,9 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-127](#td-127) | Catálogo de Parámetros 0.1.17: los ambientes y estados de metadato-ambiente pasaron a ids fijos sin migrar los datos de 0.1.7 (metadatos huérfanos; `GET /ambientes/<id viejo>` 404) | ABIERTA | no |
 | [TD-128](#td-128) | Catálogo de Parámetros 0.1.17: el compose obliga a `app` a depender de `otel-collector` y este de `jaeger`; sin observabilidad no se puede levantar solo el núcleo | ABIERTA | no |
 | [TD-129](#td-129) | Seguridad 0.1.13/0.1.14: crear una identidad de servicio puede responder 500 por timeout de 3 s y dejar el cliente en Keycloak sin fila en el PDP | ABIERTA | no |
-| [TD-130](#td-130) | Depuración de borradores: si falla el borrado en MinIO después de marcar `ORPHAN`, el objeto queda sin dueño y ninguna pasada lo reintenta | ABIERTA / NON_BLOCKING | no |
-| [TD-131](#td-131) | 32 códigos `DBCODE` que emite la BD no tienen entrada en el clasificador del backend (caen al genérico) | ABIERTA / NON_BLOCKING | no |
+| [TD-130](#td-130) | Depuración de borradores: si falla el borrado en MinIO después de marcar `ORPHAN`, el objeto queda sin dueño y ninguna pasada lo reintenta | CERRADA (2026-12-05; BD PR 190 y Backend PR 203) | no |
+| [TD-131](#td-131) | 32 códigos `DBCODE` que emite la BD no tienen entrada en el clasificador del backend (caen al genérico) | CERRADA (2026-12-05; BD PR 189 y Backend PR 202) | no |
+| [TD-132](#td-132) | Suite E2E: HU050 respondió 404 una vez y no se reprodujo en las corridas siguientes | ABIERTA / NON_BLOCKING | no |
 
 ## TD-001
 
@@ -1057,6 +1059,8 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Prioridad:** MEDIA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
 - **Revisada 2026-11-16: sigue vigente.** El script `test_culm001_c.ps1` ya no existe en Infra. La suite vigente es `scripts/tests/test_all_hus.ps1`, que usa PKCE (`Get-SpaToken.ps1`, Security Baseline); no se confirmó que cubra los escenarios del paquete C ni se ejecutó contra un backend en esta revisión.
 - **Avance (2026-12-05):** `test_all_hus.ps1` suma `HU026C,HU013-Alertas` (alertas del estudiante y bandejas de revisión de cancelación de docente, coordinador y decano) y `HU026C-Ambito` (403 en rutas cruzadas); ambos pasan en el laboratorio (83/84 PASS). Faltan los casos de escritura (decisión del docente, resolución del coordinador, `RCN_016` del decano, motor de alertas y SSE), que necesitan un fixture `CULM1-E2E-*` con una matrícula al 20 % (detalle en `docs/work-items/DEUDA-001-deuda-tecnica-pre-pruebas/P5_PREPARACION.md` §1).
+- **Cierre (2026-12-05):** CERRADA (DEUDA-002, paquete B). `scripts/tests/test_all_hus.ps1` suma el fixture `CULM1-E2E-Alertas` (grupo propio del docente creado por la API, estudiante matriculado, sesiones de 1 h con faltas SJC hasta el umbral de perdida leido del catalogo; las sesiones pasadas se trasladan con el UPDATE como `sa` de H-02) y 8 casos: `TD070-Fixture`, `TD070-SSE-Conectar`, `TD070-Motor` (el job del backend crea las alertas ADVERTENCIA+PERDIDA y la revision al 25 %), `TD070-SSE-Evento` (`ALERTA_INASISTENCIA` por `/realtime/stream/usuario`), `HU026C-Docente-Propone` (PROPUESTA), `HU026C-Decano-RCN016` (403 con RCN_016), `HU026C-Coordinador-Aprueba` (APROBADA y matricula en CI) y `CLEANUP-E2E-Alertas` (`scripts/tests/fixtures/culm1_e2e_alertas_limpieza.sql`, solo grupos `CULM1-E2E-Alertas%`). Dos corridas seguidas con `-RequiereSoportes`: 92 casos, 91 PASS / 0 FAIL / 1 SKIP (cierre masivo, regla CULM-001), sin grupos del fixture al terminar. Nota: el porcentaje es horas de falta / horas programadas del periodo (no solo las dictadas).
+
 
 ## TD-071
 
@@ -1088,6 +1092,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Resolución esperada / propuesta:** Se resuelve con el mismo `--prune` de TD-072.
 - **Prioridad:** BAJA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
 - **Avance (2026-12-05):** Tras el `--prune` de TD-072 quedan 56 recursos sin endpoint y sin concesiones (no autorizan nada). `provision_asistencias.py` no tiene una opción para borrar recursos; hace falta esa operación (o la API del PDP para hacerlo) del lado de Seguridad o una ampliación del script. Además `verify-decisions` falla al pedir tokens de los usuarios canónicos (`RuntimeError` "login sin código de autorización (HTTP 200)"); la suite E2E con los mismos roles pasa, así que es un problema del verificador, no del PDP.
+- **Cierre (2026-12-05):** CERRADA. DEUDA-002, Backend PR 201 (alejovh12/AsistenciasUCO): `provision_asistencias.py prune-resources [--apply]` borra por la API del PDP (`DELETE /api/v1/applications/{id}/resources/{id}`) los recursos sin endpoint ni concesiones; en el laboratorio borró los 56. `verify-decisions` toma la contraseña de los usuarios de prueba de `ASISTENCIAS_DATASET_PASSWORD` (o del `lab.env`) y reintenta ante tiempo agotado: 1267 decisiones, `clean=true`. No hizo falta escalar a Seguridad.
 
 ## TD-074
 
@@ -1698,7 +1703,8 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Evidencia:** `DepurarSoportesBorradorUseCaseImpl` (registra ERROR con el id y la clave del objeto); `docs/work-items/DEUDA-001-P3-backend/DECISIONES.md` del backend.
 - **Resolución esperada:** SP que liste los `ORPHAN` pendientes de borrado (o estado intermedio) y que la tarea los reintente.
 - **Bloquea línea base:** no.
-- **Estado:** ABIERTA / NON_BLOCKING.
+- **Estado:** CERRADA (2026-12-05).
+- **Cierre (2026-12-05):** DEUDA-002 paquete C. BD PR 190 (migración 105, semilla 91): columna `ArchivoSoporte.fechaBorradoObjetoUtc` (solo en `ORPHAN`, por CHECK), `usp_consultar_soportes_huerfanos_pendientes_borrado` y `usp_marcar_objeto_soporte_borrado` (idempotente; ARC_008 si no es huérfano). Backend PR 203: cada pasada registra el borrado y luego reintenta los huérfanos pendientes; un objeto inexistente cuenta como borrado. Gate de BD 1369/1369, backend 6180 pruebas e integración 378, sin fallos.
 
 ## TD-131
 
@@ -1706,5 +1712,15 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Descripción:** 32 códigos que la BD emite con `DBCODE=` (p. ej. ADS_001, REC_001, TOM_008 a TOM_011) no tienen entrada en el clasificador del backend y se publican con el error genérico. Ya faltaban antes de TD-007 (no es regresión); algunos son mensajes de éxito (GEN_004, GEN_005) y no aplican. También quedan divergencias entre el Catálogo de mensajes y el clasificador (CORR_001, KPI_002, FES_003, FES_009, AQR_006).
 - **Impacto:** Bajo/Medio: el usuario ve un mensaje genérico en vez del específico en esos rechazos.
 - **Resolución esperada:** inventario de códigos emitidos por la BD contra el clasificador y el Catálogo, con una prueba de paridad que falle ante un código sin clasificar.
+- **Bloquea línea base:** no.
+- **Estado:** CERRADA (2026-12-05).
+- **Cierre (2026-12-05):** DEUDA-002 paquete A. El inventario completo da 290 códigos emitidos por la BD: los 245 rechazos ya estaban clasificados y los 45 que el clasificador no conoce son mensajes de éxito o informativos (la cifra de 32 era una muestra). Backend PR 202: inventario versionado y `DbCodesParidadInventarioTd131Test`, que falla ante un rechazo sin clasificar o una divergencia de tipo. BD PR 189 (migración 106): el Catálogo se alinea con el estado HTTP que ya publica el backend (CORR_001, KPI_002, FES_003 y FES_009 → TECHNICAL_ERROR; AQR_006 → BUSINESS_ERROR). Al mezclar la migración 105 de TD-130 la prueba de paridad detectó el código nuevo ARC_008 (soporte no huérfano), que quedó clasificado como 409 en el mismo PR; el inventario pasa a 291 códigos. Decisiones en `docs/work-items/DEUDA-002-A-td131/DECISIONES.md` del backend.
+
+## TD-132
+
+- **Origen:** DEUDA-002 paquete B (2026-12-05), al ampliar `test_all_hus.ps1`.
+- **Descripción:** en una corrida de la suite E2E, HU050 (matrícula manual del estudiante en el grupo) respondió 404; en las dos corridas siguientes pasó. No se encontró la causa.
+- **Impacto:** Bajo: posible prueba inestable o condición de carrera en los datos de preparación.
+- **Resolución esperada:** si vuelve a aparecer, guardar la respuesta completa (código DBCODE y `X-Correlation-Id`) y revisar el orden de creación del grupo y del estudiante en la preparación.
 - **Bloquea línea base:** no.
 - **Estado:** ABIERTA / NON_BLOCKING.
