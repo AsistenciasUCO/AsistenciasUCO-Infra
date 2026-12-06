@@ -1,5 +1,5 @@
 ---
-status: draft
+status: done
 type: work-item
 scope: fullstack-database-backend-frontend-infra
 owner: fullstack-team
@@ -308,11 +308,15 @@ reservados, la lista de trampas de la sección 8 y la orden de entregar una resp
 | Ola / paquete | Estado |
 | :--- | :--- |
 | Ola 1: P1 (BD) y P4a (Frontend) | **Mezclada** el 2026-12-05: BD PR 187 (TD-085, 066, 067, 080, 046, A-01; SP de D-04; TD-111 no reproducible) y Frontend PR 186 (TD-114, 113, 119, A-02, rótulo de TD-076) |
-| P2 (BD: TD-007 lado BD, TD-115) | PR BD 188 en verde; en espera de que P3 avance para mezclar en orden BD -> Backend |
-| P3 (Backend) | En implementación (TD-125, 105, 069, 034, A-03, nota de TD-076, D-04 y, al final, TD-007) |
-| P3b (TD-007 clasificador por código) y P4b (toast de TD-083) | En fase 03 (pruebas en rojo), en paralelo |
-| P5 (Infra) | Preparación hecha sin operar el laboratorio: ver [P5_PREPARACION.md](P5_PREPARACION.md) (TD-070, siembra del Catálogo, contratos, borrador de cierres en `TECHNICAL_DEBT.md`). Falta lo que usa el laboratorio: TD-072/073, TD-122, HU176B y la corrida de la suite |
+| Ola 2: P2 (BD), P3 + P3b (Backend) y P4b (Frontend) | **Mezclada** el 2026-12-05 por Claude con autorización del responsable, en orden BD -> Backend -> Frontend: BD PR 188 (TD-007 lado BD, TD-115), Backend PR 200 (TD-007 clasificador por código y errores nativos, TD-125, 105, 069, 034, A-03, nota de TD-076, D-04, TD-083 lado backend) y Frontend PR 187 (toast de TD-083). Revisión independiente (Fable) del backend: 1 hallazgo medio (orden marcar -> borrar en la depuración) y 3 bajos, corregidos antes del PR |
+| P5 (Infra y laboratorio) | Hecho el 2026-12-05: contratos alineados (Golden Path `61e7b197…`, manifiesto de BD), `infra.ps1 verify` en verde, laboratorio recargado desde develop (TD-122), `pdp --prune` (TD-072), suite E2E 83/84 PASS, 0 FAIL, 1 SKIP. Detalle en [P5_PREPARACION.md](P5_PREPARACION.md) §5 |
 
-Contratos de la ola ya copiados a Infra: `DB_BASELINE_CONTRACT.md` (P1) y `BACKEND_GOLDEN_PATH_CONTRACT.md` (P3, hash `e11315aa...`),
-más el manifiesto de BD alineado con P1 (el de `usp_registrar_asistencias_sesion` espera a P2).
+Pruebas finales de la ola 2 (contra la BD de la PR 188 desplegada desde cero, zona horaria Asia/Bangkok): backend 6157 unitarias y 376 IT, 0 fallos; CI en verde en las tres PR.
+
+### 10.1 Pendiente al cierre de la ola
+
+- **HU176B:** nuestro lado probado por HTTP (ventana 201, validar 200, registro 201, matrícula activa, correo de verificación enviado). Falta, con acceso al buzón del modo de pruebas, abrir el enlace, asignar el rol en el PDP (H-03) y correr `scripts/tests/hu176b_e2e.ps1 -Fase 2`; se certifica cuando pase.
+- **TD-070:** casos de escritura de revisión de cancelación (fixture al 20 %).
+- **TD-073:** 56 recursos del PDP sin concesiones; falta la operación de borrado (Seguridad o ampliación del script); `verify-decisions` falla al pedir tokens.
+- **Nuevas:** TD-130 (objeto huérfano en MinIO si falla el borrado tras marcar) y TD-131 (32 códigos `DBCODE` sin clasificar).
 

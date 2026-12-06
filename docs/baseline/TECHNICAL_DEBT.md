@@ -22,6 +22,7 @@ Revisión previa al período de pruebas: se cierra todo lo que corresponde al eq
 - **Requisito para producción (sigue abierto, no bloquea las pruebas):** TD-003, TD-011, TD-014, TD-018, TD-020, TD-023, TD-027, TD-063, TD-072, TD-073, TD-108, TD-110 y TD-124.
 - **Después de las pruebas (no bloquean; cambian contratos congelados, dependen de otro equipo o son trabajo mayor):** TD-004, TD-006, TD-007, TD-013, TD-015, TD-016, TD-019, TD-034, TD-045, TD-046, TD-050, TD-054, TD-056, TD-066 a TD-071, TD-074, TD-076 a TD-080, TD-082, TD-083, TD-085, TD-086, TD-088 a TD-092, TD-105, TD-106, TD-111 a TD-115, TD-119, TD-122, TD-125 a TD-129, TD-CULM001-A-01 a A-03, TD-CULM001-D-01 y TD-CULM001-D-04. TD-114 se aplaza porque retirar el código sin uso toca cuatro archivos de pruebas, entre ellos guardas de regresión del tablero; TD-122 es operativa y se resuelve recargando los datos de prueba (`infra.ps1 datos-prueba cargar -Yes`) al preparar el período de pruebas.
 - **DEUDA-001, ola 1 (2026-12-05):** cerradas TD-085, TD-066, TD-067, TD-080, TD-046, TD-CULM001-A-01 y, por no reproducible, TD-111 (BD PR 187); TD-114, TD-113, TD-119, TD-CULM001-A-02 y TD-076 por rótulo (Frontend PR 186); por evidencia TD-068, TD-071, TD-074 y TD-082; por decisión TD-078 y TD-079. Siguen abiertas, con su paquete en `docs/work-items/DEUDA-001-deuda-tecnica-pre-pruebas/PLAN.md`: TD-007, TD-115, TD-125, TD-105, TD-069, TD-034, TD-CULM001-A-03, TD-CULM001-D-04, TD-083, TD-070, TD-072/073 y TD-122.
+- **DEUDA-001, ola 2 y P5 (2026-12-05):** cerradas TD-007 y TD-115 (BD PR 188 y Backend PR 200), TD-125, TD-105, TD-069, TD-034 y TD-CULM001-A-03 (Backend PR 200), TD-CULM001-D-04 (BD PR 187 y Backend PR 200), TD-083 (Backend PR 200 y Frontend PR 187), TD-072 y TD-122 (laboratorio). Siguen abiertas: TD-070 (casos de escritura con fixture al 20 %) y TD-073 (56 recursos sin concesiones; falta la operación de borrado). Nuevas: TD-130 y TD-131.
 - **Parámetros de asistencia en el Catálogo:** `AsistenciasUCO-Infra/scripts/database/sembrar_parametros_asistencia_catalogo.py` siembra el grupo `ASISTENCIA` en un Catálogo nuevo (ver `docs/runbooks/PRUEBAS_LOCALES.md`).
 
 ## Estado para el cierre (2026-11-17, histórico; vigente: cierre pre-pruebas)
@@ -117,10 +118,10 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-067](#td-067) | Pruebas C-DB-50 y C-DB-46 sin ejecución en paralelo real | CERRADA (2026-12-05; BD PR 187) | no |
 | [TD-068](#td-068) | C-DB-62 (despliegue limpio) cubierta solo por el gate del lote | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
 | [TD-069](#td-069) | `CierreMasivoRcn012IT` pendiente de ejecución o ajuste | CERRADA (2026-12-05; Backend PR 200) | no |
-| [TD-070](#td-070) | E2E PKCE de C (`test_culm001_c.ps1`) sin ejecutar | ABIERTA / NON_BLOCKING (revisada 2026-11-16) | no |
+| [TD-070](#td-070) | E2E PKCE de C (`test_culm001_c.ps1`) sin ejecutar | ABIERTA / NON_BLOCKING (2026-12-05: casos de lectura cubiertos) | no |
 | [TD-071](#td-071) | Manifiesto post-freeze de C sin modo en `freeze-manifest.ps1` (`DB_UTC_D06`) | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
-| [TD-072](#td-072) | `--prune` del PDP pendiente (128 concesiones sobrantes medidas el 2026-11-17) | ABIERTA / NON_BLOCKING | no |
-| [TD-073](#td-073) | 48 recursos huérfanos en el PDP (medidos el 2026-11-17) | ABIERTA / NON_BLOCKING | no |
+| [TD-072](#td-072) | `--prune` del PDP pendiente (128 concesiones sobrantes medidas el 2026-11-17) | CERRADA (2026-12-05; laboratorio) | no |
+| [TD-073](#td-073) | 48 recursos huérfanos en el PDP (medidos el 2026-11-17) | ABIERTA / NON_BLOCKING (2026-12-05: sin concesiones) | no |
 | [TD-074](#td-074) | Drift de dos SP congelados (`usp_generar_sesiones_grupo`, `usp_registrar_asistencias_sesion`) | CERRADA — RESUELTA POR EVIDENCIA (2026-12-05) | no |
 | [TD-075](#td-075) | Presupuesto del bundle frontend excedido (aviso de ~3,2 kB sobre 500 kB en los builds del 2026-11-16; antes +7,6 kB) | CERRADA — RESUELTA POR EVIDENCIA (2026-12-04) | no |
 | [TD-076](#td-076) | `horasDictadas` del consolidado sin multiplicar por activos | CERRADA — POR ROTULO (2026-12-05; Frontend PR 186) | no |
@@ -169,7 +170,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-119](#td-119) | Restos de filtrado, conteo y valores por defecto en el cliente declarados por los paquetes del cierre | CERRADA (2026-12-05; Frontend PR 186) | no |
 | [TD-120](#td-120) | El interceptor global de errores solo avisa 403 y 5xx; 400/409/422 dependen de cada pantalla | CERRADA — RESUELTA POR EVIDENCIA (2026-12-04; Frontend PR 168) | no |
 | [TD-121](#td-121) | `/admin/docentes` muestra solo docentes con vínculo activo (HU136): un docente sin vínculo no aparece en el selector del administrador | CERRADA — NO APLICA (2026-12-04) | no |
-| [TD-122](#td-122) | 14 cuentas de prueba posteriores al conjunto de datos alteran los conteos de `verificar_datos_prueba.py` (26 de 28) | ABIERTA / NON_BLOCKING | no |
+| [TD-122](#td-122) | 14 cuentas de prueba posteriores al conjunto de datos alteran los conteos de `verificar_datos_prueba.py` (26 de 28) | CERRADA (2026-12-05; laboratorio) | no |
 | [TD-123](#td-123) | Incidente operativo del 2026-11-16: contenedor desechable montó el volumen de MinIO del laboratorio; verificación de objetos pendiente | CERRADA — NO APLICA (2026-12-04) | no |
 | [TD-124](#td-124) | Notificaciones: autenticación entre servicios con `X-Api-Key` (secreto compartido); falta OAuth2 client-credentials | ABIERTA | no; requisito de producción |
 | [TD-125](#td-125) | Prueba inestable del Backend `CatalogoParametrosHttpParameterCatalogAdapterTest.fallo_sincrono_al_lanzar_el_refresco` (TooManyActualInvocations por tiempos) | CERRADA (2026-12-05; Backend PR 200) | no |
@@ -1055,6 +1056,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Resolución esperada / propuesta:** Ejecutarlo en la Fase 3 e incorporarlo a `test_all_hus.ps1`.
 - **Prioridad:** MEDIA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
 - **Revisada 2026-11-16: sigue vigente.** El script `test_culm001_c.ps1` ya no existe en Infra. La suite vigente es `scripts/tests/test_all_hus.ps1`, que usa PKCE (`Get-SpaToken.ps1`, Security Baseline); no se confirmó que cubra los escenarios del paquete C ni se ejecutó contra un backend en esta revisión.
+- **Avance (2026-12-05):** `test_all_hus.ps1` suma `HU026C,HU013-Alertas` (alertas del estudiante y bandejas de revisión de cancelación de docente, coordinador y decano) y `HU026C-Ambito` (403 en rutas cruzadas); ambos pasan en el laboratorio (83/84 PASS). Faltan los casos de escritura (decisión del docente, resolución del coordinador, `RCN_016` del decano, motor de alertas y SSE), que necesitan un fixture `CULM1-E2E-*` con una matrícula al 20 % (detalle en `docs/work-items/DEUDA-001-deuda-tecnica-pre-pruebas/P5_PREPARACION.md` §1).
 
 ## TD-071
 
@@ -1075,6 +1077,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Resolución esperada / propuesta:** Autorizar y ejecutar `--prune`; después `verify` y `verify-decisions`.
 - **Prioridad:** MEDIA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
 - **Medición del 2026-11-17 (laboratorio, tras aprovisionar el PDP de forma incremental: 0 recursos y 0 permisos faltantes):** 128 concesiones sobrantes (ADMINISTRADOR 86, DECANO 7, COORDINADOR 19, DOCENTE 9, ESTUDIANTE 7; la medición anterior, del 2026-11-07, era ADMINISTRADOR 76, COORDINADOR 10, ESTUDIANTE 5, DOCENTE 4, DECANO 2). Sigue sin ejecutarse `--prune`: no se autorizó. Medida en el aprovisionamiento del cierre; esta revisión documental no la repitió.
+- **Cierre (2026-12-05):** CERRADA. DEUDA-001 P5, con el laboratorio en el develop nuevo: `provision_asistencias.py verify` daba 0 FALTA y 141 SOBRA (administrador 94, decano 8, coordinador 20, docente 10, estudiante 9); `pdp --prune` revocó las 141 y el `verify` siguiente quedó en 0 FALTA, 0 SOBRA y `clean=true`. Los recursos huérfanos siguen en TD-073.
 
 ## TD-073
 
@@ -1084,6 +1087,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Bajo.
 - **Resolución esperada / propuesta:** Se resuelve con el mismo `--prune` de TD-072.
 - **Prioridad:** BAJA. **Bloquea línea base:** no. **Estado:** ABIERTA / NON_BLOCKING. **Work item:** CULM-001.
+- **Avance (2026-12-05):** Tras el `--prune` de TD-072 quedan 56 recursos sin endpoint y sin concesiones (no autorizan nada). `provision_asistencias.py` no tiene una opción para borrar recursos; hace falta esa operación (o la API del PDP para hacerlo) del lado de Seguridad o una ampliación del script. Además `verify-decisions` falla al pedir tokens de los usuarios canónicos (`RuntimeError` "login sin código de autorización (HTTP 200)"); la suite E2E con los mismos roles pasa, así que es un problema del verificador, no del PDP.
 
 ## TD-074
 
@@ -1612,6 +1616,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Resolución esperada:** eliminar esas cuentas o recargar la base con `infra.ps1 datos-prueba cargar -Yes` antes de usar el script como compuerta.
 - **Bloquea línea base:** no.
 - **Estado:** ABIERTA / NON_BLOCKING.
+- **Cierre (2026-12-05):** CERRADA. DEUDA-001 P5: respaldo previo en el volumen (`gestionasistenciadb_antes_deuda001_20261205.bak` y el del propio comando), `infra.ps1 datos-prueba cargar -Yes` sobre el develop nuevo (73 cuentas actualizadas, 0 errores; 13 cuentas obsoletas desactivadas) y verificador por rol con 26 líneas OK y 0 diferencias. `test_all_hus.ps1 -RequiereSoportes`: 83 de 84 PASS, 0 FAIL, 1 SKIP (cierre masivo, por regla de CULM-001).
 
 ## TD-123
 

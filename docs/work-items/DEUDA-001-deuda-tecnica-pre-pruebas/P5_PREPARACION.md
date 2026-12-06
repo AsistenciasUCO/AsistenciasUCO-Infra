@@ -1,5 +1,5 @@
 ---
-status: draft
+status: done
 type: work-item
 scope: infra
 owner: fullstack-team
@@ -84,3 +84,17 @@ Siguen abiertas: TD-007, TD-115, TD-125, TD-105, TD-069, TD-034, TD-CULM001-A-03
 Salvedades honestas anotadas en cada entrada: TD-067 prueba dos sesiones del mismo coordinador (la semilla trae un solo
 resolutor); TD-080 deja los dos SP de consulta con excepción de 4 columnas por ser `READ_QUERY_RESULTSET`; TD-113 usa un rótulo
 genérico para el período.
+
+## 5. Ejecución en el laboratorio (2026-12-05, tras mezclar la ola 2)
+
+| Paso | Resultado |
+| :--- | :--- |
+| Checkouts del laboratorio | Avance rápido a develop: BD `2a56c05` (PR 188), Backend `2630c3f5` (PR 200), Frontend `945ca85` (PR 187) |
+| `infra.ps1 verify` (rama de esta ola) | PASS: secretos limpios, 21 comprobaciones WORM y de paridad, rutas por rol sincronizadas |
+| `stack build` y `stack up basico -Conservar` | Imágenes reconstruidas; `seguridad=baseline`; backend y frontend healthy |
+| TD-122 | Respaldos previos en el volumen; `datos-prueba cargar -Yes`: 73 cuentas, 0 errores, 13 obsoletas desactivadas; verificador 26 líneas OK, 0 diferencias |
+| TD-072 / TD-073 | `verify`: 0 FALTA, 141 SOBRA -> `pdp --prune` -> 0 FALTA, 0 SOBRA, `clean=true`; quedan 56 recursos sin concesiones (no hay opción para borrarlos); `verify-decisions` falla al pedir tokens |
+| `test_all_hus.ps1 -RequiereSoportes` | 84 casos: 83 PASS, 0 FAIL, 1 SKIP (HU170/171/174, cierre masivo por regla); los dos casos nuevos de HU026C pasan |
+| HU176B | Ventana 201, validar 200, registro 201 (correo `@uco.edu.co` obligatorio), cerrar 200; la cuenta nace deshabilitada hasta verificar el correo, que llega al buzón del modo de pruebas. Script: `scripts/tests/hu176b_e2e.ps1` (fase 2 pendiente) |
+
+La siembra del Catálogo de Parámetros (`ARCHIVO.*`) no se ejecutó: el escenario básico no levanta el Catálogo y el backend del laboratorio lee el plazo en la BD. Se corre al levantar el escenario `parametros`.
