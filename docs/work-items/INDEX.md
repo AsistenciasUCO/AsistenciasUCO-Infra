@@ -134,6 +134,7 @@ Actualizada a mano el 2026-11-16: `sync-work-items.ps1` copia carpetas de los ot
 | :--- | :---: | :---: | :--- |
 | CULM-001-culminacion | 68 | ver [CLOSURE](CULM-001-culminacion/CLOSURE.md) y [ESTADO](CULM-001-culminacion/ESTADO.md) | [Ver carpeta](CULM-001-culminacion/) |
 | DEUDA-001-deuda-tecnica-pre-pruebas | 2 | done (2026-12-05): [PLAN](DEUDA-001-deuda-tecnica-pre-pruebas/PLAN.md) §10 y [P5](DEUDA-001-deuda-tecnica-pre-pruebas/P5_PREPARACION.md); pendientes en §10.1 | [Ver carpeta](DEUDA-001-deuda-tecnica-pre-pruebas/) |
+| DEUDA-002-cierre-deuda-propia | 2 | done (2026-12-05): [PLAN](DEUDA-002-cierre-deuda-propia/PLAN.md); cierra TD-070, TD-073, TD-130 y TD-131 | [Ver carpeta](DEUDA-002-cierre-deuda-propia/) |
 | CIERRE-001-cierre-proyecto | 2 | active: [README](CIERRE-001-cierre-proyecto/README.md) y [guion de pruebas manuales](CIERRE-001-cierre-proyecto/GUION-PRUEBAS-MANUALES.md) | [Ver carpeta](CIERRE-001-cierre-proyecto/) |
 | HU050-matricula-manual-docente (remanente previo a la convencion; vigente en `backend/`) | 5 | closed | [Ver carpeta](HU050-matricula-manual-docente/) |
 | IDENT-002-activacion-cuentas | 1 | contrato acordado 2026-11-15 | [Ver carpeta](IDENT-002-activacion-cuentas/) |
