@@ -34,6 +34,12 @@ BASE = "http://localhost:8081/catalogo-parametros/api/v1"
 GRUPO = "ASISTENCIA"
 CLAVES = ("DIAS_LIMITE_JUSTIFICACION", "UMBRAL_ALERTA_ADVERTENCIA", "UMBRAL_ALERTA_PERDIDA", "MARGEN_RETARDO_MINUTOS",
           "TOLERANCIA_MINUTOS")
+# DEUDA-001 / TD-CULM001-D-04: depuracion de soportes en borrador. La semilla 89 de la BD los trae como
+# ('ARCHIVO', clave, valor, tipo, ...) en schema/seed/89_deuda001_p1_soportes_depuracion.sql. Si ese archivo no existe (BD sin P1)
+# se usan estos valores por defecto, que son los de la decision del responsable (7 dias, estado ORPHAN).
+GRUPO_ARCHIVO = "ARCHIVO"
+CLAVES_ARCHIVO = {"DIAS_DEPURACION_BORRADOR": "7", "ESTADO_HUERFANO": "ORPHAN"}
+SEMILLA_ARCHIVO = "89_deuda001_p1_soportes_depuracion.sql"
 # Parametro ya sembrado del que se copian funcionalidad, tipo de parametro y tipo de metadato si no se encuentran por nombre.
 REFERENCIA = "RED.CIDRS_CAMPUS"
 REDIS = "ext-parametros-redis"
@@ -50,7 +56,22 @@ def valores_semilla(db_repo):
     faltan = [c for c in CLAVES if f"{GRUPO}.{c}" not in valores]
     if faltan:
         raise ValueError(f"03_parametro.sql no trae {', '.join(faltan)}")
+    valores.update(valores_archivo(db_repo))
     return valores
+
+
+def valores_archivo(db_repo):
+    """{ 'ARCHIVO.CLAVE': valor } de la semilla 89 (o los valores por defecto si el archivo no esta)."""
+    por_defecto = {f"{GRUPO_ARCHIVO}.{c}": v for c, v in CLAVES_ARCHIVO.items()}
+    ruta = os.path.join(db_repo, "schema", "seed", SEMILLA_ARCHIVO)
+    if not os.path.isfile(ruta):
+        return por_defecto
+    with open(ruta, encoding="utf-8-sig") as f:
+        texto = f.read()
+    filas = re.findall(r"\(\s*'" + GRUPO_ARCHIVO + r"'\s*,\s*'([A-Z_]+)'\s*,\s*N?'([^']*)'", texto)
+    valores = {f"{GRUPO_ARCHIVO}.{c}": v for c, v in filas if c in CLAVES_ARCHIVO}
+    por_defecto.update(valores)
+    return por_defecto
 
 
 def catalogo_disponible():
@@ -202,7 +223,7 @@ def main():
         limpiar_cache()
     elif cambios and not a.simular:
         print(f"  aviso: si la consulta M2M no muestra los parametros, borre en {REDIS} las claves {PATRON_CACHE} (--limpiar-cache).")
-    print(f"catalogo-parametros: {len(deseados)} parametro(s) {GRUPO}, {cambios} cambio(s){' simulados' if a.simular else ''},"
+    print(f"catalogo-parametros: {len(deseados)} parametro(s) {GRUPO}/{GRUPO_ARCHIVO}, {cambios} cambio(s){' simulados' if a.simular else ''},"
           f" {errores} con error.")
     return 1 if errores else 0
 

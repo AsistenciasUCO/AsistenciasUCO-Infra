@@ -1244,6 +1244,28 @@ Run-Test "HU066,HU102" "Generacion y descarga de reporte Excel de asistencia (co
     return "Reporte Excel generado ($($bytes.Length) bytes). Alertas tempranas: $(@($alertas.datos).Count). Tablero del decano: ausentismo $($tab.datos.porcentajeAusentismo)%"
 }
 
+# TD-070 (DEUDA-001 P5): escenarios de lectura del paquete C de CULM-001 (DEC-039/DEC-065): alertas del estudiante y bandejas de
+# revision de cancelacion por rol. Son consultas sin efectos: la decision (PATCH) depende de datos al 20 % y se cubre en BD/backend.
+Run-Test "HU026C,HU013-Alertas" "Alertas de inasistencia del estudiante y bandejas de revision de cancelacion del docente, el coordinador y el decano (solo lectura)" {
+    $alertas = Invoke-Api GET "/estudiante/alertas" $hEst
+    if ($null -eq $alertas -or ($alertas.PSObject.Properties.Name -contains 'exitoso' -and -not $alertas.exitoso)) { throw "Respuesta no exitosa en /estudiante/alertas" }
+    $conteos = @()
+    foreach ($rol in @(@{ r = "docente"; h = $hDoc }, @{ r = "coordinador"; h = $hCoord }, @{ r = "decano"; h = $hDec })) {
+        $res = Invoke-Api GET "/$($rol.r)/revisiones-cancelacion" $rol.h
+        if ($null -eq $res -or ($res.PSObject.Properties.Name -contains 'exitoso' -and -not $res.exitoso)) { throw "Respuesta no exitosa en /$($rol.r)/revisiones-cancelacion" }
+        $filas = if ($null -ne $res.elementos) { $res.elementos } else { $res.datos }
+        $conteos += "$($rol.r)=$(@($filas).Count)"
+    }
+    return "Alertas del estudiante: $(@($alertas.datos).Count). Revisiones de cancelacion: $($conteos -join ', ')"
+}
+
+Run-Test "HU026C-Ambito" "Las bandejas de revision de cancelacion rechazan roles ajenos (estudiante no ve la del docente ni la del coordinador; el docente no ve /estudiante/alertas)" {
+    Expect-ApiStatus 403 { Invoke-Api GET "/docente/revisiones-cancelacion" $hEst }
+    Expect-ApiStatus 403 { Invoke-Api GET "/coordinador/revisiones-cancelacion" $hEst }
+    Expect-ApiStatus 403 { Invoke-Api GET "/estudiante/alertas" $hDoc }
+    return "403 en las tres rutas cruzadas"
+}
+
 # ==============================================================================
 # SECCION 5: MODULO ADMINISTRADOR DE PLATAFORMA (HU147 - HU174)
 # ==============================================================================
