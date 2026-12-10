@@ -36,7 +36,12 @@ param(
     # en curso se crean por la API en el futuro (como el docente) y luego se trasladan en el tiempo con un UPDATE como sa en el
     # contenedor SQL del laboratorio (fixture de prueba, no flujo de negocio). La clave sa se lee de MSSQL_SA_PASSWORD del .env.
     [string]$InfraEnvPath = (Join-Path $PSScriptRoot '..\..\.env'),
-    [string]$SqlContainer = 'sql_server_asistencias'
+    [string]$SqlContainer = 'sql_server_asistencias',
+    # Calendario de las sesiones de prueba (SES_035/SES_036/HOR_008). La zona se lee de TIEMPO/ZONA_HORARIA_SQLSERVER de la BD del
+    # laboratorio; este valor (id de Windows) solo se usa si no se puede leer. La ventana es la de HORARIO/VENTANA_INICIO..VENTANA_FIN.
+    [string]$ZonaHorariaLab = 'SA Pacific Standard Time',
+    [int]$VentanaInicioHora = 6,
+    [int]$VentanaFinHora = 22
 )
 $ErrorActionPreference = "Continue"
 $BASE = $BaseUrl.TrimEnd('/')
@@ -102,6 +107,20 @@ function Run-Test($huCode, $description, [scriptblock]$action) {
             $script:antivirusNoDisponible = $true
             $global:SkippedTests++
             $motivo = if ($esAntivirus) { "Antivirus no disponible (503 ERR_ANTIVIRUS_NO_DISPONIBLE): requiere escenario soportes / ClamAV. Use -RequiereSoportes para exigirlo." } else { "Depende de un soporte que no pudo subirse: requiere escenario soportes / ClamAV." }
+            Write-Host "SKIP" -ForegroundColor Yellow
+            Write-Host "        -> $motivo" -ForegroundColor DarkYellow
+            $global:TestResults += [PSCustomObject]@{ HU = $huCode; Descripcion = $description; Estado = "SKIP"; Detalle = $motivo }
+            return
+        }
+        # SES_035: si el periodo del grupo ya no deja una franja futura para la sesion de prueba, la prueba y las que dependen de esa
+        # sesion se omiten con el motivo (no hay dato valido que la regla permita crear). No es PASS.
+        # SKIP-PROVEEDOR: la funcion esta deshabilitada por diseno con el proveedor activo del laboratorio (p. ej. PRM_010 fuera del
+        # proveedor sqlserver de parametros); se omite con el motivo, no es PASS.
+        $esSinMargen = ($msg -match '^(SIN-MARGEN-PERIODO|SKIP-PROVEEDOR): ')
+        $dependeDeSesion = ($script:sinMargenPeriodo -and ($msg -match '\(falla (PREP-E2E|DEC-065-Solicitud|TD070-Fixture|TD070-SSE-Conectar|TD070-Motor|B\.2-Tomas|HU175|HU010)\)'))
+        if ($esSinMargen -or $dependeDeSesion) {
+            $global:SkippedTests++
+            $motivo = if ($esSinMargen) { $msg } else { "Depende de una sesion de prueba que no pudo crearse: $($script:sinMargenPeriodo)" }
             Write-Host "SKIP" -ForegroundColor Yellow
             Write-Host "        -> $motivo" -ForegroundColor DarkYellow
             $global:TestResults += [PSCustomObject]@{ HU = $huCode; Descripcion = $description; Estado = "SKIP"; Detalle = $motivo }
@@ -237,24 +256,136 @@ function New-SesionV2($grupoId, $nombre, [datetime]$inicio, [datetime]$fin, [swi
     return $id
 }
 
-# Busca una ventana de 1 hora sin cruce con las sesiones del docente (dias relativos a hoy, negativos = pasado).
-function New-SesionLibre($grupoId, $prefijo, [int]$desdeDias, [int]$hastaDias) {
+# ------------------------------------------------------------------------------
+# Calendario de las sesiones de prueba (E2E P2, migracion 116; usp_validar_sesion_calendario_interno). Una sesion que crea o
+# reprograma el docente debe caer, en la hora local de la institucion (TIEMPO/ZONA_HORARIA_SQLSERVER):
+#   - dentro de las fechas del periodo academico de su grupo (SES_035, V2B-133);
+#   - en un dia que no sea festivo activo (SES_036);
+#   - con la duracion minima de HORARIO/DURACION_MINIMA_MINUTOS (SES_037; las de prueba duran 1 h);
+#   - dentro de la ventana HORARIO/VENTANA_INICIO..VENTANA_FIN (HOR_008).
+# Las fechas salen del periodo real del grupo consultado por la API (/docente/asignaturas y /coordinador/periodos-academicos) y
+# de los festivos de /admin/festivos. Si el periodo ya no deja una franja futura, la prueba se reporta SKIP con el motivo
+# (marca SIN-MARGEN-PERIODO), nunca PASS.
+# ------------------------------------------------------------------------------
+$script:sinMargenPeriodo = $null
+$script:cachePeriodos = $null
+$script:cacheFestivos = @{}
+$script:zonaLab = $null
+$script:ocupacionDocente = $null
+
+function Get-ZonaLab {
+    if ($script:zonaLab) { return $script:zonaLab }
+    $id = $ZonaHorariaLab
+    try {
+        # Misma zona con la que la BD evalua la fecha local de la sesion; si no se puede leer se usa -ZonaHorariaLab.
+        $leido = Invoke-SqlFixture "SELECT CONVERT(NVARCHAR(128), dbo.ufn_obtener_parametro('TIEMPO', 'ZONA_HORARIA_SQLSERVER'))"
+        if ($leido) { $id = $leido.Trim() }
+    } catch { }
+    $script:zonaLab = [System.TimeZoneInfo]::FindSystemTimeZoneById($id)
+    return $script:zonaLab
+}
+
+function Get-FechaLocalLab([datetime]$utc) {
+    return [System.TimeZoneInfo]::ConvertTimeFromUtc($utc.ToUniversalTime(), (Get-ZonaLab))
+}
+
+function ConvertTo-UtcLab([datetime]$local) {
+    $sinZona = [datetime]::SpecifyKind($local, [System.DateTimeKind]::Unspecified)
+    return [System.TimeZoneInfo]::ConvertTimeToUtc($sinZona, (Get-ZonaLab))
+}
+
+# Periodo academico del grupo (id, nombre, fechaInicio y fechaFin como fechas locales), consultado por la API.
+# Busca el grupo entre los del docente y, si no esta, en el directorio paginado de grupos del coordinador del programa.
+function Get-PeriodoGrupo($grupoId) {
+    $idPeriodo = [string]@(@((Invoke-Api GET "/docente/asignaturas" $hDoc).datos) | Where-Object { $_.idGrupo -ieq "$grupoId" } | ForEach-Object { $_.idPeriodoAcademico })[0]
+    for ($pag = 1; -not $idPeriodo -and $pag -le 20; $pag++) {
+        $r = Invoke-Api GET "/coordinador/grupos?pagina=$pag&tamano=100" $hCoord
+        $idPeriodo = [string]@(@($r.elementos) | Where-Object { $_.id -ieq "$grupoId" } | ForEach-Object { $_.idPeriodoAcademico })[0]
+        if ($pag -ge [int]$r.totalPaginas) { break }
+    }
+    if (-not $idPeriodo) { throw "El grupo $grupoId no figura entre los grupos del docente ni del coordinador, o no trae su periodo academico" }
+    if (-not $script:cachePeriodos) { $script:cachePeriodos = @((Invoke-Api GET "/coordinador/periodos-academicos" $hCoord).datos) }
+    $p = @($script:cachePeriodos | Where-Object { $_.id -ieq $idPeriodo })
+    if ($p.Count -lt 1) { $script:cachePeriodos = @((Invoke-Api GET "/coordinador/periodos-academicos" $hCoord).datos); $p = @($script:cachePeriodos | Where-Object { $_.id -ieq $idPeriodo }) }
+    if ($p.Count -lt 1) { throw "El periodo $idPeriodo del grupo $grupoId no aparece en /coordinador/periodos-academicos" }
+    $ci = [System.Globalization.CultureInfo]::InvariantCulture
+    return @{ id = [string]$p[0].id; nombre = [string]$p[0].nombre
+        inicio = [datetime]::ParseExact([string]$p[0].fechaInicio, "yyyy-MM-dd", $ci); fin = [datetime]::ParseExact([string]$p[0].fechaFin, "yyyy-MM-dd", $ci) }
+}
+
+# Fechas (yyyy-MM-dd) de los festivos activos del anio, por la API del administrador.
+function Get-FestivosAnio([int]$anio) {
+    if (-not $script:cacheFestivos.ContainsKey($anio)) {
+        $r = Invoke-Api GET "/admin/festivos?anio=$anio" $hAdmin
+        $script:cacheFestivos[$anio] = @(@($r.datos.festivos) | Where-Object { $_.estaActivo } | ForEach-Object { [string]$_.fecha })
+    }
+    return $script:cacheFestivos[$anio]
+}
+
+# Intervalos [inicio, fin) UTC ya ocupados por las sesiones del docente en todos sus grupos (para no proponer franjas con cruce).
+function Get-OcupacionDocente {
+    if ($null -ne $script:ocupacionDocente) { return , $script:ocupacionDocente }
+    $lista = New-Object System.Collections.ArrayList
+    foreach ($g in @((Invoke-Api GET "/docente/asignaturas" $hDoc).datos)) {
+        foreach ($s in @((Invoke-Api GET "$BASEV2/sesiones/grupo/$($g.idGrupo)" $hDoc).datos)) {
+            if ($s.fechaHoraInicio -and $s.fechaHoraFin) {
+                [void]$lista.Add(@{ inicio = [datetime]::Parse($s.fechaHoraInicio).ToUniversalTime(); fin = [datetime]::Parse($s.fechaHoraFin).ToUniversalTime() })
+            }
+        }
+    }
+    $script:ocupacionDocente = $lista
+    return , $lista
+}
+
+# Franjas candidatas de 1 h (inicio UTC) en el futuro, dentro del periodo del grupo, en dia no festivo y dentro de la ventana local
+# [VentanaInicioHora, VentanaFinHora - 1 - HorasHolgura]. HorasHolgura reserva tiempo detras de la sesion para reprogramarla una hora
+# mas tarde sin salir de la ventana (HU046). Se descartan las que cruzan una sesion ya conocida del docente (con su holgura).
+function Get-FranjasCandidatas($periodo, [int]$HorasHolgura = 0) {
+    $ahoraLocal = Get-FechaLocalLab ([datetime]::UtcNow)
+    $desde = if ($ahoraLocal.Date -gt $periodo.inicio) { $ahoraLocal.Date } else { $periodo.inicio }
+    $ocupado = Get-OcupacionDocente
+    $minimoUtc = [datetime]::UtcNow.AddMinutes(30)
+    $franjas = New-Object System.Collections.ArrayList
+    for ($dia = $desde; $dia -le $periodo.fin; $dia = $dia.AddDays(1)) {
+        if ((Get-FestivosAnio $dia.Year) -contains $dia.ToString("yyyy-MM-dd")) { continue }
+        for ($m = $VentanaInicioHora * 60; $m + 60 * (1 + $HorasHolgura) -le $VentanaFinHora * 60; $m += 30) {
+            $ini = ConvertTo-UtcLab ($dia.AddMinutes($m))
+            if ($ini -lt $minimoUtc) { continue }
+            $finReserva = $ini.AddHours(1 + $HorasHolgura)
+            if (@($ocupado | Where-Object { $_.inicio -lt $finReserva -and $_.fin -gt $ini }).Count -gt 0) { continue }
+            [void]$franjas.Add($ini)
+        }
+    }
+    return , $franjas
+}
+
+# Crea (como el docente) una sesion de 1 h en una franja futura libre del periodo del grupo. Sin franjas: SIN-MARGEN-PERIODO.
+function New-SesionLibre($grupoId, $prefijo, [switch]$SinAprobar, [int]$HorasHolgura = 0) {
+    $periodo = Get-PeriodoGrupo $grupoId
+    $franjas = Get-FranjasCandidatas $periodo $HorasHolgura
+    if ($franjas.Count -eq 0) {
+        $motivo = "SIN-MARGEN-PERIODO: el periodo $($periodo.nombre) del grupo ($($periodo.inicio.ToString('yyyy-MM-dd')) a $($periodo.fin.ToString('yyyy-MM-dd'))) no deja una franja futura libre de 1 h en dia no festivo entre las $($VentanaInicioHora):00 y las $($VentanaFinHora):00 (SES_035/SES_036/HOR_008)."
+        $script:sinMargenPeriodo = $motivo
+        throw $motivo
+    }
+    $orden = @($franjas | Sort-Object { Get-Random })
     $ultimo = ""
-    for ($i = 0; $i -lt 10; $i++) {
-        $dias = Get-Random -Minimum $desdeDias -Maximum ($hastaDias + 1)
-        $hora = Get-Random -Minimum 5 -Maximum 21
-        $min = (Get-Random -Minimum 0 -Maximum 4) * 15
-        $ini = ([datetime]::UtcNow.Date).AddDays($dias).AddHours($hora).AddMinutes($min)
+    $intentos = [Math]::Min(30, $orden.Count)
+    for ($i = 0; $i -lt $intentos; $i++) {
+        $ini = $orden[$i]
         $nombre = "{0}-{1}" -f $prefijo, (Get-Random -Minimum 100000 -Maximum 999999)
         try {
-            $id = New-SesionV2 $grupoId $nombre $ini $ini.AddHours(1)
+            $id = New-SesionV2 $grupoId $nombre $ini $ini.AddHours(1) -SinAprobar:$SinAprobar
+            [void](Get-OcupacionDocente).Add(@{ inicio = $ini; fin = $ini.AddHours(1) })
             return @{ id = $id; nombre = $nombre; inicio = $ini; fin = $ini.AddHours(1) }
         } catch {
             $ultimo = $_.Exception.Message
+            # 400 = cruce con otra sesion del docente o del estudiante: se prueba la siguiente franja. Cualquier otro rechazo es real.
             if ((Get-ApiStatus $ultimo) -ne 400) { throw }
+            [void](Get-OcupacionDocente).Add(@{ inicio = $ini; fin = $ini.AddHours(1) })
         }
     }
-    throw "No se encontro una ventana horaria libre para la sesion de prueba. Ultimo error: $ultimo"
+    throw "No se encontro una franja libre en el periodo $($periodo.nombre) tras $intentos intentos. Ultimo error: $ultimo"
 }
 
 # Lee una clave KEY=valor de un archivo .env (sin imprimirla).
@@ -286,7 +417,7 @@ function Set-SesionVentanaFixture($sesionId, [datetime]$inicio, [datetime]$fin) 
 # Crea por la API (como el docente, aprobada por el coordinador) una sesion futura en una ventana libre y la traslada con el
 # fixture a la ventana [inicio, fin]. Sirve para las sesiones pasadas y en curso que la API ya no permite crear (H-02).
 function New-SesionTrasladada($grupoId, $prefijo, [datetime]$inicio, [datetime]$fin) {
-    $s = New-SesionLibre $grupoId $prefijo 30 300
+    $s = New-SesionLibre $grupoId $prefijo
     Set-SesionVentanaFixture $s.id $inicio $fin
     return @{ id = $s.id; nombre = $s.nombre; inicio = $inicio; fin = $fin }
 }
@@ -387,6 +518,7 @@ $script:asignaturaOfertaId = $null
 $script:periodoVigenteId = $null
 $script:tomaId = $null
 $script:tomaPin = $null
+$script:sesSolicitudId = $null
 
 # ==============================================================================
 # SECCION 1: MODULO ESTUDIANTE (HU001 - HU026)
@@ -526,26 +658,27 @@ Run-Test "PREP-E2E" "Preparar sesiones de prueba CULM1-E2E (en curso, pasada y f
     # H-02: las sesiones en curso y pasadas se crean en el futuro por la API y se trasladan con el fixture SQL.
     $script:sesEnCurso = New-SesionTrasladada $script:grupoBaseId "CULM1-E2E-EnCurso" $ahora.AddMinutes(-2) $ahora.AddMinutes(25)
     $idEn = $script:sesEnCurso.id
-    $iniPas = ([datetime]::UtcNow.Date).AddDays(-1 * (Get-Random -Minimum 8 -Maximum 91)).AddHours((Get-Random -Minimum 5 -Maximum 21))
+    # La sesion pasada (fuera del plazo de justificacion: 8 dias o mas) se traslada a un dia del periodo del grupo, no antes de su inicio.
+    $periodoBase = Get-PeriodoGrupo $script:grupoBaseId
+    $diasDesdeInicio = [int]((Get-FechaLocalLab $ahora).Date - $periodoBase.inicio).TotalDays
+    $maxAtras = [Math]::Min(90, $diasDesdeInicio)
+    if ($maxAtras -lt 8) { throw "SIN-MARGEN-PERIODO: el periodo $($periodoBase.nombre) empezo hace $diasDesdeInicio dias; la sesion pasada fuera de plazo (8 dias o mas) no cabe dentro del periodo." }
+    $iniPas = ([datetime]::UtcNow.Date).AddDays(-1 * (Get-Random -Minimum 8 -Maximum ($maxAtras + 1))).AddHours((Get-Random -Minimum 12 -Maximum 21))
     $script:sesPasada = New-SesionTrasladada $script:grupoBaseId "CULM1-E2E-Pasada" $iniPas $iniPas.AddHours(1)
     # CULM-001 D.1 (HU026B, SUPUESTO-D-01): sesion terminada hace 1-3 dias, DENTRO del plazo de ASISTENCIA/DIAS_LIMITE_JUSTIFICACION
     # (N=5 dias calendario). La radicacion/anulacion legitima usa esta; la rechazada por plazo usa $script:sesPasada (8-90 dias).
     $iniPla = ([datetime]::UtcNow.Date).AddDays(-1 * (Get-Random -Minimum 1 -Maximum 4)).AddHours((Get-Random -Minimum 5 -Maximum 21))
     if ($iniPla.AddHours(1) -gt $ahora) { $iniPla = $iniPla.AddDays(-1) }
     $script:sesPasadaEnPlazo = New-SesionTrasladada $script:grupoBaseId "CULM1-E2E-PasadaPlazo" $iniPla $iniPla.AddHours(1)
-    $script:sesFutura = New-SesionLibre $script:grupoBaseId "CULM1-E2E-Futura" 30 300
+    # Holgura de 1 h: HU046 la reprograma una hora mas tarde y debe seguir dentro de la ventana HORARIO y del mismo dia.
+    $script:sesFutura = New-SesionLibre $script:grupoBaseId "CULM1-E2E-Futura" -HorasHolgura 1
     return "EnCurso=$idEn Pasada=$($script:sesPasada.id) PasadaEnPlazo=$($script:sesPasadaEnPlazo.id) Futura=$($script:sesFutura.id)"
 }
 
 Run-Test "DEC-065-Solicitud" "La sesion creada por el docente queda pendiente hasta que el coordinador la aprueba (una sola vez)" {
-    $ultimo = ""
-    for ($i = 0; $i -lt 10; $i++) {
-        $ini = ([datetime]::UtcNow.Date).AddDays((Get-Random -Minimum 31 -Maximum 300)).AddHours((Get-Random -Minimum 5 -Maximum 21))
-        $nombre = "CULM1-E2E-Solicitud-{0}" -f (Get-Random -Minimum 100000 -Maximum 999999)
-        try { $id = New-SesionV2 $script:grupoBaseId $nombre $ini $ini.AddHours(1) -SinAprobar; break }
-        catch { $ultimo = $_.Exception.Message; $id = $null; if ((Get-ApiStatus $ultimo) -ne 400) { throw } }
-    }
-    if (-not $id) { throw "No se pudo crear la sesion de prueba: $ultimo" }
+    # SES_035: la franja sale del periodo del grupo (New-SesionLibre); sin margen la prueba es SKIP.
+    $id = (New-SesionLibre $script:grupoBaseId "CULM1-E2E-Solicitud" -SinAprobar).id
+    $script:sesSolicitudId = $id
     $pend = Invoke-Api GET "/coordinador/sesiones/solicitudes?pagina=1&tamano=100" $hCoord
     $filas = @($pend.datos) + @($pend.elementos) + @($pend.datos.elementos) | Where-Object { $_ -and (($_.idSesion -ieq $id) -or ($_.sesionId -ieq $id)) }
     if (@($filas).Count -lt 1) { throw "La solicitud de la sesion $id no aparece en las pendientes del coordinador" }
@@ -596,6 +729,7 @@ Run-Test "HU027,HU033" "Verificar retiro de endpoint individual de asistencia (P
 }
 
 Run-Test "HU056" "Registrar marcacion masiva 'Todos Presentes' en sesion de clase (POST /asistencias/lote)" {
+    if (-not $script:sesEnCurso) { throw "No hay sesion en curso (falla PREP-E2E)" }
     $body = @{ sesionId = $script:sesEnCurso.id; registros = @(
             @{ estudianteId = $script:carlosId; estado = "AN" },
             @{ estudianteId = $script:anaId; estado = "AN" }
@@ -606,6 +740,7 @@ Run-Test "HU056" "Registrar marcacion masiva 'Todos Presentes' en sesion de clas
 }
 
 Run-Test "HU033-Lote" "Modificar el estado de asistencia registrado (AN -> SJC) por el docente titular mientras la sesion esta en curso" {
+    if (-not $script:sesEnCurso) { throw "No hay sesion en curso (falla PREP-E2E)" }
     $body = @{ sesionId = $script:sesEnCurso.id; registros = @(@{ estudianteId = $script:carlosId; estado = "SJC" }) }
     $res = Invoke-Api POST "/asistencias/lote" $hDoc $body
     if (-not $res.exitoso) { throw "Respuesta no exitosa al modificar el estado" }
@@ -613,6 +748,7 @@ Run-Test "HU033-Lote" "Modificar el estado de asistencia registrado (AN -> SJC) 
 }
 
 Run-Test "HU029,HU040,HU041" "Consultar planilla de asistencia y estadisticas acumuladas del grupo" {
+    if (-not $script:sesEnCurso) { throw "No hay sesion en curso (falla PREP-E2E)" }
     $res = Invoke-Api GET "/grupos/$($script:grupoBaseId)/asistencias?sesionId=$($script:sesEnCurso.id)" $hDoc
     if (-not $res.exitoso) { throw "Respuesta no exitosa" }
     $carlos = @($res.datos | Where-Object { $_.estudiante -ieq $script:carlosId })
@@ -707,6 +843,7 @@ Run-Test "HU040,HU041-Horas" "Resumen analitico de asistencia por horas por grup
 Write-Host "`n -- Flujo de justificacion estudiante -> docente (HU010-HU012, HU035-HU042) --" -ForegroundColor DarkCyan
 
 Run-Test "HU010,HU011,HU016" "Radicar solicitud de revision de asistencia con justificacion medica y soporte" {
+    if (-not $script:sesEnCurso) { throw "No hay sesion en curso (falla PREP-E2E)" }
     if (-not $script:fileId) { throw "No hay soporte cargado (falla HU014)" }
     $body = @{
         sesionId = $script:sesEnCurso.id
@@ -853,7 +990,7 @@ Run-Test "TD070-Fixture" "Fixture CULM1-E2E-Alertas: grupo propio del docente, e
     # juntas mas adelante (TD070-Motor), despues de abrir el stream SSE, para que el evento llegue con el canal ya conectado y el
     # motor no vea un porcentaje parcial.
     for ($k = 1; $k -le $total; $k++) {
-        $s = New-SesionLibre $gid "CULM1-E2E-Alertas-S$k" 30 300
+        $s = New-SesionLibre $gid "CULM1-E2E-Alertas-S$k"
         $ahora = [datetime]::UtcNow
         Set-SesionVentanaFixture $s.id $ahora.AddMinutes(-2) $ahora.AddMinutes(58)
         $estado = if ($k -gt $presentes) { "SJC" } else { "AN" }
@@ -954,8 +1091,12 @@ Run-Test "HU026C-Coordinador-Aprueba" "El coordinador resuelve la revision (PATC
 }
 
 Run-Test "CLEANUP-E2E" "Cerrar la sesion CULM1-E2E-EnCurso moviendola al pasado para no bloquear la siguiente corrida" {
+    if (-not $script:sesEnCurso) { throw "No hay sesion en curso (falla PREP-E2E)" }
     Move-SesionAlPasado $script:sesEnCurso.id $script:sesEnCurso.nombre
-    return "Sesion de prueba en curso cerrada"
+    # SES_035: las franjas futuras salen del periodo vigente, que puede quedar corto; la sesion aprobada de DEC-065 tambien se saca del
+    # futuro para no agotar las franjas libres del docente en las corridas siguientes.
+    if ($script:sesSolicitudId) { Move-SesionAlPasado $script:sesSolicitudId "CULM1-E2E-Solicitud" }
+    return "Sesiones de prueba en curso y de solicitud cerradas"
 }
 
 Run-Test "CLEANUP-E2E-Alertas" "Borrar el fixture CULM1-E2E-Alertas (grupos propios y lo que cuelga de ellos) para que la suite sea repetible" {
@@ -1238,6 +1379,8 @@ Run-Test "HU084,HU085" "Registrar nueva asignatura curricular en plan de estudio
         nombreArea = $areas.datos[0].nombre
         nombreComponente = $comps.datos[0].nombre
         codigoCaracter = $codCaracter
+        # V2B-025 (P1): horasSemanales es obligatorio al guardar la asignatura (entero de 1 a ASIGNATURA/HORAS_SEMANALES_MAXIMO).
+        horasSemanales = 4
     }
     $res = Invoke-Api POST "/coordinador/planes-estudio/$($script:globalPlanId)/asignaturas" $hCoord $body
     if (-not $res.exitoso) { throw "Respuesta no exitosa" }
@@ -1267,6 +1410,8 @@ Run-Test "HU086,HU087" "Modificar informacion y creditos de asignatura curricula
         nombreArea = $areas.datos[0].nombre
         nombreComponente = $comps.datos[0].nombre
         codigoCaracter = $codCaracter
+        # V2B-025 (P1): horasSemanales es obligatorio al guardar la asignatura (entero de 1 a ASIGNATURA/HORAS_SEMANALES_MAXIMO).
+        horasSemanales = 4
     }
     $res = Invoke-Api PUT "/coordinador/planes-estudio/$($script:globalPlanId)/asignaturas/$($script:asigId)" $hCoord $body
     if (-not $res.exitoso) { throw "Respuesta no exitosa" }
@@ -1357,27 +1502,47 @@ Run-Test "HU104,HU105,HU124,HU137" "Consultar directorio y censo consolidado de 
     return "Coordinadores adscritos a la facultad: $($res.totalElementos). Busqueda de estudiantes: $($ests.totalElementos). Decanos: $(@($dec.datos).Count)"
 }
 
-Run-Test "HU120" "Registrar y vincular nuevo coordinador con programa de la facultad (usp_crear_coordinador)" {
-    # Vincular un coordinador a un programa REEMPLAZA al coordinador vigente del programa; se restaura al final de la prueba.
-    $progs = Invoke-Api GET "/decano/programas" $hDec
-    $prog = $progs.datos[0]
+Run-Test "HU120" "Registrar y vincular nuevo coordinador con programa de la facultad (usp_crear_coordinador; F-03: el alta no desplaza al titular)" {
+    # E2E F-03 (P1, PROG_009): el alta de un coordinador ya NO desplaza al coordinador activo del programa indicado; responde 409 sin
+    # escrituras. El titular solo se quita editando el programa (PUT /decano/programas/{id}, usp_actualizar_programa_academico), que
+    # exige poner otro coordinador activo de la facultad (no admite programa sin coordinador) y no deja inactivar a quien coordina un
+    # programa activo (COO_001). Por eso la prueba: (1) comprueba el 409 del alta directa, (2) registra al coordinador nuevo sin programa,
+    # (3) quita al titular vinculando al nuevo por el PUT del programa y (4) restaura al titular original en el finally.
+    # Se evita el programa del coordinador de prueba para no cambiar su ambito a mitad de la suite.
+    $progs = @((Invoke-Api GET "/decano/programas" $hDec).datos | Where-Object { $_.idCoordinador -and $_.estaActivo })
+    $progPropio = [string]@((Invoke-Api GET "/docente/asignaturas" $hDoc).datos | Where-Object { $_.idGrupo -ieq $script:grupoBaseId })[0].idPrograma
+    $candidatos = @($progs | Where-Object { $_.id -ine $progPropio })
+    if ($candidatos.Count -lt 1) { $candidatos = $progs }
+    if ($candidatos.Count -lt 1) { throw "La facultad del decano no tiene un programa activo con coordinador titular" }
+    $prog = $candidatos[0]
+
+    # (1) Alta directa sobre un programa con titular activo: 409 y sin escrituras (la persona no queda en el directorio).
+    $docDirecto = Get-Random -Minimum 1060000000 -Maximum 1069999999
+    $directo = @{ numeroIdentificacion = "$docDirecto"; primerNombre = "CULME"; primerApellido = "AUTOMATIZADO"; correo = "culm1-e2e-coord-$docDirecto@uco.edu.co"; idPrograma = $prog.id }
+    Expect-ApiStatus 409 { Invoke-Api POST "/decano/coordinadores" $hDec $directo }
+    $tras409 = (Invoke-Api GET "/decano/programas" $hDec).datos | Where-Object { $_.id -ieq $prog.id }
+    if ($tras409.idCoordinador -ine $prog.idCoordinador) { throw "El alta rechazada (409) cambio el coordinador del programa" }
+    if (@((Invoke-Api GET "/decano/coordinadores?pagina=1&tamano=100" $hDec).elementos | Where-Object { $_.numeroIdentificacion -eq "$docDirecto" }).Count -ne 0) { throw "El alta rechazada (409) dejo al coordinador en el directorio" }
+
+    # (2) Alta del coordinador nuevo sin programa.
     $doc = Get-Random -Minimum 1060000000 -Maximum 1069999999
-    $body = @{
-        numeroIdentificacion = "$doc"
-        primerNombre = "CULME"
-        primerApellido = "AUTOMATIZADO"
-        correo = "culm1-e2e-coord-$doc@uco.edu.co"
-        idPrograma = $prog.id
-    }
+    $body = @{ numeroIdentificacion = "$doc"; primerNombre = "CULME"; primerApellido = "AUTOMATIZADO"; correo = "culm1-e2e-coord-$doc@uco.edu.co" }
+    $res = Invoke-Api POST "/decano/coordinadores" $hDec $body
+    if (-not $res.exitoso) { throw "Respuesta no exitosa" }
+    # CULM-001 D.9-a / D.5: directorio paginado (elementos); usp_crear_coordinador acepta tipoIdentificacionId opcional (se omite).
+    $lista = Invoke-Api GET "/decano/coordinadores?pagina=1&tamano=100" $hDec
+    $nuevo = @($lista.elementos | Where-Object { $_.numeroIdentificacion -eq "$doc" })
+    if ($nuevo.Count -ne 1) { throw "El coordinador creado no aparece en el directorio" }
+    $script:tempCoordId = [string]$nuevo[0].id
+
+    # (3) Quitar al titular: el programa pasa al coordinador nuevo por la edicion del programa. (4) Restaurar en el finally.
     $errorRestauracion = $null
     try {
-        $res = Invoke-Api POST "/decano/coordinadores" $hDec $body
-        if (-not $res.exitoso) { throw "Respuesta no exitosa" }
-        # CULM-001 D.9-a / D.5: directorio paginado (elementos); usp_crear_coordinador acepta tipoIdentificacionId opcional (se omite).
-        $lista = Invoke-Api GET "/decano/coordinadores?pagina=1&tamano=100" $hDec
-        $nuevo = @($lista.elementos | Where-Object { $_.numeroIdentificacion -eq "$doc" })
-        if ($nuevo.Count -ne 1) { throw "El coordinador creado no aparece en el directorio" }
-        $script:tempCoordId = [string]$nuevo[0].id
+        $cambio = @{ nombre = $prog.nombre; idTipoPrograma = $prog.idTipoPrograma; idCoordinador = $script:tempCoordId; idModalidad = $prog.idModalidad; idJornada = $prog.idJornada }
+        $r = Invoke-Api PUT "/decano/programas/$($prog.id)" $hDec $cambio
+        if (-not $r.exitoso) { throw "Respuesta no exitosa al cambiar el coordinador del programa" }
+        $vinculado = (Invoke-Api GET "/decano/programas" $hDec).datos | Where-Object { $_.id -ieq $prog.id }
+        if ($vinculado.idCoordinador -ine $script:tempCoordId) { throw "El programa debia quedar con el coordinador nuevo y tiene $($vinculado.idCoordinador)" }
     } finally {
         $actual = (Invoke-Api GET "/decano/programas" $hDec).datos | Where-Object { $_.id -ieq $prog.id }
         if ($actual.idCoordinador -ine $prog.idCoordinador) {
@@ -1388,7 +1553,7 @@ Run-Test "HU120" "Registrar y vincular nuevo coordinador con programa de la facu
     if ($errorRestauracion) { throw "ATENCION: no se pudo restaurar el coordinador original del programa: $errorRestauracion" }
     $final = (Invoke-Api GET "/decano/programas" $hDec).datos | Where-Object { $_.id -ieq $prog.id }
     if ($final.idCoordinador -ine $prog.idCoordinador) { throw "El coordinador original del programa no quedo restaurado" }
-    return "Coordinador creado id=$($script:tempCoordId); programa restaurado a su coordinador original"
+    return "Alta directa sobre $($prog.nombre) rechazada con 409 (PROG_009); coordinador creado id=$($script:tempCoordId), vinculado por PUT del programa y titular original restaurado"
 }
 
 Run-Test "HU121,HU123" "Busqueda predictiva y actualizacion de datos de coordinadores de la facultad" {
@@ -1647,7 +1812,13 @@ Run-Test "HU168" "Consulta y actualizacion de Parametros Generales del Sistema c
         fechaModificacionEsperada = $fechaEsperada
         motivo = "Actualizacion controlada CULM1-E2E"
     }
-    $resPut = Invoke-Api PUT "/admin/parametros/$($p.id)" $hAdmin $bodyOk
+    try {
+        $resPut = Invoke-Api PUT "/admin/parametros/$($p.id)" $hAdmin $bodyOk
+    } catch {
+        # SUPUESTO-D-06 (ParametroEdicionCapacidadAdapter): solo el proveedor sqlserver admite la edicion; con otro (catalogoparametros, azure) es 409 PRM_010.
+        if ($_.Exception.Message -match '^HTTP 409 \[PRM_010\]') { throw "SKIP-PROVEEDOR: la edicion por /admin/parametros solo esta disponible con el proveedor de parametros sqlserver (DEC-018); con el proveedor activo responde 409 PRM_010 por diseno." }
+        throw
+    }
     if (-not $resPut.exitoso) { throw "Respuesta no exitosa al actualizar parametro" }
     
     # 2. Rechazo por rango (HTTP 400) si tiene valorMaximo
