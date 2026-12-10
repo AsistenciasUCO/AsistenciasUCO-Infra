@@ -812,7 +812,7 @@ flowchart LR
     <ul>
       <li><code>app.<wbr>adapters.<wbr>security.<wbr>provider</code> / <code>identity.provider</code>: <code>baseline</code> (por defecto) o <code>legacy</code>.</li>
       <li><code>vault</code>: <code>azure_keyvault</code> o <code>local_env</code>. <code>parameter-catalog</code>: <code>azure_appconfig</code>, <code>sqlserver</code> o <code>catalogoparametros</code>. <code>message-catalog</code>: <code>azure</code>, <code>messageucolab</code> o <code>sqlserver</code>.</li>
-      <li><code>storage</code>: <code>minio</code> (único soportado). <code>realtime</code>: <code>local-sse</code>. <code>audit</code>: <code>logging</code>. <code>notification</code>: <code>log</code>, <code>outbox</code> o <code>composite</code>.</li>
+      <li><code>storage</code>: <code>minio</code> (único soportado). <code>realtime</code>: <code>local-sse</code> (predeterminado en todos los perfiles) o <code>redis-sse</code> (opcional, para varias réplicas). <code>audit</code>: <code>logging</code>. <code>notification</code>: <code>log</code>, <code>outbox</code> o <code>composite</code>.</li>
     </ul>
     <h3>Variables de entorno (solo nombres)</h3>
     <details class="acordeon">

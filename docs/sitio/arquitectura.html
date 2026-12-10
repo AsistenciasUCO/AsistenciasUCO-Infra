@@ -228,7 +228,7 @@ flowchart LR
         </tbody>
       </table>
     </div>
-    <div class="nota alerta"><strong>Límite conocido</strong> El proveedor actual (<code>local-sse</code>) es efímero y vive en una sola JVM: no hay repetición de eventos ni garantía para clientes desconectados. El estado se recupera por la API. Escalar a varias réplicas exige un bus distribuido (deuda TD-003, no bloquea la demostración).</div>
+    <div class="nota alerta"><strong>Límite conocido</strong> El proveedor actual (<code>local-sse</code>) es efímero y vive en una sola JVM: no hay repetición de eventos ni garantía para clientes desconectados. El estado se recupera por la API. Con varias réplicas se activa el proveedor opcional <code>redis-sse</code> (relevo por Redis Pub/Sub); la entrega durable sigue siendo la deuda TD-003 y no bloquea la demostración.</div>
 
     <h2 id="seguridad">Arquitectura de seguridad</h2>
     <p>La identidad la gestiona el componente de Seguridad del equipo (Security Baseline). El frontend inicia sesión con Authorization Code + PKCE y guarda el token de acceso solo en memoria. El backend valida el JWT y consulta al PEP, que apoya su decisión en el PDP y en OPA.</p>

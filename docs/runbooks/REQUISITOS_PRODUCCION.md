@@ -48,7 +48,7 @@ last-reviewed: 2026-11-16
 ## 5. Tiempo real y escala
 
 - [ ] **Límites del SSE:** máximo de conexiones por usuario y revalidación del ámbito tras suscribir (TD-104).
-- [ ] **Varias réplicas:** el canal SSE es en memoria de una JVM; decidir ADR de distribución y, si se exige durabilidad, outbox (TD-003, TD-011, TD-063).
+- [ ] **Varias réplicas:** el proveedor por defecto en todos los perfiles es `local-sse` (en memoria de una JVM). Con varias réplicas se activa `redis-sse` (opcional, REDIS-001: relevo por Redis Pub/Sub, ver `GestioAsistenciaBackend/src/main/resources/application.yml` y ADR-007); si se exige durabilidad de los eventos, decidir además un outbox (TD-003, TD-011, TD-063).
 
 ## 6. Verificación previa al despliegue
 
