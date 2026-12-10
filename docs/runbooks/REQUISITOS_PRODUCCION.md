@@ -25,7 +25,7 @@ last-reviewed: 2026-11-16
 - [ ] **`USE_MOCKS` prohibido.** La imagen de entrega no debe arrancar con `USE_MOCKS=true`; hoy el entrypoint no lo impide (TD-102).
 - [ ] **`environment.production` verdadero** en el build de producción del frontend (TD-103).
 - [ ] **Sesión por cookie `HttpOnly` / BFF**, si la universidad lo exige: exige cliente confidencial y revisar tres contratos congelados que fijan Bearer (TD-110).
-- [ ] **Depurar permisos sobrantes del PDP** con `provision_asistencias.py pdp --prune` y recursos huérfanos, seguido de `verify` y `verify-decisions` (TD-072, TD-073).
+- [ ] **Depurar permisos sobrantes del PDP** con `provision_asistencias.py pdp --prune` (lo ejecuta el dueño del componente, DEC-071) y recursos huérfanos con `prune-resources --apply` (cualquier integrante del equipo puede correrlo, decisión 2026-12-10, tema 25B), seguido de `verify` y `verify-decisions` (TD-072, TD-073).
 
 ## 3. Base de datos
 

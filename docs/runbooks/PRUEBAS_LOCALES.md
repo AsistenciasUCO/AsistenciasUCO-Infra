@@ -51,8 +51,8 @@ administrativa con la sesión de `lab-pdp-admin`; el evento hace que el Backend 
 Prueba del Catálogo: `scripts/tests/test_catalogo_parametros.ps1` (M2M y eventos; cambia y restaura un parámetro entero).
 
 Concesiones del PDP: `stack up` (con Seguridad y la app) y `datos-prueba cargar|seguridad` ejecutan
-`provision_asistencias.py verify` y, si hay líneas `FALTA`, `pdp` (aditivo, nunca `--prune`), de modo que un endpoint
-nuevo ya no responde 403. Se omite con `-SinPdp`. Guía de la demo final: [DEMO_DOCKER](DEMO_DOCKER.md).
+`provision_asistencias.py verify` y, si hay líneas `FALTA`, `pdp` (aditivo, nunca `pdp --prune`), de modo que un endpoint
+nuevo ya no responde 403. `prune-resources --apply` (recursos huérfanos sin concesiones) lo puede correr cualquier integrante del equipo (decisión 2026-12-10, tema 25B). Se omite con `-SinPdp`. Guía de la demo final: [DEMO_DOCKER](DEMO_DOCKER.md).
 
 | Paso suelto | Comando |
 | :--- | :--- |

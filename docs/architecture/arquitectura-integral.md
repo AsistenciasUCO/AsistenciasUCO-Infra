@@ -307,8 +307,9 @@ Para prevenir inconsistencias horarias entre servidores, clientes web y auditor�
 1. **Persistencia y Backend (UTC-0 Estricto):**
    - Base de Datos almacena marcas temporales (`fechaCreacion`, `fechaModificacion`, `fechaSesion`) en **UTC** mediante tipos `DATETIME2` o `DATETIMEOFFSET` empleando `SYSUTCDATETIME()`.
    - Backend serializa todas las fechas en formato ISO-8601 con sufijo `Z` (ej. `2026-09-18T13:30:00Z`).
-2. **Presentación en Frontend (Hora Local del Usuario):**
-   - El cliente Angular es el único responsable de convertir de UTC a la hora local (`America/Bogota` / UTC-5) al momento de renderizar, utilizando pipes puros (`{{ fecha | date:'shortTime' }}`) o formateadores de internacionalización (`Intl.DateTimeFormat`).
+2. **Presentación en Frontend (Hora Institucional `America/Bogota`):**
+   - Decisión del equipo del 2026-12-10: las fechas y horas de sesiones, festivos, plazos y correos se interpretan y se muestran **siempre en `America/Bogota`** (UTC-5), nunca en la zona horaria del navegador. La BD y la API siguen en UTC.
+   - El cliente Angular convierte de UTC a `America/Bogota` al renderizar, con la zona indicada de forma explícita (por ejemplo `{{ fecha | date:'shortTime':'America/Bogota' }}` o `Intl.DateTimeFormat` con `timeZone: 'America/Bogota'`); no debe depender de la zona del equipo del usuario. El código del frontend se está ajustando a esta regla en un paquete aparte; la regla ya está vigente.
 
 ---
 

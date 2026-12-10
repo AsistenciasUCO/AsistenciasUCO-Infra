@@ -75,7 +75,7 @@ Ninguna especificación funcional, solicitud de usuario, atajo de desarrollo o c
 ### Sección 2.03: Concurrencia, Aislamiento y Magic Values
 1. Se prohíbe el cálculo ingenuo de secuencias (`COUNT(*) + 1`, `MAX() + 1`) sin bloqueos de concurrencia explícitos (`WITH (UPDLOCK, HOLDLOCK)`) o secuencias formales.
 2. Se prohíbe la comparación contra GUIDs vacíos (`'00000000-0000-0000-0000-000000000000'`). Se debe evaluar rigurosamente `@parametro IS NULL`. Excepción documentada: el valor por defecto parametrizado de la correlación (`GUID_DEFECTO_CORRELACION`) que los SP aplican cuando el backend no envía `idCorrelacion`.
-3. `ISNULL`, `COALESCE` e `IIF` están prohibidos como valor por defecto de datos de negocio; las skills de BD detallan los casos.
+3. `ISNULL`, `COALESCE` e `IIF` están prohibidos en la BD en todo caso, también en agregaciones (decisión del equipo 2026-12-10, tema 10B); las skills de BD detallan la alternativa. El código existente se está migrando en un paquete aparte.
 
 ### Sección 2.04: Modularidad y Procedimientos Atómicos
 1. **Patrón Orquestador Público vs. Procedimientos Internos:**

@@ -125,7 +125,7 @@
         </tbody>
       </table>
     </div>
-    <div class="nota peligro"><strong>Nunca <code>--prune</code> en la demo</strong> Revoca lo que el catálogo no declara. Su ejecución en el PDP compartido la hace el dueño del componente (decisión DEC-071). <code>stack up</code> y <code>datos-prueba</code> ya aprovisionan de forma aditiva; se omite con <code>-SinPdp</code>.</div>
+    <div class="nota peligro"><strong>Nunca <code>pdp --prune</code> en la demo</strong> Revoca lo que el catálogo no declara. Su ejecución en el PDP compartido la hace el dueño del componente (decisión DEC-071). Distinto es <code>prune-resources --apply</code>, que solo borra recursos huérfanos sin endpoint ni concesiones: cualquier integrante del equipo puede correrlo (decisión del 2026-12-10, tema 25B). <code>stack up</code> y <code>datos-prueba</code> ya aprovisionan de forma aditiva; se omite con <code>-SinPdp</code>.</div>
 
     <h2 id="problemas">Solución de problemas</h2>
     <div class="tabla-contenedor">

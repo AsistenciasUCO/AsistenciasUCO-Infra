@@ -122,6 +122,7 @@ flowchart TD
       <div class="paso" data-actor="SQL Server" data-tipo="error" data-detalle="Si no hay ningún coordinador competente, el SP responde RCN_013 sin cambios. El decano nunca resuelve: solo consulta el historial de su facultad.">Sin resolutor</div>
       <div class="paso" data-actor="Backend" data-detalle="Notifica la decisión (CANCELACION_APROBADA a estudiante y docente, o CANCELACION_RECHAZADA al docente) y publica el evento. La matrícula pasa a cancelada por inasistencia solo si el coordinador aprueba.">Notifica</div>
     </div>
+    <p>Una cancelación rechazada por el coordinador se puede volver a proponer sin condición (decisión del equipo del 2026-12-10, tema 5B). La condición del hallazgo H-19 y la función <code>ufn_revision_cancelacion_reabrible</code> se retiran; el código se ajusta en un paquete aparte y la regla ya está vigente.</p>
     <p>La cancelación nunca es automática: «CI» nace solo de una revisión aprobada (DEC-041, DEC-065). El cierre masivo de un período se bloquea mientras haya revisiones pendientes.</p>
 
     <h2 id="reclamos">Reclamos y justificaciones</h2>
