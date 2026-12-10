@@ -287,7 +287,7 @@ sequenceDiagram
     <figure class="diagrama">
       <pre class="mermaid">
 flowchart LR
-  BD["SQL Server: idResultado, exitoso, mensajeUsuario, mensajeTecnico, codigo estable"]
+  BD["SQL Server: idCorrelacion, mensajeUsuarioResultado, mensajeTecnicoResultado, estadoResultado, codigo estable"]
   AD["Adaptador: mapea el codigo a una excepcion tipada"]
   GH["GlobalExceptionHandler: ApiErrorResponse"]
   MC["MessageCatalogPort: texto institucional"]

@@ -1,6 +1,7 @@
-# Arquitectura Integral del Sistema: GestioAsistencia UCO
-> **Versión:** 2.0.0 | **Ámbito:** Repositorio Unificado (3 Capas)  
-> **Constitución Suprema:** [`.specify/memory/constitution.md`](file:///.specify/memory/constitution.md)
+# Arquitectura Integral del Sistema: GestionAsistencia UCO
+> **Versión:** 2.1.0 (revisión 2026-12-10) | **Ámbito:** ecosistema de cuatro repositorios (BD, Backend, Frontend e Infra)  
+> **Constitución Suprema:** [`CONSTITUTION.md`](../governance/CONSTITUTION.md)  
+> Versiones de tecnologías: `pom.xml` (Backend) y `package.json` (Frontend); no se copian aquí.
 
 ---
 
@@ -9,7 +10,7 @@
   * [Alcance y Límites del Sistema (Qué Hace y Qué No Hace)](#alcance-y-límites-del-sistema-qué-hace-y-qué-no-hace)
 * [2. Topología por Capas y Estructura Modular](#2-topología-por-capas-y-estructura-modular)
   * [Frontend (Angular 18/19)](#frontend-angular-1819)
-  * [Backend (Spring Boot 4 / Java 25)](#backend-spring-boot-4--java-25)
+  * [Backend (Spring Boot)](#backend-spring-boot)
   * [Base de Datos (SQL Server 2022+)](#base-de-datos-sql-server-2022)
 * [3. Contratos de Comunicación y Enfoque API-First](#3-contratos-de-comunicación-y-enfoque-api-first)
   * [Estrategia Híbrida de Diseño de APIs (Business Actions over CRUD)](#estrategia-híbrida-de-diseño-de-apis-business-actions-over-crud)
@@ -41,10 +42,10 @@ El sistema combina **Database-Centric Architecture (Thick/Smart Database)** en S
                                        │ HTTP / REST / SSE (Bearer JWT)
                                        ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ 2. BACKEND: Spring Boot 4.0.6 & Java 25 (Arquitectura Hexagonal Delgada)    │
+│ 2. BACKEND: Spring Boot (Arquitectura Hexagonal Delgada)                    │
 │    • API Gateway, Orquestación de casos de uso y seguridad OAuth2.          │
 │    • Desacoplamiento total: Application no importa infraestructura ni DB.   │
-│    • Adaptadores de persistencia JPA / JDBC legacy ejecutan T-SQL/consultas.│
+│    • Adaptadores de persistencia Spring Data JPA ejecutan SP y leen vistas. │
 └──────────────────────────────────────┬──────────────────────────────────────┘
                                        │ T-SQL (EXEC usp_* / SELECT uv_*)
                                        ▼
@@ -52,7 +53,7 @@ El sistema combina **Database-Centric Architecture (Thick/Smart Database)** en S
 │ 3. BASE DE DATOS: SQL Server 2022+ (Motor de Reglas y Núcleo ACID)          │
 │    • Stored Procedures transaccionales obligatorios: SET XACT_ABORT ON;.    │
 │    • Reglas de negocio institucionales, cupos, cálculo de inasistencia (20%).│
-│    • Salida uniforme: idResultado, exitoso, mensajeUsuario, mensajeTecnico. │
+│    • Salida uniforme: idCorrelacion, mensaje*Resultado, estadoResultado.    │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -77,24 +78,24 @@ Para evitar la dispersión de responsabilidades y delimitar el contexto acotado 
 * **Paradigma:** Role-Based Feature Slices, Standalone Components, `ChangeDetectionStrategy.OnPush` y Signals (`input()`, `output()`, `computed()`). Prohibido `@Input()`/`@Output()`.
 
 ### Backend (`GestioAsistenciaBackend/`)
-* **Tecnología:** Java 25, Spring Boot 4.0.6, Apache Maven.
+* **Tecnología:** Java y Spring Boot (versiones en `pom.xml`), Apache Maven.
 * **Paradigma:** **Arquitectura Hexagonal (Puertos y Adaptadores) como materialización táctica de Clean Architecture**:
-  - **Clean Architecture (Principio Rector):** Define la regla de dependencia hacia el núcleo. La lógica de aplicación y los casos de uso (`application`) no dependen de agentes externos, frameworks (Spring Web), persistencia (Spring Data JPA, Hibernate, JDBC) ni proveedores de identidad (Keycloak).
+  - **Clean Architecture (Principio Rector):** Define la regla de dependencia hacia el núcleo. La lógica de aplicación y los casos de uso (`application`) no dependen de agentes externos, frameworks (Spring Web), persistencia (Spring Data JPA, Hibernate) ni proveedores de identidad (Security Baseline).
   - **Arquitectura Hexagonal (Estructura Táctica):** Materializa la separación mediante contratos públicos:
     - **Hexágono Interno (Núcleo):** Puertos primarios (`primaryports`) como interfaces de entrada, puertos secundarios (`secondaryports`) como interfaces de salida y casos de uso (`usecase`) como interactors orquestadores.
     - **Hexágono Externo (Infraestructura):** Adaptadores primarios (`adapter/primary/controller`) que exponen la API REST, y adaptadores secundarios (`adapter/secondary/repository` o `adapter/secondary/persistence`, `realtime`) que implementan los puertos de persistencia y mensajería.
-  - **Estándar de Persistencia:** **Spring Data JPA** es el estándar target del proyecto. Los adaptadores que actualmente emplean Spring JDBC (`JdbcTemplate`) operan como **JDBC legacy en coexistencia transitoria** y se encuentran pendientes de migración incremental progresiva (documentada en `docs/persistence/JDBC_TO_JPA.md` y `ADR-002`).
+  - **Estándar de Persistencia:** **Spring Data JPA** (`*JpaRepository`). La migración desde Spring JDBC terminó (TD-094); `src/main` no contiene adaptadores JDBC y no deben reintroducirse (ArchUnit prohíbe los wrappers `*RepositorySqlServerAdapter`). Lectura por vistas `uv_*` o SP de consulta; escritura solo por SP.
 * **Organización Hexagonal de Paquetes:**
   ```text
   co.edu.uco.asistenciasuco/
   ├── application/             # Hexágono Interno / Lógica de Aplicación (Clean)
   │   ├── primaryports/        # Puertos Primarios (Entradas invocadas por controladores)
   │   ├── secondaryports/      # Puertos Secundarios (Salidas implementadas por adaptadores)
-  │   └── usecase/             # Interactors y orquestación pura (Sin JPA, JDBC ni Spring Web)
+  │   └── usecase/             # Interactors y orquestación pura (Sin JPA ni Spring Web)
   ├── infrastructure/          # Hexágono Externo / Adaptadores e Infraestructura
   │   ├── adapter/primary/     # Adaptadores Primarios: Controladores REST (@RestController)
-  │   ├── adapter/secondary/   # Adaptadores Secundarios: Persistencia JPA / JDBC legacy (*RepositorySqlServer*Adapter)
-  │   ├── config/              # Seguridad JWT (Keycloak), CORS, OpenTelemetry
+  │   ├── adapter/secondary/   # Adaptadores Secundarios: Persistencia Spring Data JPA (*JpaRepository)
+  │   ├── config/              # Seguridad JWT (Security Baseline), CORS, OpenTelemetry
   │   └── observability/       # CorrelationIdContext, trazabilidad distribuida W3C
   └── crosscutting/            # Aspectos transversales, excepciones de negocio y validación
   ```
@@ -105,7 +106,7 @@ Para evitar la dispersión de responsabilidades y delimitar el contexto acotado 
         │
         ▼
   @RestController (Adaptador Primario)
-        │ Valida DTO y verifica ámbito (UserScopeService). PROHIBIDO inyectar repositorios/JPA/JDBC.
+        │ Valida DTO y delega; el ámbito lo resuelve InstitutionalScopePort. PROHIBIDO inyectar repositorios/JPA.
         ▼
   PrimaryPort (Puerto de Entrada - Interfaz)
         │
@@ -116,8 +117,8 @@ Para evitar la dispersión de responsabilidades y delimitar el contexto acotado 
   SecondaryPort (Puerto de Salida - Interfaz)
         │
         ▼
-  *RepositorySqlServer*Adapter (Adaptador Secundario)
-        │ Implementa con Spring Data JPA (o JDBC legacy pendiente de migración) y ejecuta en SQL Server.
+  *JpaRepository (Adaptador Secundario)
+        │ Implementa con Spring Data JPA: invoca SP (escritura) o lee vistas uv_* (lectura) en SQL Server.
         ▼
   [SQL Server 2022+]
   ```
@@ -161,28 +162,28 @@ Alineado con las mejores prácticas de la industria en sistemas transaccionales 
 3. **PATCH sobre PUT para Modificaciones Parciales:**
    - Prohibido el uso de `PUT` que requiera enviar el objeto completo (evitando la sobreescritura o borrado accidental de atributos omitidos). Las actualizaciones parciales se realizan mediante `PATCH`.
 4. **Operaciones por Lotes (Batch Operations con TVP):**
-   - Procesos masivos (como la toma de asistencia a 40 estudiantes o matrícula en bloque) se envían vía `POST` encapsulando colecciones procesadas mediante Table-Valued Parameters (TVPs) en SQL Server en una única transacción atómica.
+   - Procesos masivos (como la toma de asistencia a 40 estudiantes o matrícula en bloque) se envían vía `POST` con el lote como JSON que el SP procesa con `OPENJSON` (no se usan TVP) en una única transacción atómica.
 
 ### Tupla Canónica en SQL Server
 Toda operación transaccional (`INSERT`, `UPDATE`, `SOFT DELETE`) retorna determinísticamente:
 ```sql
-SELECT 
-    @idResultado             AS idResultado,
-    @estadoResultado         AS exitoso,
-    @mensajeUsuarioResultado AS mensajeUsuario,
-    @mensajeTecnicoResultado AS mensajeTecnico;
+SELECT
+    @idCorrelacion           AS idCorrelacion,
+    @mensajeUsuarioResultado AS mensajeUsuarioResultado,
+    @mensajeTecnicoResultado AS mensajeTecnicoResultado,
+    @estadoResultado         AS estadoResultado;
 ```
-* `idResultado` (`UNIQUEIDENTIFIER`): GUID del registro afectado.
-* `exitoso` (`BIT`): `1` en éxito, `0` en error o rechazo de validación.
-* `mensajeUsuario` (`NVARCHAR`): Mensaje amigable seguro para la interfaz.
-* `mensajeTecnico` (`NVARCHAR`): Detalle técnico interno (`ERROR_MESSAGE()`) para auditoría; nunca expuesto al usuario.
+* `idCorrelacion` (`UNIQUEIDENTIFIER`): identificador de correlación de la solicitud (trazabilidad distribuida).
+* `mensajeUsuarioResultado` (`NVARCHAR`): Mensaje amigable seguro para la interfaz.
+* `mensajeTecnicoResultado` (`NVARCHAR`): Detalle técnico interno (`ERROR_MESSAGE()`) para auditoría; nunca expuesto al usuario.
+* `estadoResultado` (`BIT`): `1` en éxito, `0` en error o rechazo de validación.
+* Los rechazos de negocio también pueden llegar como `THROW 51000` con `DBCODE=<código>` en el mensaje técnico (contrato `DB_BASELINE_CONTRACT.md`).
 
 ### Contratos REST de Salida
 * **Operación Simple (`ApiDataResponse<T>`):**
   ```json
   {
     "exitoso": true,
-    "mensajeUsuario": "Asistencia registrada correctamente.",
     "datos": {
       "idAsistencia": "d3b07384-d113-4f36-980b-226e4e0b5c1e",
       "fechaRegistro": "2026-09-18T08:30:00Z"
@@ -194,14 +195,11 @@ SELECT
   ```json
   {
     "exitoso": true,
-    "mensajeUsuario": "Listado de asistencias obtenido correctamente.",
-    "datos": {
-      "elementos": [ ... ],
-      "numeroPagina": 1,
-      "tamanoPagina": 20,
-      "totalElementos": 85,
-      "totalPaginas": 5
-    }
+    "elementos": [ ... ],
+    "numeroPagina": 1,
+    "tamanoPagina": 20,
+    "totalElementos": 85,
+    "totalPaginas": 5
   }
   ```
 
@@ -211,7 +209,7 @@ Consultas sobre entidades masivas reciben `@numeroPagina` y `@tamanoPagina`:
 OFFSET (@numeroPagina - 1) * @tamanoPagina ROWS
 FETCH NEXT @tamanoPagina ROWS ONLY;
 ```
-Acompañada de `COUNT(*) OVER() AS totalRegistros` y guardas de filtro `(@filtro IS NULL OR columna = @filtro)`.
+Los parámetros de entrada de la API son `pagina` y `tamano` (máximo `PAGINACION/TAMANO_MAXIMO`). Acompañada de `COUNT(*) OVER() AS totalRegistros` (el backend lo mapea a `totalElementos`) y guardas de filtro `(@filtro IS NULL OR columna = @filtro)`.
 
 ---
 
@@ -246,31 +244,28 @@ Acompañada de `COUNT(*) OVER() AS totalRegistros` y guardas de filtro `(@filtro
 
 ```text
 src/app/
-├── core/         # Singleton: Auth (Keycloak OIDC), Realtime SSE, Guards, Interceptores
-├── shared/       # Aurora Design System, componentes dumb, pipes puros y modelos
+├── core/         # Singleton: Auth (OIDC + PKCE), Realtime SSE, Guards, Interceptores
+├── shared/       # Sistema de diseño UCO, componentes dumb, pipes puros y modelos
 ├── layouts/      # DashboardLayout y PublicLayout
 └── features/     # Módulos aislados por rol: admin, dean, coordinator, teacher, student
 ```
 
 * **Componentes Dumb:** Declaran `changeDetection: ChangeDetectionStrategy.OnPush`, reciben datos vía `input<T>()` y emiten vía `output<T>()`. Cero peticiones HTTP directas.
 * **Manejo de Estado:** Signals (`signal`, `computed`, `asReadonly()`) locales en servicios de feature; sin librerías globales pesadas (cero NgRx).
-* **Rol Estricto de Presentación (Separación de Preocupaciones):** La SPA no traduce ni clasifica errores forenses; los mensajes informativos y de error son gestionados centralizadamente por el Backend (`mensajeUsuario` en `ApiResponse<T>` y `message` en `ApiErrorResponse`). El Frontend consume directamente estos mensajes listos para el usuario.
-* **Seguridad Web:** Prohibido guardar tokens en `localStorage` en entornos productivos; uso de cookies `HttpOnly`, `withCredentials: true` y sanitización estricta (prohibido `bypassSecurityTrustHtml`).
+* **Rol Estricto de Presentación (Separación de Preocupaciones):** La SPA no traduce ni clasifica errores forenses; los mensajes informativos y de error son gestionados centralizadamente por el Backend (`message` en `ApiErrorResponse` y los envoltorios con mensaje). El Frontend consume directamente estos mensajes y solo usa textos locales vía `mensajeUi('CODIGO')`.
+* **Seguridad Web:** access token Bearer solo en memoria (Authorization Code + PKCE); prohibido guardar tokens en `localStorage` o `sessionStorage`; sanitización estricta (prohibido `bypassSecurityTrustHtml`). Las cookies `HttpOnly` con CSRF son trabajo futuro (TD-110).
 
 ---
 
 ## 6. Flujo de Autenticación y Seguridad JWT
 
 ```text
-[ CLIENTE ANGULAR ]                  [ BACKEND API ]                     [ KEYCLOAK / DB ]
+[ CLIENTE ANGULAR ]                  [ BACKEND API ]                     [ IdP / DB ]
         │                                   │                                    │
-        │ 1. POST /login (Credenciales)     │                                    │
-        │ ────────────────────────────────> │ 2. Direct Access Grant (OIDC)      │
-        │                                   │ ─────────────────────────────────> │
-        │                                   │ 3. Retorna Token JWT Bearer        │
-        │                                   │ <───────────────────────────────── │
-        │ 4. Guarda sesión en memoria       │                                    │
-        │ <──────────────────────────────── │                                    │
+        │ 1. Authorization Code + PKCE contra el IdP (Security Baseline)         │
+        │ ─────────────────────────────────────────────────────────────────────> │
+        │ 2. Retorna access token JWT (solo en memoria)                          │
+        │ <───────────────────────────────────────────────────────────────────── │
         │                                                                        │
         │ 5. GET /recurso (Header Authorization: Bearer <token>)                 │
         │ ────────────────────────────────> │ 6. Valida firma y claim sub/roles │
@@ -323,14 +318,14 @@ El ecosistema adopta los principios rectores de aplicaciones nativas en la nube:
 
 1. **Servicios 100% Stateless (Sin Estado de Sesión en Servidor):**
    - El backend Spring Boot no almacena sesiones HTTP en memoria (`SessionCreationPolicy.STATELESS`).
-   - La identidad y permisos viajan en cada solicitud mediante el token JWT firmado por Keycloak.
+   - La identidad y permisos viajan en cada solicitud mediante el token JWT firmado por el proveedor de identidad (Security Baseline).
    - Cualquier réplica o contenedor puede atender cualquier petición sin necesidad de balanceo con afinidad (*sticky sessions*), permitiendo escalabilidad elástica inmediata.
 2. **Configuración y Secretos Externa (Factor III):**
    - Separación estricta entre código y configuración. Variables inyectadas por entorno, Azure App Configuration y Azure Key Vault.
 3. **Logs como Streams de Eventos (Factor XI):**
    - Los servicios escriben sus logs estructurados en JSON (formato `Logstash JSONL`) por `stdout` por defecto. De forma opcional también los escriben en un archivo definido por `ASISTENCIAS_UCO_LOG_FILE`; los perfiles `local` y `dev` lo activan para que Alloy recolecte ese archivo. La exportación de logs por OTLP está desactivada (OTLP queda para métricas y trazas).
 4. **Paridad Desarrollo/Producción (Factor X):**
-   - Uso idéntico de contenedores Docker para SQL Server 2022 y Keycloak 26 en ambientes locales y productivos.
+   - Uso idéntico de contenedores Docker para SQL Server en ambientes locales y productivos.
 
 ---
 
@@ -342,13 +337,13 @@ El ecosistema adopta los principios rectores de aplicaciones nativas en la nube:
    - Pruebas E2E automatizadas para los 5 roles jerárquicos ejecutadas vía `scripts/general/tests/test_all_hus.ps1`.
 2. **Infraestructura como Código (IaC):**
    - Aprovisionamiento declarativo y versionado de contenedores mediante `docker-compose.yml`.
-   - Compilación e inicialización determinística del esquema relacional y datos limpios con scripts de automatización idempotentes (`scripts/database/deploy_schema.ps1`, `scripts/iniciar-todo.ps1`).
+   - Compilación e inicialización determinística del esquema relacional y datos limpios con scripts de automatización idempotentes (`deploy_schema.ps1` del repo de BD y `infra.ps1 stack up` / `datos-prueba cargar`).
 
 ---
 
 ## Documentos Relacionados
-* [Centro Maestro de Documentación](./README.md) - Mapa general de navegación.
-* [Stack Tecnológico](./stack-tecnologico.md) - Versiones y componentes de la plataforma.
+* [Documentación técnica navegable](../sitio/index.html) - Mapa general de navegación (servir con un servidor estático).
+* [Puertos y versiones del laboratorio](../../stack/README.md) - Tabla única de componentes.
 * [Arquitectura SSE Real-Time](./realtime-sse-architecture.md) - Especificación del canal push reactivo.
-* [Guía Operativa y Reglas de Construcción](../AGENTS.md) - Restricciones técnicas y pirámide de pruebas.
-* [Directorio de Autenticación y Credenciales](./autenticacion-usuarios-y-roles.md) - Usuarios de prueba y roles.
+* [Guía Operativa y Reglas de Construcción (`AGENTS.md`)](file:///c:/Proyectos/GestionAsistencia/AGENTS.md) - Restricciones técnicas y pirámide de pruebas (raíz del workspace).
+* [Guía de Seguridad](../hardening/GUIA_SEGURIDAD.md) - Security Baseline, contingencia `legacy` y usuarios de prueba (lista en `USUARIOS.md` del repo de BD).

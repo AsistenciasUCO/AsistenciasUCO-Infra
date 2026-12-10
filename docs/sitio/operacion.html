@@ -46,7 +46,7 @@
           <tr><td rowspan="5">Calidad</td><td><code>verify</code></td><td>Pre-flight: secretos, contratos WORM con paridad entre repos y rutas por rol.</td></tr>
           <tr><td><code>check-secrets</code> · <code>verify-contracts</code></td><td>Cada parte de <code>verify</code> por separado.</td></tr>
           <tr><td><code>sync-hus</code></td><td>Sincroniza los work items hacia <code>docs/work-items/INDEX.md</code>.</td></tr>
-          <tr><td><code>test-backend</code> · <code>test-e2e</code></td><td>Gate del backend (ArchUnit y unitarias) y suite E2E de las HU.</td></tr>
+          <tr><td><code>test-backend</code> · <code>test-e2e</code></td><td>Gate del backend (ArchUnit y unitarias) y suite E2E de las HU (<code>scripts/tests/test_all_hus.ps1</code>, Authorization Code + PKCE contra Security Baseline).</td></tr>
           <tr><td><code>kc-token -Role &lt;rol&gt;</code></td><td>Obtiene un token de prueba para un rol.</td></tr>
           <tr><td rowspan="2">Componentes</td><td><code>messages-up</code>, <code>messages-down</code>, <code>messages-status</code>, <code>messages-switch</code></td><td>Atajos de MessageUcoLab (el camino vigente es <code>stack up mensajes</code>).</td></tr>
           <tr><td><code>security-up</code>, <code>security-status</code>, <code>security-switch</code></td><td>Atajos de Seguridad y del selector entre Keycloak propio y Security Baseline.</td></tr>
