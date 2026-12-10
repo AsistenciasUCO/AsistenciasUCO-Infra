@@ -3,7 +3,7 @@ status: active
 type: normative
 scope: transversal-all-layers
 owner: architecture-team
-last-reviewed: 2026-10-13
+last-reviewed: 2026-12-10
 ---
 
 # 📋 Definition of Ready (DoR) — Criterios de Preparación Transversal
@@ -21,7 +21,7 @@ Todo plan de trabajo (`PLAN.md`) debe declarar formalmente:
    - `CONTRACT_CHANGE`: Modificación formal de contratos públicos WORM (exige actualización de `.sha256`).
    - `REFACTOR`: Reestructuración interna sin alteración de comportamiento observable ni de contratos.
    - `BEHAVIOR_CHANGE`: Implementación o modificación de lógica funcional de negocio.
-   - `PERSISTENCE_MIGRATION`: Migración técnica de acceso a datos (ej. JDBC legacy $\to$ Spring Data JPA).
+   - `PERSISTENCE_MIGRATION`: Migración técnica de acceso a datos (la migración de JDBC a Spring Data JPA terminó, TD-094; no se reintroduce JDBC).
    - `INFRASTRUCTURE`: Modificación de contenedores Docker, perfiles, seguridad de red o scripts operativos.
 2. **Rutas Permitidas:** Lista taxativa de archivos y carpetas autorizados para ser modificados.
 3. **Rutas Prohibidas:** Rutas vetadas donde está estrictamente prohibido realizar cambios.

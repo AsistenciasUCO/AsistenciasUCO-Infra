@@ -1,7 +1,7 @@
 # 📘 Guía Metodológica Maestra: Implementación de Historias de Usuario
 > **Ecosistema:** Sistema de Gestión de Asistencia UCO  
-> **Ámbito:** Base de Datos (SQL Server 2022+), Backend (Spring Boot 4.0.6 / Java 25) y Frontend (Angular 19 / Signals)  
-> **Versión:** 2.1.0 — Conforme a `CONSTITUTION.md` y `AGENTS.md`
+> **Ámbito:** Base de Datos (SQL Server), Backend (Spring Boot) y Frontend (Angular / Signals); versiones en `pom.xml` y `package.json`  
+> **Versión:** 2.2.0 (revisión 2026-12-10) — Conforme a `CONSTITUTION.md` y `AGENTS.md`
 
 ---
 
@@ -39,7 +39,7 @@ Toda Historia de Usuario sigue de forma secuencial e irreversible estas 6 etapas
 
 ### Fase 01: Planificación y Definition of Ready (DoR)
 - **Actividades:**
-  1. Extraer del catálogo (`docs/historias-de-usuario.md`) el rol de negocio, ruta del frontend y alcance.
+  1. Extraer del catálogo (`docs/user-stories/HU-CATALOG.md`) el rol de negocio, ruta del frontend y alcance.
   2. Verificar dependencias de dominio previas (ej. ¿Existe la Facultad antes de registrar el Decano?).
   3. Formular la clase de cambio, riesgos de concurrencia y estrategia de rollback.
   4. Si faltan datos de negocio, declarar `NOT_READY` y solicitar aclaración antes de tocar código.
@@ -53,15 +53,15 @@ Toda Historia de Usuario sigue de forma secuencial e irreversible estas 6 etapas
 
 ### Fase 03: Pruebas en Rojo (Test RED)
 - **Actividades:**
-  1. **SQL Server:** Redactar los escenarios de prueba en `test_suite.sql` o archivo específico en `test/` (Happy Path, Datos Nulos, Clave Duplicada, Permisos). Al ejecutarse, deben fallar por ausencia del SP.
+  1. **SQL Server:** Redactar los escenarios de prueba en `test_suite.sql` o archivo específico en `test/` (el gate es `test_summary.ps1`, `DB GATE PASS`) (Happy Path, Datos Nulos, Clave Duplicada, Permisos). Al ejecutarse, deben fallar por ausencia del SP.
   2. **Backend:** Escribir tests unitarios con JUnit 5 y Mockito para el Interactor / Use Case y el Controller. Deben fallar en rojo.
   3. **Frontend:** Escribir pruebas en Karma/Jasmine para el componente y servicio (`*.spec.ts`).
 
 ### Fase 04: Implementación en Verde (Implement GREEN)
 - **Actividades en orden ascendente estricto:**
-  1. **Capa DB:** Crear o modificar tablas (si aplica con script idempotente) y redactar el Stored Procedure en `schema/stored-procedures/`. Ejecutar `.\AsistenciasUCO-Infra\infra.ps1 db-deploy` y verificar `test-suite` en verde.
-  2. **Capa Backend:** Implementar DTOs, Mappers, Primary Port, Use Case, Secondary Port, Repositorio SQL Server (`*RepositorySqlServerAdapter`), Controller REST y provisioning en Keycloak si la entidad crea un usuario institucional. Ejecutar `.\mvnw.cmd test`.
-  3. **Capa Frontend:** Implementar la interfaz en Angular con Standalone Components, Signals, formularios reactivos con validación instantánea y tokens Aurora. Ejecutar `npm run test:ci` y `npm run build`.
+  1. **Capa DB:** Crear o modificar tablas (si aplica con script idempotente) y redactar el Stored Procedure en `schema/stored-procedures/`. Antes de tocar la BD, leer las skills de BD (`GestioAsistenciaDB/.agents/skills/`). Ejecutar `.\AsistenciasUCO-Infra\infra.ps1 db-deploy` y verificar el gate de BD (`infra.ps1 db-test`) en verde.
+  2. **Capa Backend:** Implementar DTOs, Mappers, Primary Port, Use Case, Secondary Port, adaptador de persistencia JPA (`*JpaRepository`), Controller REST y provisioning de la cuenta en el proveedor de identidad (`IdentityProviderPort`) si la entidad crea un usuario institucional. Ejecutar `.\mvnw.cmd test`.
+  3. **Capa Frontend:** Implementar la interfaz en Angular con Standalone Components, Signals, formularios reactivos con validación instantánea y los tokens UCO del sistema de diseño. Ejecutar `npm run test:ci` y `npm run build`.
 
 ### Fase 05: Auditoría y Quality Gates (Audit)
 - **Actividades:**
@@ -72,7 +72,8 @@ Toda Historia de Usuario sigue de forma secuencial e irreversible estas 6 etapas
 
 ### Fase 06: Cierre y Actualización de Línea Base (Closure)
 - **Actividades:**
-  1. Actualizar el estado de la HU en `docs/historias-de-usuario.md` a `[CERTIFICADA]`.
+  1. Actualizar el estado de la HU en `docs/user-stories/HU-CATALOG.md` a `[CERTIFICADA]` (o `[DESCARTADA]` / `[PENDIENTE]` según corresponda).
+  1b. Si el trabajo cambió una regla, actualizar su fuente única y las skills que la citan (ver `SOURCE_OF_TRUTH.md`).
   2. Ejecutar el Pre-Flight Check de infraestructura: `.\AsistenciasUCO-Infra\infra.ps1 verify`.
   3. Registrar deudas técnicas resueltas o pendientes.
 
@@ -81,24 +82,25 @@ Toda Historia de Usuario sigue de forma secuencial e irreversible estas 6 etapas
 ## 🛠️ 3. Reglas Técnicas de Construcción por Capa
 
 ### 3.1 Base de Datos (SQL Server 2022+)
-- **Transaccionalidad Atómica:** Obligatorio `SET XACT_ABORT ON;`, `SET NOCOUNT ON;`, y manejo explícito de transacciones:
+- **Transaccionalidad Atómica:** Obligatorio `SET XACT_ABORT ON;`, `SET NOCOUNT ON;`, y manejo explícito de transacciones con la plantilla oficial de dos variantes (transacción propia o savepoint) descrita en `CONSTITUTION.md` 2.02. Resumen:
   ```sql
   BEGIN TRY
-      BEGIN TRANSACTION;
+      IF @@TRANCOUNT = 0 BEGIN BEGIN TRANSACTION; SET @transaccionPropia = 1; END
+      ELSE BEGIN SAVE TRANSACTION sp_<nombre>; SET @savepointCreado = 1; END
       -- Validaciones y mutaciones
-      COMMIT TRANSACTION;
+      -- COMMIT solo si la transacción es propia
   END TRY
   BEGIN CATCH
-      IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-      -- Mapeo de errores y salida
+      -- propia: IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+      -- savepoint: ROLLBACK TRANSACTION sp_<nombre> si XACT_STATE() = 1; THROW si quedó condenada (-1)
   END CATCH
   ```
 - **Modularidad:** El SP público (`usp_<accion>_<entidad>`) es el orquestador transaccional. Cálculos complejos o validaciones atómicas se delegan a funciones (`ufn_*`) o SPs internos (`usp_*_interno`). **Prohibidos SPs monolíticos**.
-- **Cero Datos Quemados (No Hardcoding):** Resolver siempre los estados contra `cat_*` o recibirlos como parámetro tipado.
+- **Cero Datos Quemados (No Hardcoding):** Resolver siempre los estados contra las tablas de catálogo (`Estado*`, `Catalogo*`, etc.) o recibirlos como parámetro tipado.
 - **Parámetros Nullable:** Evaluar siempre `@parametro IS NULL`, jamás comparar contra cadenas de ceros `'00000000-0000-0000-0000-000000000000'`.
-- **Salida Estándar:** Todo SP de mutación retorna la tupla (`idResultado`, `exitoso`, `mensajeUsuario`, `mensajeTecnico`).
+- **Salida Estándar:** Todo SP de mutación retorna la tupla (`idCorrelacion`, `mensajeUsuarioResultado`, `mensajeTecnicoResultado`, `estadoResultado`); los rechazos de negocio pueden llegar como `THROW 51000` con `DBCODE=`.
 
-### 3.2 Backend (Spring Boot 4.0.6 / Java 25)
+### 3.2 Backend (Spring Boot)
 - **Estructura de Paquetes Hexagonal:**
   ```text
   co.edu.uco.asistenciasuco.
@@ -110,23 +112,23 @@ Toda Historia de Usuario sigue de forma secuencial e irreversible estas 6 etapas
   │   │   └── usecase/domain/              # Entidades y reglas de dominio
   │   └── secondaryports/
   │       ├── repository/                  # Interfaces de persistencia
-  │       └── identity/                    # Interfaces de IAM (Keycloak)
+  │       └── identity/                    # Interfaces de IAM (IdentityProviderPort)
   └── infrastructure/
       ├── adapter/primary/controller/      # Controladores REST (@RestController)
-      └── adapter/secondary/repository/    # Implementación JPA/JDBC (*SqlServerAdapter)
+      └── adapter/secondary/repository/    # Adaptadores de persistencia JPA (*JpaRepository)
   ```
-- **Aprovisionamiento IAM (Keycloak):** Si la entidad representa un usuario (Decano, Coordinador, Docente, Estudiante), invocar obligatoriamente `identityProviderPort.crearCuenta(...)` tras la confirmación en DB para emitir credenciales y asignar el rol de cliente correspondiente (`DECANO`, `COORDINADOR`, `DOCENTE`, `ESTUDIANTE`).
-- **Mapeo de Errores Tipados:** Usar las excepciones de negocio existentes (`ConflictException`, `NotFoundException`, `ValidationException`) para que `GlobalExceptionHandler` genere el código HTTP y mensaje catalogado correspondiente.
+- **Aprovisionamiento IAM (Security Baseline):** Si la entidad representa un usuario (Decano, Coordinador, Docente, Estudiante), invocar obligatoriamente `identityProviderPort.crearCuenta(...)` tras la confirmación en DB para emitir credenciales y asignar el rol de cliente correspondiente (`DECANO`, `COORDINADOR`, `DOCENTE`, `ESTUDIANTE`).
+- **Mapeo de Errores Tipados:** Usar las excepciones de negocio existentes (`ConflictException`, `ResourceNotFoundException`, `ValidationException`, `ForbiddenException`) para que `GlobalExceptionHandler` genere el código HTTP y mensaje catalogado correspondiente.
 
-### 3.3 Frontend (Angular 19 / Signals / Tailwind v4)
+### 3.3 Frontend (Angular / Signals / Tailwind)
 - **Reactividad con Signals:**
   - El estado local y global se maneja con `signal<T>()`, `computed()` y `effect()`.
   - Configurar obligatoriamente `changeDetection: ChangeDetectionStrategy.OnPush` en todos los componentes.
-  - Prohibido el uso de `setInterval` o timers de refresco recurrente.
+  - Prohibido sondear la red con `setInterval` o timers de refresco recurrente; los relojes locales sin llamadas de red están permitidos.
 - **Formularios y UX:**
   - Validación instantánea al escribir con retroalimentación visual clara.
-  - Consumo tipado estricto de `ApiResponse<T>` y `ApiPageResponse<T>`. Cero uso de `any`.
-  - Diseños basados en Bento Grids y Maestro-Detalle utilizando los tokens del Aurora Education Design System.
+  - Consumo tipado estricto de `ApiDataResponse<T>` y `ApiPageResponse<T>`. Cero uso de `any`.
+  - Diseños basados en Bento Grids y Maestro-Detalle utilizando los tokens UCO del sistema de diseño.
 
 ---
 
@@ -134,14 +136,15 @@ Toda Historia de Usuario sigue de forma secuencial e irreversible estas 6 etapas
 
 Antes de dar por finalizada la implementación de una HU, marca cada casilla:
 - [ ] ¿El SP en SQL Server tiene control transaccional atómico y rollback seguro?
-- [ ] ¿La prueba SQL transaccional pasa al 100% en `test_suite.sql`?
+- [ ] ¿El gate de BD (`test_summary.ps1`) termina en `DB GATE PASS`?
 - [ ] ¿El Backend implementa la separación limpia de puertos y adaptadores?
-- [ ] ¿Si registra un usuario, se sincronizó su identidad y rol en Keycloak?
+- [ ] ¿Si registra un usuario, se sincronizó su identidad y rol en el proveedor de identidad (Security Baseline)?
 - [ ] ¿Se ejecutan los tests de Backend con `.\mvnw.cmd test` sin errores?
 - [ ] ¿El Frontend compila limpiamente (`npm run build`) con cero advertencias críticas?
 - [ ] ¿Las pruebas de Frontend pasan con `npm run test:ci`?
 - [ ] ¿Se ejecutó `.\AsistenciasUCO-Infra\infra.ps1 verify` con resultado `[PASS]`?
-- [ ] ¿Se actualizó el estado en `docs/historias-de-usuario.md` a `[CERTIFICADA]`?
+- [ ] ¿Se actualizó el estado en `docs/user-stories/HU-CATALOG.md`?
+- [ ] ¿Se leyeron las skills de BD antes de modificar la BD y se actualizó la fuente única de cada regla cambiada?
 
 ---
 
@@ -170,5 +173,5 @@ A partir de la experiencia en la implementación integral de HUs jerárquicas (c
 - **Wiring Centralizado:** Cada nuevo caso de uso debe ser cableado explícitamente como `@Bean` en su clase de configuración de infraestructura (`*WiringConfiguration.java`). De omitirse, el contenedor de inversión de control fallará al arrancar el API.
 
 ### 5.5 Higiene de Procesos Locales y Puertos de Red
-- **Detección Preventiva de Conflictos:** Antes de iniciar scripts de orquestación local (`scripts/iniciar-app.ps1` o `infra.ps1 start`), comprobar el estado de los puertos críticos (8080 para Backend, 4200 para Frontend, 8081 para Keycloak, 1433 para SQL Server) para evitar excepciones `EADDRINUSE` o procesos huérfanos que impidan desplegar nuevas versiones de los artefactos.
+- **Detección Preventiva de Conflictos:** Antes de iniciar scripts de orquestación local (`infra.ps1 stack up`), comprobar el estado de los puertos críticos (tabla única en `stack/README.md`) para evitar excepciones `EADDRINUSE` o procesos huérfanos que impidan desplegar nuevas versiones de los artefactos.
 
