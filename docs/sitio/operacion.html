@@ -39,7 +39,7 @@
           <tr><td><code>stack status</code></td><td>Estado y memoria por sección.</td></tr>
           <tr><td><code>stack down</code></td><td>Apaga todo menos <code>asis-datos</code>. Nunca borra volúmenes. Con <code>-IncluirDatos</code> apaga también SQL Server y MinIO.</td></tr>
           <tr><td><code>stack build [backend|frontend|notificaciones]</code></td><td>Construye las imágenes <code>asistencias-backend:develop</code>, <code>asistencias-frontend:develop</code> y <code>notificaciones-uco:0.1.1</code>.</td></tr>
-          <tr><td rowspan="5">Datos y BD</td><td><code>datos-prueba cargar -Yes</code></td><td>Respalda y recrea la BD desde el esquema de <code>develop</code>, carga 73 usuarios de todos los roles, los da de alta en Keycloak y el PDP y verifica cada rol (unos 10 minutos).</td></tr>
+          <tr><td rowspan="5">Datos y BD</td><td><code>datos-prueba cargar -Yes</code></td><td>Respalda y recrea la BD desde el esquema de <code>develop</code>, carga los usuarios de todos los roles (lista en USUARIOS.md), los da de alta en Keycloak y el PDP y verifica cada rol (unos 10 minutos).</td></tr>
           <tr><td><code>datos-prueba seguridad</code> y <code>datos-prueba verificar</code></td><td>Solo cuentas y perfiles, o solo la verificación por rol (lectura).</td></tr>
           <tr><td><code>db-deploy</code> · <code>db-seed</code> · <code>db-test</code></td><td>Despliega el esquema, siembra y ejecuta las pruebas T-SQL.</td></tr>
           <tr><td><code>db-reset-qa -Mode Snapshot</code> o <code>Restore</code></td><td>Guarda o restaura el estado de la BD (detén antes el backend).</td></tr>
@@ -102,7 +102,7 @@
       <div class="paso" data-actor="infra.ps1" data-detalle="Una sola vez tras cambios de código: stack build construye las imágenes de backend y frontend, y stack build notificaciones la del servicio de correo.">Construye imágenes</div>
       <div class="paso" data-actor="infra.ps1" data-detalle="stack up basico levanta BD, Seguridad, Notificaciones y la app. Imprime las direcciones al terminar: SPA en 4200 y API en 8080.">Levanta el escenario</div>
       <div class="paso" data-actor="infra.ps1" data-detalle="stack up ejecuta provision_asistencias.py verify y, si falta alguna concesión, pdp (aditivo). Evita los 403 en rutas nuevas.">Sincroniza el PDP</div>
-      <div class="paso" data-actor="infra.ps1" data-detalle="datos-prueba cargar -Yes recrea la BD con 73 usuarios y casos preparados. Define ASISTENCIAS_PYTHON si no hay el lanzador py.">Carga datos</div>
+      <div class="paso" data-actor="infra.ps1" data-detalle="datos-prueba cargar -Yes recrea la BD con los usuarios y casos preparados. Define ASISTENCIAS_PYTHON si no hay el lanzador py.">Carga datos</div>
       <div class="paso" data-actor="Tú" data-detalle="Abre http://localhost:4200 e inicia sesión con un usuario de prueba del rol que quieras probar. La lista por rol está en GestioAsistenciaDB/scripts/datos-prueba/USUARIOS.md.">Entra a la SPA</div>
       <div class="paso" data-actor="infra.ps1" data-tipo="error" data-detalle="Si algo no arranca, consulta la tabla de problemas frecuentes: memoria de Docker, puerto ocupado o imagen faltante.">Si falla</div>
     </div>

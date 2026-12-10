@@ -20,8 +20,8 @@ Todo escenario con la app levanta también el Servicio de Notificaciones UCO (co
 `.\AsistenciasUCO-Infra\infra.ps1 stack build notificaciones`. Luego `stack up` genera sus secretos (en `stack/.env`), crea
 `notificacionesdb` y deja el servicio en `http://localhost:18090` (`GET /actuator/health` abierto; el resto exige la cabecera
 `X-Api-Key`, cuyo valor es `NOTIFICACIONES_API_KEY` de `stack/.env`; no la pegue en chats ni en commits). Canal `smtp` con el
-mismo modo de pruebas del Backend (todo se redirige al buzón de prueba). Hasta la fase F4 el Backend sigue enviando con su
-SMTP propio; el servicio ya recibe las variables `NOTIFICACIONES_SERVICE_URL` y `NOTIFICACIONES_API_KEY`.
+modo de pruebas (todo se redirige al buzón de prueba). El Backend ya no envía por SMTP: guarda en su outbox y entrega
+por HTTP a este servicio con `NOTIFICACIONES_SERVICE_URL`, `NOTIFICACIONES_API_KEY` y una `idempotencyKey`.
 
 ```powershell
 $k = @{ 'X-Api-Key' = ((Get-Content .\AsistenciasUCO-Infra\stack\.env | Where-Object { $_ -like 'NOTIFICACIONES_API_KEY=*' }) -split '=', 2)[1] }
@@ -35,7 +35,7 @@ Invoke-RestMethod http://localhost:18090/api/v1/plantillas -Headers $k | Select-
 ```
 
 Respalda la base actual en `/var/opt/mssql/backup`, la recrea desde el esquema de `develop`, carga el conjunto de
-`GestioAsistenciaDB/scripts/datos-prueba`, da de alta los 73 usuarios en Keycloak y el PDP y verifica cada rol (unos 10
+`GestioAsistenciaDB/scripts/datos-prueba`, da de alta los usuarios en Keycloak y el PDP y verifica cada rol (unos 10
 minutos). Requiere Python 3 de Windows, que se resuelve en este orden: `-Python <ruta>`, la variable de entorno
 `ASISTENCIAS_PYTHON` (ruta a `python.exe`), el lanzador `py`, `python`/`python3` y `%LOCALAPPDATA%\Programs\Python`. Cada
 candidato se prueba con `python -c "import sys"` (15 s máximo); el alias de la Microsoft Store (`WindowsApps`) y el Python
@@ -64,7 +64,7 @@ nuevo ya no responde 403. Se omite con `-SinPdp`. Guía de la demo final: [DEMO_
 
 Los usuarios, con su rol, programa y grupos, están en
 [USUARIOS.md](../../../GestioAsistenciaDB/scripts/datos-prueba/USUARIOS.md). Todos usan la contraseña común de
-laboratorio (`AGENTS.md`, sección 7) y entran por correo en `http://localhost:4200`.
+laboratorio (`docs/CREDENCIALES_PRUEBAS_LOCAL.md` del workspace; solo laboratorio local) y entran por correo en `http://localhost:4200`.
 
 ## 3. Casos preparados
 
@@ -89,7 +89,7 @@ Los correos que genere la aplicación van al buzón de prueba (`SMTP_NOTIFICATIO
 ```powershell
 .\AsistenciasUCO-Infra\infra.ps1 datos-prueba verificar      # visibilidad por rol sobre estos datos
 .\AsistenciasUCO-Infra\scripts\tests\test_all_hus.ps1         # HU de los 5 roles
-.\AsistenciasUCO-Infra\infra.ps1 verify                       # secretos y contratos antes de un commit
+.\AsistenciasUCO-Infra\infra.ps1 verify                       # secretos, contratos, rutas por rol y términos retirados antes de un commit
 ```
 
 Guion de pruebas manuales por rol para la demostración (qué cambió en el cierre y qué sigue abierto): [GUION-PRUEBAS-MANUALES](../work-items/CIERRE-001-cierre-proyecto/GUION-PRUEBAS-MANUALES.md).
@@ -114,7 +114,7 @@ Guion de pruebas manuales por rol para la demostración (qué cambió en el cier
 
 ## Catálogo de Parámetros (escenario `parametros`)
 
-* `.\AsistenciasUCO-Infra\infra.ps1 stack up parametros` levanta Catálogo 0.1.17, su microfrontend (`http://localhost:4201`) y su Pulsar propio
+* `.\AsistenciasUCO-Infra\infra.ps1 stack up parametros` levanta el Catálogo de Parámetros (versión en `stack/README.md`), su microfrontend (`http://localhost:4201`) y su Pulsar propio
   (`http://localhost:8082/admin/v2/brokers/health`). No necesita ClamAV ni observabilidad; con MessageUcoLab apagado el kit lleva `PULSAR_ENABLED=false`.
 * El Backend lee los parámetros por M2M con la identidad `asistencias-uco → Catálogo` (variables `CATALOGO_PARAMETROS_M2M_*` del `.env` del Backend)
   y recibe los cambios por `pulsar://pulsar-parametros:6650`. Preparación única en Seguridad y en el Catálogo: [INT-004](../work-items/INT-004-parametros-m2m-eventos/ESTADO.md) §7.

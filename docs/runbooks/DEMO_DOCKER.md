@@ -17,7 +17,7 @@ Del equipo limpio a una demostración funcional. El alcance de TD-108 se limita 
 
 | Herramienta | Detalle |
 | :--- | :--- |
-| Docker Desktop | 4.30+ con Compose v2. Memoria de la VM: **10 GB** en `%USERPROFILE%\.wslconfig` (`[wsl2] memory=10GB`), luego `wsl --shutdown` y reiniciar Docker. El escenario `completo` estima 10,55 GB: necesita `-ForzarMemoria` y, mejor, 12 GB de VM (ver `stack/README.md`) |
+| Docker Desktop | 4.30+ con Compose v2. Memoria de la VM: **10 GB** en `%USERPROFILE%\.wslconfig` (`[wsl2] memory=10GB`), luego `wsl --shutdown` y reiniciar Docker. El escenario `completo` supera el límite de memoria de `secciones.json`: necesita `-ForzarMemoria` y, mejor, 12 GB de VM (cifras en `stack/README.md`) |
 | PowerShell | Windows PowerShell 5.1 o 7.x |
 | Python 3 de Windows | Solo para Seguridad y los datos de prueba. Defina `ASISTENCIAS_PYTHON` con la ruta a `python.exe` si no hay lanzador `py` (el alias de la Microsoft Store no sirve) |
 | Git | Para clonar los repos |
@@ -64,7 +64,7 @@ Copy-Item .\GestioAsistenciaDB\.env.example          .\GestioAsistenciaDB\.env
 ```
 
 Use `stack up completo` solo si la demo necesita mensajes (correos) y Catálogo de Parámetros; `soportes` agrega ClamAV
-para adjuntos. No agregue más secciones a `completo` (memoria). Todos los escenarios con app incluyen `ext-notificaciones` (Servicio de Notificaciones UCO, `http://localhost:18090`): `stack up` genera sus secretos y crea su base; ver [stack/README](../../stack/README.md#ext-notificaciones-servicio-de-notificaciones-uco). El frontend queda en `http://localhost:4200`; el resto de
+para adjuntos. `completo` exige `stack up completo -ForzarMemoria`; no agregue más secciones (memoria). Todos los escenarios con app incluyen `ext-notificaciones` (Servicio de Notificaciones UCO, `http://localhost:18090`): `stack up` genera sus secretos y crea su base; ver [stack/README](../../stack/README.md#ext-notificaciones-servicio-de-notificaciones-uco). El frontend queda en `http://localhost:4200`; el resto de
 direcciones se imprimen al terminar `stack up`.
 
 ## 5. Datos de prueba y PDP
@@ -74,7 +74,7 @@ $env:ASISTENCIAS_PYTHON = 'C:\Users\<usuario>\AppData\Local\Programs\Python\Pyth
 .\AsistenciasUCO-Infra\infra.ps1 datos-prueba cargar -Yes
 ```
 
-Recrea la base (con respaldo previo), carga 73 usuarios de todos los roles, los da de alta en Keycloak y el PDP y
+Recrea la base (con respaldo previo), carga los usuarios de todos los roles (lista en USUARIOS.md), los da de alta en Keycloak y el PDP y
 verifica la visibilidad por rol (unos 10 minutos). Si falta Python, falla enseguida con un mensaje en español, antes de
 tocar la base.
 
@@ -87,7 +87,7 @@ nuevo; solo imprimen conteos. Se omite con `-SinPdp`. Manual:
 
 La lista completa (rol, programa, grupos) está en
 [USUARIOS.md](../../../GestioAsistenciaDB/scripts/datos-prueba/USUARIOS.md). La contraseña común de laboratorio está
-documentada en `AGENTS.md`, sección 7; no se repite aquí. Se entra con el correo en `http://localhost:4200`.
+documentada solo en `docs/CREDENCIALES_PRUEBAS_LOCAL.md` del workspace (únicamente laboratorio local); no se repite aquí. Se entra con el correo en `http://localhost:4200`.
 
 | Rol | Ejemplo en los datos de prueba |
 | :--- | :--- |

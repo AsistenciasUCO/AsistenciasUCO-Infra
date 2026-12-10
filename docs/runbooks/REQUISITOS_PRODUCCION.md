@@ -29,7 +29,7 @@ last-reviewed: 2026-11-16
 
 ## 3. Base de datos
 
-- [ ] **Usuario SQL de mínimo privilegio y un solo rol.** El generador de entorno conecta como `sa`; unificar `db_app_executor` (Infra) y `rol_asistencias_runtime` (BD) en uno (TD-099).
+- [ ] **Usuario SQL de mínimo privilegio y un solo rol.** El generador de entorno ya conecta el backend como `app_asistencias_user` dentro de `rol_asistencias_runtime` (TD-099, cerrada); en producción, usar un login propio por ambiente y rotar su clave.
 - [ ] **Sin cuentas semilla.** `deploy_schema.ps1` siembra cuentas con credenciales fijas; no sembrarlas en producción (TD-101).
 - [ ] **Vistas sin la columna `password`** y sin `SELECT` general sobre `uv_%` para el rol de aplicación (TD-100).
 - [ ] **Orden de despliegue:** migraciones antes de `deploy_schema`, y `migrar.ps1 -Modo Estado` antes de cualquier `-Modo Aplicar` (TD-081; véase [PRUEBAS_LOCALES](PRUEBAS_LOCALES.md)).
