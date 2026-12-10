@@ -126,7 +126,7 @@ Para evitar la dispersión de responsabilidades y delimitar el contexto acotado 
 ### Base de Datos (`GestioAsistenciaDB/`)
 * **Tecnología:** SQL Server 2022+ (Nivel 160).
 * **Estructura Modular:** `/schema/tables`, `/schema/stored-procedures`, `/schema/functions`, `/schema/views`, `/schema/types`.
-* **Despliegue y Pruebas:** [`deploy_schema.ps1`](../GestioAsistenciaDB/deploy_schema.ps1) y suite transaccional [`test_suite.sql`](../GestioAsistenciaDB/test_suite.sql).
+* **Despliegue y Pruebas:** [`deploy_schema.ps1`](../../../GestioAsistenciaDB/deploy_schema.ps1) y suite transaccional [`test_suite.sql`](../../../GestioAsistenciaDB/test_suite.sql).
 
 ---
 

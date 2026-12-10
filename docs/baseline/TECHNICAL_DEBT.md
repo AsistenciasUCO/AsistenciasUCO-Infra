@@ -936,7 +936,7 @@ GOLDEN PATH EFFECT:         NONE
 - **Clasificación:** `DATA_LOSS_CONTRACT_GAP`. **Prioridad:** MEDIA.
 - **Descripción:** `dbo.usp_radicar_solicitud_revision_asistencia_v2` recibía `@categoria` pero no la persistía al no existir columna en `SolicitudRevisionAsistencia`.
 - **Impacto:** Pérdida de la causal/categoría normativa (médica, laboral, etc.) elegida por el estudiante al radicar.
-- **Resolución en CULM-001 D.2:** Se agregó la clave foránea `idCategoriaJustificacion` en `SolicitudRevisionAsistencia`, persistida por `usp_internal_radicar_solicitud_revision` y expuesta en vistas y DTOs (HU014/HU015).
+- **Resolución en CULM-001 D.2:** Se agregó la clave foránea `idCategoriaJustificacion` en `SolicitudRevisionAsistencia`, persistida por `usp_internal_radicar_solicitud_revision` y expuesta en vistas y DTOs (HU014/HU015). <!-- historico -->
 - **Estado:** **CLOSED (2026-11-07, CULM-001 D.2)**. **Work item:** CULM-001 Paquete D (D.2).
 
 ## TD-061
@@ -1355,13 +1355,13 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 ## TD-099
 
 - **Origen:** auditoría del 2026-11-16.
-- **Descripción:** el generador de entorno escribe `SPRING_DATASOURCE_USERNAME=sa` en el `.env` del backend, así que el mínimo privilegio no se ejerce en ningún entorno generado con él. Además existen dos roles distintos de aplicación: `db_app_executor` (Infra, `components/sqlserver/init/01-hardening-least-privilege.sql`) y `rol_asistencias_runtime` (repositorio de BD, `schema/security/rol_asistencias_runtime.sql`).
+- **Descripción:** el generador de entorno escribe `SPRING_DATASOURCE_USERNAME=sa` en el `.env` del backend, así que el mínimo privilegio no se ejerce en ningún entorno generado con él. Además existen dos roles distintos de aplicación: `db_app_executor` (Infra, `components/sqlserver/init/01-hardening-least-privilege.sql`) y `rol_asistencias_runtime` (repositorio de BD, `schema/security/rol_asistencias_runtime.sql`). <!-- historico -->
 - **Impacto:** Alto en producción (la aplicación podría hacer cualquier cosa en el motor); nulo para la demostración local. Contradice `CONSTITUTION.md` 2.07.1 ("nunca se conectan con `sa`").
 - **Evidencia:** `AsistenciasUCO-Infra/scripts/orchestration/init-env.ps1` (~línea 265) y los dos scripts de rol citados.
 - **Resolución esperada:** un solo rol y un usuario SQL dedicado de mínimo privilegio en el generador de entorno; documentar el rol vigente y retirar el otro.
 - **Bloquea línea base:** no; requisito de producción.
 - **Estado:** ABIERTA.
-- **Cierre (2026-12-04):** CERRADA (2026-12-04; BD PR 186, Infra PR 86). `init-env.ps1` conecta el backend como `app_asistencias_user` con `APP_DB_PASSWORD`; `01-hardening-least-privilege.sql` crea o sincroniza el login y `schema/security/zzz_usuario_aplicacion_runtime.sql` lo deja solo en `rol_asistencias_runtime` (sale de `db_app_executor` y de `db_owner`). Sin el login (CI) el script no hace nada.
+- **Cierre (2026-12-04):** CERRADA (2026-12-04; BD PR 186, Infra PR 86). `init-env.ps1` conecta el backend como `app_asistencias_user` con `APP_DB_PASSWORD`; `01-hardening-least-privilege.sql` crea o sincroniza el login y `schema/security/zzz_usuario_aplicacion_runtime.sql` lo deja solo en `rol_asistencias_runtime` (sale de `db_app_executor` y de `db_owner`). Sin el login (CI) el script no hace nada. <!-- historico -->
 
 ## TD-100
 
