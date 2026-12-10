@@ -1,4 +1,6 @@
-"""Siembra en el Catalogo de Parametros los parametros de asistencia que la BD ya no gobierna (H-35, 2026-12-03).
+"""Siembra en el Catalogo de Parametros los parametros de asistencia que la BD ya no gobierna (H-35, 2026-12-03) y los que el
+backend exige del Catalogo desde los paquetes E2E (F-5, 2026-12-10: PERIODO, TOMA_ASISTENCIA, REGISTRO, VERIFICACION_CORREO y TIEMPO;
+ver EXTRAS). Los secretos (p. ej. VERIFICACION_CORREO_CLAVE_ENLACE) no se siembran: van al baul de secretos.
 
 Desde la migracion 94 de BD, los dias limite de justificacion, los umbrales de alerta, el margen de retardo y la tolerancia
 (grupo ASISTENCIA) se leen del Catalogo de Parametros; la vista de respaldo de la BD queda en solo lectura. En un Catalogo
@@ -34,12 +36,34 @@ BASE = "http://localhost:8081/catalogo-parametros/api/v1"
 GRUPO = "ASISTENCIA"
 CLAVES = ("DIAS_LIMITE_JUSTIFICACION", "UMBRAL_ALERTA_ADVERTENCIA", "UMBRAL_ALERTA_PERDIDA", "MARGEN_RETARDO_MINUTOS",
           "TOLERANCIA_MINUTOS")
+# ASISTENCIA.AVISO_CIERRE_MINUTOS lo agrega a CLAVES la rama fix/e2e-p3-alcance-realtime (Infra #93); no se repite aqui para no chocar.
 # DEUDA-001 / TD-CULM001-D-04: depuracion de soportes en borrador. La semilla 89 de la BD los trae como
 # ('ARCHIVO', clave, valor, tipo, ...) en schema/seed/89_deuda001_p1_soportes_depuracion.sql. Si ese archivo no existe (BD sin P1)
 # se usan estos valores por defecto, que son los de la decision del responsable (7 dias, estado ORPHAN).
 GRUPO_ARCHIVO = "ARCHIVO"
 CLAVES_ARCHIVO = {"DIAS_DEPURACION_BORRADOR": "7", "ESTADO_HUERFANO": "ORPHAN"}
 SEMILLA_ARCHIVO = "89_deuda001_p1_soportes_depuracion.sql"
+# F-5 (2026-12-10): parametros que el backend lee del Catalogo con getRequiredParameter y que traen los paquetes E2E P1 (PERIODO),
+# P2 (TOMA_ASISTENCIA, TIEMPO.ZONA_HORARIA_IANA: sin el, GET /coordinador/grupos/{id}/sesiones responde 500), P4 (VERIFICACION_CORREO) y
+# el registro por QR (REGISTRO). El valor sale de la fila ('GRUPO', 'CLAVE', 'valor', ...) de cualquier semilla de
+# GestioAsistenciaDB/schema/seed; si la BD aun no trae esa semilla (rama sin mezclar) se usa el valor por defecto de esta tabla, que es
+# el que ya tiene dbo.CatalogoParametro en el laboratorio migrado.
+# Los secretos NO van al Catalogo ni a este script: la clave de firma de los enlaces de verificacion de correo
+# (VERIFICACION_CORREO_CLAVE_ENLACE, app.verificacion-correo.clave-enlace del Backend) se guarda en el baul de secretos
+# (Azure Key Vault) y llega al Backend como variable de entorno.
+EXTRAS = {
+    "PERIODO.ANIO_MINIMO": "2000",
+    "PERIODO.ANIO_MAXIMO": "2100",
+    "TOMA_ASISTENCIA.SEGUNDOS_MINIMOS_ENTRE_TOMAS": "5",
+    "REGISTRO.DOMINIO_CORREO_ESTUDIANTE": "@uco.edu.co",
+    "VERIFICACION_CORREO.TTL_HORAS": "24",
+    "VERIFICACION_CORREO.REENVIO_ESPERA_MINUTOS": "5",
+    "VERIFICACION_CORREO.TIPO_AVISO_VERIFICACION": "VERIFICACION_CORREO",
+    "VERIFICACION_CORREO.TIPO_AVISO_ACTIVACION": "ACTIVACION_CUENTA",
+    "TIEMPO.ZONA_HORARIA_IANA": "America/Bogota",
+    "TIEMPO.ZONA_HORARIA_SQLSERVER": "SA Pacific Standard Time",
+    "TIEMPO.ALMACENAMIENTO_INSTANTES": "UTC",
+}
 # Parametro ya sembrado del que se copian funcionalidad, tipo de parametro y tipo de metadato si no se encuentran por nombre.
 REFERENCIA = "RED.CIDRS_CAMPUS"
 REDIS = "ext-parametros-redis"
@@ -57,6 +81,7 @@ def valores_semilla(db_repo):
     if faltan:
         raise ValueError(f"03_parametro.sql no trae {', '.join(faltan)}")
     valores.update(valores_archivo(db_repo))
+    valores.update(valores_extras(db_repo))
     return valores
 
 
@@ -72,6 +97,25 @@ def valores_archivo(db_repo):
     valores = {f"{GRUPO_ARCHIVO}.{c}": v for c, v in filas if c in CLAVES_ARCHIVO}
     por_defecto.update(valores)
     return por_defecto
+
+
+def valores_extras(db_repo):
+    """{ 'GRUPO.CLAVE': valor } de EXTRAS: el valor de las semillas de la BD si alguna lo trae; si no, el valor por defecto."""
+    valores = dict(EXTRAS)
+    carpeta = os.path.join(db_repo, "schema", "seed")
+    textos = []
+    archivos = sorted(os.listdir(carpeta)) if os.path.isdir(carpeta) else []
+    for nombre in archivos:
+        if nombre.endswith(".sql"):
+            with open(os.path.join(carpeta, nombre), encoding="utf-8-sig") as f:
+                textos.append(f.read())
+    texto = "\n".join(textos)
+    for nombre in EXTRAS:
+        grupo, clave = nombre.split(".", 1)
+        fila = re.search(r"\(\s*'" + grupo + r"'\s*,\s*'" + clave + r"'\s*,\s*N?'([^']*)'", texto)
+        if fila:
+            valores[nombre] = fila.group(1)
+    return valores
 
 
 def catalogo_disponible():
@@ -223,7 +267,7 @@ def main():
         limpiar_cache()
     elif cambios and not a.simular:
         print(f"  aviso: si la consulta M2M no muestra los parametros, borre en {REDIS} las claves {PATRON_CACHE} (--limpiar-cache).")
-    print(f"catalogo-parametros: {len(deseados)} parametro(s) {GRUPO}/{GRUPO_ARCHIVO}, {cambios} cambio(s){' simulados' if a.simular else ''},"
+    print(f"catalogo-parametros: {len(deseados)} parametro(s) {GRUPO}/{GRUPO_ARCHIVO}/PERIODO/TOMA_ASISTENCIA/REGISTRO/VERIFICACION_CORREO/TIEMPO, {cambios} cambio(s){' simulados' if a.simular else ''},"
           f" {errores} con error.")
     return 1 if errores else 0
 
