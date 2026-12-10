@@ -120,7 +120,7 @@ function Show-Help {
     Write-Host "  db-deploy        Compila el esquema DDL relacional (tablas, funciones, vistas, SPs)." -ForegroundColor White
     Write-Host "                   Sobre una BD con datos, aplicar ANTES las migraciones (GestioAsistenciaDB\scripts\migrar.ps1);" -ForegroundColor White
     Write-Host "                   en el laboratorio use 'datos-prueba cargar', que ya respeta ese orden (TD-081)." -ForegroundColor White
-    Write-Host "  db-seed          Restablece la semilla limpia institucional (11 usuarios canonicos)." -ForegroundColor White
+    Write-Host "  db-seed          Semilla limpia del flujo anterior (11 usuarios canonicos); vigente: datos-prueba cargar." -ForegroundColor White
     Write-Host "  reload-db        Compila esquema DDL y restablece la semilla limpia en un solo paso." -ForegroundColor White
     Write-Host "  db-test          Ejecuta la suite transaccional de pruebas de BD (test_suite.sql)." -ForegroundColor White
     Write-Host "  db-reset-qa      Estado base de pruebas ampliado: -Mode Base|Snapshot|Restore (-Backup, -StopBackend, -Yes)." -ForegroundColor White
@@ -132,7 +132,7 @@ function Show-Help {
     Write-Host "                   Opciones: -Role Estudiante|Docente|Coordinador|Decano|Administrador" -ForegroundColor Gray
     Write-Host "  kc-diagnose      Audita el endpoint OIDC y la firma de tokens de Keycloak." -ForegroundColor White
     Write-Host "  kc-bootstrap     Reconcilia realm, roles y clientes OAuth2 en Keycloak." -ForegroundColor White
-    Write-Host "  kc-seed          Siembra/reestablece los 11 usuarios canonicos en Keycloak." -ForegroundColor White
+    Write-Host "  kc-seed          Siembra los 11 usuarios del Keycloak propio (flujo anterior; solo contingencia)." -ForegroundColor White
     Write-Host ""
     Write-Host "4. ALMACENAMIENTO DE OBJETOS (MINIO & CLAMAV):" -ForegroundColor Yellow
     Write-Host "  storage-up       Levanta los servicios de almacenamiento (MinIO S3 API y ClamAV)." -ForegroundColor White

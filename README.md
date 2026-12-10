@@ -97,7 +97,7 @@ Para evitar saturar la memoria RAM en el equipo de desarrollo, el orquestador ma
 
 **Dos réplicas del backend (VAL-oleada3, REA-06 / F12-08).** `docker-compose.replicas.yml` es un proyecto Compose aparte
 (`asistencias-uco-replicas`, no toca los perfiles de arriba ni necesita `.env`): un Traefik de prueba en `127.0.0.1:8088`
-que reparte round-robin entre las réplicas del host (8080 y 8082) con health check por réplica en su puerto de gestión
+que reparte round-robin entre las réplicas del host (8080 y 8082; el 8082 choca con la administración de Pulsar de la sección `ext-parametros`, no usar ambos a la vez) con health check por réplica en su puerto de gestión
 (`components/proxy/replicas/`). Las réplicas se arrancan desde el backend con `.\scripts\load\start-replicas.ps1 -Replicas 2`
 y la carga con `.\scripts\load\run-load-test.ps1`. Con Redis arriba (perfil `cache` o sección `asis-cache`) y las réplicas arrancadas con
 `APP_ADAPTERS_CACHE_PROVIDER=redis` y `APP_ADAPTERS_REALTIME_PROVIDER=redis-sse`, ambas comparten la caché, el límite del QR y
@@ -138,6 +138,8 @@ cd AsistenciasUCO-Infra\scripts\orchestration
 ```
 
 ---
+
+> **Nota sobre `scripts/orchestration/init-env.ps1`:** por defecto genera el `.env` con `-SecurityMode own` y `APP_ADAPTERS_IDENTITY_PROVIDER=keycloak` / `APP_ADAPTERS_SECURITY_PROVIDER=keycloak` (flujo anterior, Keycloak propio). El proveedor vigente es `baseline` (Security Baseline); el backend lo usa por defecto cuando esas variables no están definidas. El laboratorio se levanta con `infra.ps1 stack up`, que ya fija `baseline`. Si genera el `.env` a mano, use `-SecurityMode baseline` y revise esas dos variables.
 
 ## 5. Quality Gates y Seguridad DevSecOps
 
