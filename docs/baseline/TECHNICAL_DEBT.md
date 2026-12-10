@@ -1487,7 +1487,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Origen:** decisión del responsable, 2026-11-16 (cierra TD-084).
 - **Descripción:** migración futura a una sesión por cookie `HttpOnly` con protección CSRF, o a un patrón BFF, para producción. Se evaluó y se difirió. Motivos: (1) el PEP de Security Baseline exige el Bearer del usuario; (2) haría falta un cliente confidencial; (3) tres contratos congelados fijan Bearer (`docs/contracts/openapi/openapi-golden-path.yaml`, `docs/contracts/openapi/BACKEND_GOLDEN_PATH_CONTRACT.md` y `docs/contracts/events/REALTIME_EVENT_CONTRACT.md`).
 - **Impacto:** Bajo para la demostración. El modo `baseline` guarda el access token solo en memoria; el modo `legacy` (contingencia, `SECURITY_PROVIDER=legacy`) conserva además un refresh token en `sessionStorage` (`auth.service.ts`), por eso no debe usarse fuera del laboratorio.
-- **Evidencia:** cabecera de `baseline-oidc.ts` en el frontend (access token solo en memoria, sin refresh token), `CONSTITUTION.md` 4.04.1 y [SECURITY_BASELINE_INTEGRATION](../governance/SECURITY_BASELINE_INTEGRATION.md).
+- **Evidencia:** cabecera de `baseline-oidc.ts` en el frontend (access token solo en memoria, sin refresh token), `CONSTITUTION.md` 4.04.1 y [GUIA_SEGURIDAD](../hardening/GUIA_SEGURIDAD.md).
 - **Resolución esperada:** si la universidad lo exige, una nueva decisión con cambio de los contratos congelados y de la configuración de Security Baseline.
 - **Bloquea línea base:** no.
 - **Estado:** DIFERIDA A PRODUCCIÓN.
