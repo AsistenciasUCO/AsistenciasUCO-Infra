@@ -8,7 +8,7 @@ last-reviewed: 2026-11-16
 
 # Requisitos para un despliegue real en producción
 
-> **Alcance (2026-11-16).** La entrega actual es una demostración con imágenes Docker. El despliegue en servidores de la universidad es futuro. Esta es una lista de comprobación de lo que la universidad debe resolver antes de ese despliegue, no un diseño: nada de esto está implementado ahora. Cada punto remite a su deuda en [TECHNICAL_DEBT.md](../baseline/TECHNICAL_DEBT.md).
+> **Alcance (2026-11-16).** La entrega actual es una demostración con imágenes Docker. El despliegue en servidores de la universidad es futuro. Esta es una lista de comprobación de lo que la universidad debe resolver antes de ese despliegue, no un diseño: nada de esto está implementado ahora. Cada punto remite a su deuda en [TECHNICAL_DEBT.md](../baseline/TECHNICAL_DEBT.md). El procedimiento en borrador está en [PRODUCCION_BORRADOR](PRODUCCION_BORRADOR.md).
 
 ## 1. Red y transporte
 

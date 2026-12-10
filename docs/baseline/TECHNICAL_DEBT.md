@@ -1468,6 +1468,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Alto para un despliegue real; nulo para la demostración.
 - **Evidencia:** archivos citados y lista de requisitos en [REQUISITOS_PRODUCCION](../runbooks/REQUISITOS_PRODUCCION.md).
 - **Resolución esperada:** la universidad define el entorno y se escribe el runbook correspondiente.
+- **Avance (2026-12-10):** existe un borrador, [PRODUCCION_BORRADOR](../runbooks/PRODUCCION_BORRADOR.md), con lo que cambia frente al laboratorio y marcas `[NO VERIFICADO]`. No se ha ensayado en un entorno real, por eso la deuda sigue abierta.
 - **Bloquea línea base:** no; requisito de producción.
 - **Estado:** ABIERTA.
 

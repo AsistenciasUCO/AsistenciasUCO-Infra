@@ -73,7 +73,7 @@ AsistenciasUCO-Infra/
 │   │   └── events/            # REALTIME_EVENT_CONTRACT.md (SSE Events)
 │   ├── baseline/              # LINEA_BASE.md, TECHNICAL_DEBT.md (TD-001 a TD-110, registro único)
 │   ├── hardening/             # SECURITY_AND_HARDENING.md
-│   ├── runbooks/              # PRUEBAS_LOCALES.md (vigente), REQUISITOS_PRODUCCION.md; LOCAL_ENVIRONMENT_SETUP.md y MIGRATION_GUIDE.md (parcialmente obsoletos)
+│   ├── runbooks/              # PRUEBAS_LOCALES.md (vigente), REQUISITOS_PRODUCCION.md, PRODUCCION_BORRADOR.md; LOCAL_ENVIRONMENT_SETUP.md y MIGRATION_GUIDE.md (parcialmente obsoletos)
 │   └── user-stories/          # Catálogo maestro de Historias de Usuario (HU001 - HU178)
 └── README.md                  # Este documento
 ```
@@ -167,6 +167,7 @@ cd AsistenciasUCO-Infra\scripts
 * **Guía de Hardening y Mínimo Privilegio:** [`docs/hardening/SECURITY_AND_HARDENING.md`](docs/hardening/SECURITY_AND_HARDENING.md)
 * **Pruebas locales (guía vigente):** [`docs/runbooks/PRUEBAS_LOCALES.md`](docs/runbooks/PRUEBAS_LOCALES.md)
 * **Requisitos para un despliegue real:** [`docs/runbooks/REQUISITOS_PRODUCCION.md`](docs/runbooks/REQUISITOS_PRODUCCION.md)
+* **Borrador de runbook de producción (TD-108, no verificado):** [`docs/runbooks/PRODUCCION_BORRADOR.md`](docs/runbooks/PRODUCCION_BORRADOR.md)
 * **Runbook de Puesta en Marcha (anterior, parcialmente obsoleto):** [`docs/runbooks/LOCAL_ENVIRONMENT_SETUP.md`](docs/runbooks/LOCAL_ENVIRONMENT_SETUP.md)
 * **Guía de Migración y Rollback:** [`docs/runbooks/MIGRATION_GUIDE.md`](docs/runbooks/MIGRATION_GUIDE.md)
 * **Catálogo de Deuda Técnica:** [`docs/baseline/TECHNICAL_DEBT.md`](docs/baseline/TECHNICAL_DEBT.md)
