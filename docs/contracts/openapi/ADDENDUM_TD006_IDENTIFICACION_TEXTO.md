@@ -1,7 +1,7 @@
 # Addendum TD-006: número de identificación como texto en el Golden Path (2026-12-11)
 
 ## Cambio
-- `numeroIdentificacion` pasa de `integer` (int32) a `string` en el parámetro de consulta de `GET /api/v1/estudiantes` y en `components.schemas.EstudianteIdentidad`. Versión del contrato: 1.9.0 a 2.0.0.
+- `numeroIdentificacion` pasa de `integer` (int32) a `string` en el parámetro de consulta de `GET /api/v1/estudiantes` y en `components.schemas.EstudianteResumen`. Versión del contrato: 1.9.0 a 2.0.0.
 - Regla: entre 4 y 20 caracteres, solo letras A-Z y dígitos, sin espacios; el valor se normaliza (recortar y pasar a mayúsculas) y se guarda así. La unicidad `(tipo, número)` es sobre el valor normalizado.
 
 ## Por qué
