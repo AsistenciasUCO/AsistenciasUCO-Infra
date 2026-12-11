@@ -127,6 +127,13 @@ Guion de pruebas manuales por rol para la demostración (qué cambió en el cier
   `python -X utf8 -I AsistenciasUCO-Infra\scripts\database\sembrar_parametros_asistencia_catalogo.py --backend-repo GestioAsistenciaBackend --db-repo GestioAsistenciaDB --limpiar-cache`.
   Toma los valores de `GestioAsistenciaDB/schema/seed/03_parametro.sql`, es idempotente, `--simular` solo muestra lo que haría y un valor
   distinto en el Catálogo no se pisa sin `--actualizar`.
+* El mismo script siembra también `ARCHIVO.*` y los parámetros que el backend exige del Catálogo desde los paquetes E2E (F-5):
+  `PERIODO.ANIO_MINIMO`/`ANIO_MAXIMO`, `TOMA_ASISTENCIA.SEGUNDOS_MINIMOS_ENTRE_TOMAS`, `REGISTRO.DOMINIO_CORREO_ESTUDIANTE`,
+  `VERIFICACION_CORREO.*` (TTL, espera de reenvío y tipos de aviso) y `TIEMPO.*` (sin `TIEMPO.ZONA_HORARIA_IANA`,
+  `GET /coordinador/grupos/{id}/sesiones` responde 500). Los valores salen de las semillas de la BD o, si la BD aún no las trae,
+  de la tabla `EXTRAS` del script. `ASISTENCIA.AVISO_CIERRE_MINUTOS` lo agrega la rama de P3 (Infra #93).
+* Los secretos no van al Catálogo ni al script: la clave de firma de los enlaces de verificación de correo
+  (`VERIFICACION_CORREO_CLAVE_ENLACE`) va en el baúl de secretos (Key Vault) y llega al Backend como variable de entorno.
 
 ## Auto-registro de Keycloak desactivado (laboratorio)
 
