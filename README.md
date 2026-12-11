@@ -74,7 +74,7 @@ AsistenciasUCO-Infra/
 │   │   └── events/            # REALTIME_EVENT_CONTRACT.md (SSE Events)
 │   ├── baseline/              # LINEA_BASE.md, TECHNICAL_DEBT.md (registro único y vigente de deuda técnica)
 │   ├── hardening/             # SECURITY_AND_HARDENING.md
-│   ├── runbooks/              # PRUEBAS_LOCALES.md (vigente), DEMO_DOCKER.md, REQUISITOS_PRODUCCION.md
+│   ├── runbooks/              # PRUEBAS_LOCALES.md (vigente), DEMO_DOCKER.md, REQUISITOS_PRODUCCION.md, PRODUCCION_BORRADOR.md
 │   ├── archive/               # Documentos históricos (ver el aviso al inicio de cada uno)
 │   └── user-stories/          # Catálogo maestro de Historias de Usuario (HU-CATALOG.md)
 └── README.md                  # Este documento
@@ -174,6 +174,7 @@ cd AsistenciasUCO-Infra\scripts
 * **Guía de Hardening y Mínimo Privilegio:** [`docs/hardening/SECURITY_AND_HARDENING.md`](docs/hardening/SECURITY_AND_HARDENING.md)
 * **Pruebas locales (guía vigente):** [`docs/runbooks/PRUEBAS_LOCALES.md`](docs/runbooks/PRUEBAS_LOCALES.md)
 * **Requisitos para un despliegue real:** [`docs/runbooks/REQUISITOS_PRODUCCION.md`](docs/runbooks/REQUISITOS_PRODUCCION.md)
+* **Borrador de runbook de producción (TD-108, no verificado):** [`docs/runbooks/PRODUCCION_BORRADOR.md`](docs/runbooks/PRODUCCION_BORRADOR.md)
 * **Guía de seguridad (Security Baseline, contingencia `legacy`):** [`docs/hardening/GUIA_SEGURIDAD.md`](docs/hardening/GUIA_SEGURIDAD.md)
 * **Documentos históricos:** [`docs/archive/`](docs/archive/) (puesta en marcha anterior, migración, inventario de la Fase 0, guías de seguridad previas)
 * **Catálogo de Deuda Técnica:** [`docs/baseline/TECHNICAL_DEBT.md`](docs/baseline/TECHNICAL_DEBT.md)
