@@ -157,12 +157,12 @@ public class AsistenciaWiringConfiguration {
       <table>
         <thead><tr><th>Prueba</th><th>Qué garantiza</th></tr></thead>
         <tbody>
-          <tr><td><code>CleanArchitectureRulesTest</code></td><td><code>application</code> no depende de <code>infrastructure</code> ni de Reactor/WebFlux; los controladores no dependen de JDBC ni de <code>UseCaseImpl</code>; el código productivo no referencia procedimientos <code>usp_internal_*</code>.</td></tr>
+          <tr><td><code>CleanArchitectureRulesTest</code></td><td><code>application</code> no depende de <code>infrastructure</code> ni de Reactor/WebFlux; los controladores no dependen de JDBC ni de <code>UseCaseImpl</code>; el código productivo no referencia procedimientos internos (<code>*_interno</code>).</td></tr>
           <tr><td><code>Controllers<wbr>Must<wbr>Depend<wbr>Only<wbr>On<wbr>Input<wbr>Ports<wbr>Test</code></td><td>Un controlador solo habla con puertos primarios.</td></tr>
           <tr><td><code>Jpa<wbr>Repository<wbr>Architecture<wbr>Rules<wbr>Test</code></td><td>Los <code>*JpaRepository</code> llevan <code>@Repository</code>, implementan el puerto directamente, no usan <code>java.sql</code> ni <code>spring.jdbc</code>, y no existen envoltorios <code>*RepositorySqlServerAdapter</code>.</td></tr>
           <tr><td><code>JpaIsolationRulesTest</code>, <code>JpaBootstrapStandardRulesTest</code></td><td>JPA queda confinado a la infraestructura y usa el arranque estándar de Boot.</td></tr>
           <tr><td><code>Produccion<wbr>Solo<wbr>Invoca<wbr>Procedimientos<wbr>Publicos<wbr>Test</code></td><td>Solo se llaman SP públicos (<code>usp_*</code>), nunca internos.</td></tr>
-          <tr><td><code>Use<wbr>Cases<wbr>Should<wbr>Not<wbr>Know<wbr>Sql<wbr>Result<wbr>Protocol<wbr>Test</code></td><td>Los casos de uso no conocen la tupla SQL (<code>idResultado</code>, <code>exitoso</code>, ...).</td></tr>
+          <tr><td><code>Use<wbr>Cases<wbr>Should<wbr>Not<wbr>Know<wbr>Sql<wbr>Result<wbr>Protocol<wbr>Test</code></td><td>Los casos de uso no conocen la tupla SQL (<code>estadoResultado</code>, <code>mensajeUsuarioResultado</code>, ...).</td></tr>
           <tr><td><code>Messaging<wbr>Isolation<wbr>Architecture<wbr>Test</code></td><td>AR01–AR05: application sin <code>infrastructure.<wbr>notification</code>, controladores sin outbox, adaptadores sin estereotipos, solo <code>@Configuration</code> los instancia, sin service locator.</td></tr>
           <tr><td><code>Identity<wbr>Provider<wbr>Isolation<wbr>Rules<wbr>Test</code>, <code>Security<wbr>Provider<wbr>Isolation<wbr>Rules<wbr>Test</code>, <code>Storage<wbr>Provider<wbr>Isolation<wbr>Rules<wbr>Test</code></td><td>Ninguna capa interna conoce a Keycloak, Baseline ni MinIO.</td></tr>
           <tr><td><code>AuditCoverageArchitectureTest</code>, <code>AdminMutacionesAuditadasTest</code></td><td>Todo endpoint mutante de administración lleva <code>@AuditableOperation</code>.</td></tr>
@@ -812,7 +812,7 @@ flowchart LR
     <ul>
       <li><code>app.<wbr>adapters.<wbr>security.<wbr>provider</code> / <code>identity.provider</code>: <code>baseline</code> (por defecto) o <code>legacy</code>.</li>
       <li><code>vault</code>: <code>azure_keyvault</code> o <code>local_env</code>. <code>parameter-catalog</code>: <code>azure_appconfig</code>, <code>sqlserver</code> o <code>catalogoparametros</code>. <code>message-catalog</code>: <code>azure</code>, <code>messageucolab</code> o <code>sqlserver</code>.</li>
-      <li><code>storage</code>: <code>minio</code> (único soportado). <code>realtime</code>: <code>local-sse</code>. <code>audit</code>: <code>logging</code>. <code>notification</code>: <code>log</code>, <code>outbox</code> o <code>composite</code>.</li>
+      <li><code>storage</code>: <code>minio</code> (único soportado). <code>realtime</code>: <code>local-sse</code> (predeterminado en todos los perfiles) o <code>redis-sse</code> (opcional, para varias réplicas). <code>audit</code>: <code>logging</code>. <code>notification</code>: <code>log</code>, <code>outbox</code> o <code>composite</code>.</li>
     </ul>
     <h3>Variables de entorno (solo nombres)</h3>
     <details class="acordeon">

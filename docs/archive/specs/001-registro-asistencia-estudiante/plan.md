@@ -1,7 +1,9 @@
+> Histórico (2026-12-10). Vigente: [HU-CATALOG.md](../../../user-stories/HU-CATALOG.md) y la plantilla [`_template`](../../../specs/_template/spec.md); este ejemplo usa el diseño anterior (JDBC, tupla idResultado).
+
 # 📐 Plan Técnico de Arquitectura e Implementación: Registro de Asistencia
 
 > **Documento:** `docs/specs/001-registro-asistencia-estudiante/plan.md`  
-> **HU Asociada:** [HU027](file:///c:/Proyectos/GestioAsistencia/docs/historias-de-usuario.md) — Registro en vivo de asistencia por sesión  
+> **HU Asociada:** [HU027](file:///c:/Proyectos/GestionAsistencia/docs/historias-de-usuario.md) — Registro en vivo de asistencia por sesión  
 > **Especificación:** [`spec.md`](spec.md) | **Tareas:** [`tasks.md`](tasks.md)  
 > **Estado:** `[IMPLEMENTADO]`
 
@@ -110,6 +112,6 @@ AsistenciaRepositorySqlServerAdapter (Secondary Adapter con JdbcTemplate)
 ## 6. Documentos Relacionados
 - [Especificación Funcional (spec.md)](spec.md)
 - [Desglose de Tareas (tasks.md)](tasks.md)
-- [Arquitectura Integral del Sistema](file:///c:/Proyectos/GestioAsistencia/docs/arquitectura-integral.md)
-- [Arquitectura Realtime SSE](file:///c:/Proyectos/GestioAsistencia/docs/realtime-sse-architecture.md)
-- [Catálogo de Historias de Usuario](file:///c:/Proyectos/GestioAsistencia/docs/historias-de-usuario.md)
+- [Arquitectura Integral del Sistema](file:///c:/Proyectos/GestionAsistencia/docs/arquitectura-integral.md)
+- [Arquitectura Realtime SSE](file:///c:/Proyectos/GestionAsistencia/docs/realtime-sse-architecture.md)
+- [Catálogo de Historias de Usuario](file:///c:/Proyectos/GestionAsistencia/docs/historias-de-usuario.md)

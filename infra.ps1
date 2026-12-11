@@ -120,7 +120,7 @@ function Show-Help {
     Write-Host "  db-deploy        Compila el esquema DDL relacional (tablas, funciones, vistas, SPs)." -ForegroundColor White
     Write-Host "                   Sobre una BD con datos, aplicar ANTES las migraciones (GestioAsistenciaDB\scripts\migrar.ps1);" -ForegroundColor White
     Write-Host "                   en el laboratorio use 'datos-prueba cargar', que ya respeta ese orden (TD-081)." -ForegroundColor White
-    Write-Host "  db-seed          Restablece la semilla limpia institucional (11 usuarios canonicos)." -ForegroundColor White
+    Write-Host "  db-seed          Semilla limpia del flujo anterior (11 usuarios canonicos); vigente: datos-prueba cargar." -ForegroundColor White
     Write-Host "  reload-db        Compila esquema DDL y restablece la semilla limpia en un solo paso." -ForegroundColor White
     Write-Host "  db-test          Ejecuta la suite transaccional de pruebas de BD (test_suite.sql)." -ForegroundColor White
     Write-Host "  db-reset-qa      Estado base de pruebas ampliado: -Mode Base|Snapshot|Restore (-Backup, -StopBackend, -Yes)." -ForegroundColor White
@@ -132,7 +132,7 @@ function Show-Help {
     Write-Host "                   Opciones: -Role Estudiante|Docente|Coordinador|Decano|Administrador" -ForegroundColor Gray
     Write-Host "  kc-diagnose      Audita el endpoint OIDC y la firma de tokens de Keycloak." -ForegroundColor White
     Write-Host "  kc-bootstrap     Reconcilia realm, roles y clientes OAuth2 en Keycloak." -ForegroundColor White
-    Write-Host "  kc-seed          Siembra/reestablece los 11 usuarios canonicos en Keycloak." -ForegroundColor White
+    Write-Host "  kc-seed          Siembra los 11 usuarios del Keycloak propio (flujo anterior; solo contingencia)." -ForegroundColor White
     Write-Host ""
     Write-Host "4. ALMACENAMIENTO DE OBJETOS (MINIO & CLAMAV):" -ForegroundColor Yellow
     Write-Host "  storage-up       Levanta los servicios de almacenamiento (MinIO S3 API y ClamAV)." -ForegroundColor White
@@ -162,12 +162,12 @@ function Show-Help {
     Write-Host "                   Opciones: -Mode azure | messageucolab | status [-ClientId <svc-...>]" -ForegroundColor Gray
     Write-Host ""
     Write-Host "6. CALIDAD, GOBERNANZA Y SEGURIDAD (DEVSECOPS):" -ForegroundColor Yellow
-    Write-Host "  verify           Pre-Flight Check integral: Auditoria de Secretos + Contratos WORM." -ForegroundColor White
+    Write-Host "  verify           Pre-Flight Check integral: Secretos + Contratos WORM + Rutas por Rol + Terminos retirados en la documentacion." -ForegroundColor White
     Write-Host "  check-secrets    Escanea el repositorio en busca de credenciales o secretos expuestos." -ForegroundColor White
     Write-Host "  verify-contracts Valida firmas SHA-256 de contratos WORM y paridad cross-repo." -ForegroundColor White
     Write-Host "  sync-hus         Sincroniza y cataloga Work Items hacia docs/work-items/INDEX.md." -ForegroundColor White
     Write-Host "  test-backend     Ejecuta el gate de pruebas del Backend (ArchUnit, unitarios)." -ForegroundColor White
-    Write-Host "  test-e2e         Ejecuta la suite de pruebas E2E automatizadas para las HUs." -ForegroundColor White
+    Write-Host "  test-e2e         Ejecuta la suite E2E de las HUs (scripts/tests/test_all_hus.ps1, PKCE contra Security Baseline)." -ForegroundColor White
     Write-Host ""
     Write-Host "==============================================================================" -ForegroundColor DarkGray
     Write-Host " PILARES DEL HARDENING INSTITUCIONAL UCO:" -ForegroundColor Cyan
@@ -546,7 +546,7 @@ switch ($Command.ToLowerInvariant()) {
         Write-Host " PRE-FLIGHT CHECK: VERIFICACION INTEGRAL DE HARDENING Y CONTRATOS" -ForegroundColor Cyan
         Write-Host "==============================================================================" -ForegroundColor Cyan
 
-        Write-Host "`n[1/3] Auditoria de Higiene y Secretos..." -ForegroundColor Yellow
+        Write-Host "`n[1/4] Auditoria de Higiene y Secretos..." -ForegroundColor Yellow
         $secScript = Join-Path $infraRoot "scripts\security\check-secrets.ps1"
         & $secScript -InfraOnly
         if ($LASTEXITCODE -ne 0) {
@@ -554,7 +554,7 @@ switch ($Command.ToLowerInvariant()) {
             exit 1
         }
 
-        Write-Host "`n[2/3] Verificacion de Contratos WORM y Paridad Cross-Repo..." -ForegroundColor Yellow
+        Write-Host "`n[2/4] Verificacion de Contratos WORM y Paridad Cross-Repo..." -ForegroundColor Yellow
         $contrScript = Join-Path $infraRoot "scripts\quality\verify-contracts.ps1"
         & $contrScript
         if ($LASTEXITCODE -ne 0) {
@@ -562,11 +562,19 @@ switch ($Command.ToLowerInvariant()) {
             exit 1
         }
 
-        Write-Host "`n[3/3] Verificacion de Rutas por Rol (Access Catalog F-ADM-020)..." -ForegroundColor Yellow
+        Write-Host "`n[3/4] Verificacion de Rutas por Rol (Access Catalog F-ADM-020)..." -ForegroundColor Yellow
         $rutasScript = Join-Path $infraRoot "scripts\docs\generar-rutas-por-rol.ps1"
         & $rutasScript -Check
         if ($LASTEXITCODE -ne 0) {
             Write-Error "Fallo en la verificacion de rutas por rol."
+            exit 1
+        }
+
+        Write-Host "`n[4/4] Verificacion de Terminos Retirados en la Documentacion (*.md y skills)..." -ForegroundColor Yellow
+        $terminosScript = Join-Path $infraRoot "scripts\quality\check-terminos-retirados.ps1"
+        & $terminosScript
+        if ($LASTEXITCODE -ne 0) {
+            Write-Error "Fallo en la verificacion de terminos retirados."
             exit 1
         }
 
@@ -594,7 +602,7 @@ switch ($Command.ToLowerInvariant()) {
     }
 
     "test-e2e" {
-        Invoke-TargetScript (Join-Path $infraRoot "scripts\quality\test-e2e-hus.ps1")
+        Invoke-TargetScript (Join-Path $infraRoot "scripts\tests\test_all_hus.ps1")
     }
 
     default {

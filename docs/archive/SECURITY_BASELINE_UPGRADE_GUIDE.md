@@ -1,3 +1,5 @@
+> Histórico (2026-12-10). Vigente: [GUIA_SEGURIDAD.md](../hardening/GUIA_SEGURIDAD.md)
+
 # Guía Operativa: Actualización de Security Baseline y retiro del Keycloak propio del arranque
 
 > **Ámbito:** Infraestructura Transversal  

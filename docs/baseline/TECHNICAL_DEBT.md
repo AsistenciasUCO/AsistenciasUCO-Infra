@@ -155,13 +155,13 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-103](#td-103) | `environment.production` queda en `false` en el build de producción | CERRADA — RESUELTA POR EVIDENCIA (2026-12-04; Frontend PR 168) | no; requisito de producción |
 | [TD-104](#td-104) | SSE sin límite de conexiones por usuario ni revalidación de ámbito tras suscribir | CERRADA (2026-12-04; Backend PR 199) | no; requisito de producción |
 | [TD-105](#td-105) | 59 llamadas `assume*` en 18 pruebas de integración del backend pueden omitirse en silencio (17 omitidas en la última corrida) | CERRADA (2026-12-05; Backend PR 200) | no (relacionada con TD-044) |
-| [TD-106](#td-106) | Los E2E del frontend corren solo contra el simulador y en modo `legacy` | ABIERTA / NON_BLOCKING | no |
+| [TD-106](#td-106) | Los E2E del frontend corren solo contra el simulador y en modo `legacy` | ABIERTA / NON_BLOCKING; suite de laboratorio escrita y en verde contra el laboratorio (6 de 6, 2026-12-10); el simulador sigue en el bundle | no |
 | [TD-107](#td-107) | Frontend con filtrado, paginación y cálculos de negocio en el cliente | CERRADA (seis paquetes W1A a W3I, 2026-11-17); remanentes en TD-119 | no |
 | [TD-108](#td-108) | Sin configuración ni runbook de producción (Keycloak en `start-dev`, HTTP, sin TLS, sin rollback) | ABIERTA | no; requisito de producción |
 | [TD-109](#td-109) | Sin política de caché en nginx para `index.html` y los assets con hash | CERRADA (Frontend PR 140, 2026-11-17) | no |
 | [TD-110](#td-110) | Migración futura a sesión por cookie HttpOnly / BFF para producción (diferida) | DIFERIDA A PRODUCCIÓN | no |
 | [TD-111](#td-111) | Dos pruebas de BD inestables ajenas a los cambios (`CULM001_D3_13`, `LB004D_W2_ATTACH_STATE_UTC`) | CERRADA — NO REPRODUCIBLE (2026-12-05) | no |
-| [TD-112](#td-112) | Simulador del frontend incompleto o divergente del backend real | ABIERTA / NON_BLOCKING | no |
+| [TD-112](#td-112) | Simulador del frontend incompleto o divergente del backend real | CERRADA en la rama `fix/td-106-112-e2e-simulador` del frontend (2026-12-10), pendiente de mezcla; residuo en la entrada | no |
 | [TD-113](#td-113) | Textos de interfaz literales fuera del catálogo y rótulos de período escritos a mano | CERRADA (2026-12-05; Frontend PR 186) | no |
 | [TD-114](#td-114) | Código del frontend sin uso tras el cierre y servicio duplicado | CERRADA (2026-12-05; Frontend PR 186) | no |
 | [TD-115](#td-115) | RBAC por perfil acepta código o nombre; ~120 llamadores pasan el nombre; perfiles y estados literales en SP y vistas | CERRADA (2026-12-05; BD PR 188) | no |
@@ -173,9 +173,9 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-121](#td-121) | `/admin/docentes` muestra solo docentes con vínculo activo (HU136): un docente sin vínculo no aparece en el selector del administrador | CERRADA — NO APLICA (2026-12-04) | no |
 | [TD-122](#td-122) | 14 cuentas de prueba posteriores al conjunto de datos alteran los conteos de `verificar_datos_prueba.py` (26 de 28) | CERRADA (2026-12-05; laboratorio) | no |
 | [TD-123](#td-123) | Incidente operativo del 2026-11-16: contenedor desechable montó el volumen de MinIO del laboratorio; verificación de objetos pendiente | CERRADA — NO APLICA (2026-12-04) | no |
-| [TD-124](#td-124) | Notificaciones: autenticación entre servicios con `X-Api-Key` (secreto compartido); falta OAuth2 client-credentials | ABIERTA | no; requisito de producción |
+| [TD-124](#td-124) | Notificaciones: autenticación entre servicios con `X-Api-Key` (secreto compartido); OAuth2 client-credentials ya implementado como opción, falta la identidad de servicio en Seguridad y el addendum del contrato | PARCIAL | no; requisito de producción |
 | [TD-125](#td-125) | Prueba inestable del Backend `CatalogoParametrosHttpParameterCatalogAdapterTest.fallo_sincrono_al_lanzar_el_refresco` (TooManyActualInvocations por tiempos) | CERRADA (2026-12-05; Backend PR 200) | no |
-| [TD-126](#td-126) | Notificaciones: el token de verificación de correo vive en memoria (`VerificacionCorreoMarcadorProvider`); un reinicio entre intentos reemite y revoca el enlace previo | ABIERTA | no |
+| [TD-126](#td-126) | Notificaciones: el token de verificación de correo vive en memoria (`VerificacionCorreoMarcadorProvider`); un reinicio entre intentos reemite y revoca el enlace previo | CERRADA | no |
 | [TD-127](#td-127) | Catálogo de Parámetros 0.1.17: los ambientes y estados de metadato-ambiente pasaron a ids fijos sin migrar los datos de 0.1.7 (metadatos huérfanos; `GET /ambientes/<id viejo>` 404) | ABIERTA | no |
 | [TD-128](#td-128) | Catálogo de Parámetros 0.1.17: el compose obliga a `app` a depender de `otel-collector` y este de `jaeger`; sin observabilidad no se puede levantar solo el núcleo | ABIERTA | no |
 | [TD-129](#td-129) | Seguridad 0.1.13/0.1.14: crear una identidad de servicio puede responder 500 por timeout de 3 s y dejar el cliente en Keycloak sin fila en el PDP | ABIERTA | no |
@@ -936,7 +936,7 @@ GOLDEN PATH EFFECT:         NONE
 - **Clasificación:** `DATA_LOSS_CONTRACT_GAP`. **Prioridad:** MEDIA.
 - **Descripción:** `dbo.usp_radicar_solicitud_revision_asistencia_v2` recibía `@categoria` pero no la persistía al no existir columna en `SolicitudRevisionAsistencia`.
 - **Impacto:** Pérdida de la causal/categoría normativa (médica, laboral, etc.) elegida por el estudiante al radicar.
-- **Resolución en CULM-001 D.2:** Se agregó la clave foránea `idCategoriaJustificacion` en `SolicitudRevisionAsistencia`, persistida por `usp_internal_radicar_solicitud_revision` y expuesta en vistas y DTOs (HU014/HU015).
+- **Resolución en CULM-001 D.2:** Se agregó la clave foránea `idCategoriaJustificacion` en `SolicitudRevisionAsistencia`, persistida por `usp_internal_radicar_solicitud_revision` y expuesta en vistas y DTOs (HU014/HU015). <!-- historico -->
 - **Estado:** **CLOSED (2026-11-07, CULM-001 D.2)**. **Work item:** CULM-001 Paquete D (D.2).
 
 ## TD-061
@@ -1355,13 +1355,13 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 ## TD-099
 
 - **Origen:** auditoría del 2026-11-16.
-- **Descripción:** el generador de entorno escribe `SPRING_DATASOURCE_USERNAME=sa` en el `.env` del backend, así que el mínimo privilegio no se ejerce en ningún entorno generado con él. Además existen dos roles distintos de aplicación: `db_app_executor` (Infra, `components/sqlserver/init/01-hardening-least-privilege.sql`) y `rol_asistencias_runtime` (repositorio de BD, `schema/security/rol_asistencias_runtime.sql`).
+- **Descripción:** el generador de entorno escribe `SPRING_DATASOURCE_USERNAME=sa` en el `.env` del backend, así que el mínimo privilegio no se ejerce en ningún entorno generado con él. Además existen dos roles distintos de aplicación: `db_app_executor` (Infra, `components/sqlserver/init/01-hardening-least-privilege.sql`) y `rol_asistencias_runtime` (repositorio de BD, `schema/security/rol_asistencias_runtime.sql`). <!-- historico -->
 - **Impacto:** Alto en producción (la aplicación podría hacer cualquier cosa en el motor); nulo para la demostración local. Contradice `CONSTITUTION.md` 2.07.1 ("nunca se conectan con `sa`").
 - **Evidencia:** `AsistenciasUCO-Infra/scripts/orchestration/init-env.ps1` (~línea 265) y los dos scripts de rol citados.
 - **Resolución esperada:** un solo rol y un usuario SQL dedicado de mínimo privilegio en el generador de entorno; documentar el rol vigente y retirar el otro.
 - **Bloquea línea base:** no; requisito de producción.
 - **Estado:** ABIERTA.
-- **Cierre (2026-12-04):** CERRADA (2026-12-04; BD PR 186, Infra PR 86). `init-env.ps1` conecta el backend como `app_asistencias_user` con `APP_DB_PASSWORD`; `01-hardening-least-privilege.sql` crea o sincroniza el login y `schema/security/zzz_usuario_aplicacion_runtime.sql` lo deja solo en `rol_asistencias_runtime` (sale de `db_app_executor` y de `db_owner`). Sin el login (CI) el script no hace nada.
+- **Cierre (2026-12-04):** CERRADA (2026-12-04; BD PR 186, Infra PR 86). `init-env.ps1` conecta el backend como `app_asistencias_user` con `APP_DB_PASSWORD`; `01-hardening-least-privilege.sql` crea o sincroniza el login y `schema/security/zzz_usuario_aplicacion_runtime.sql` lo deja solo en `rol_asistencias_runtime` (sale de `db_app_executor` y de `db_owner`). Sin el login (CI) el script no hace nada. <!-- historico -->
 
 ## TD-100
 
@@ -1441,7 +1441,9 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Nota (2026-11-17):** con el cierre de TD-102 el contenedor ya no arranca con `USE_MOCKS=true` sin `ALLOW_MOCKS=true`, pero el simulador sigue en el bundle de producción (`mock-backend-lazy.interceptor.ts:8`, importación dinámica). Excluirlo del build de producción queda como parte de esta deuda, junto con ampliar los E2E contra el stack real. Ver también TD-112 (el simulador diverge del backend real).
 - **Resolución esperada:** un subconjunto de E2E contra el stack real en modo `baseline`.
 - **Bloquea línea base:** no.
-- **Estado:** ABIERTA / NON_BLOCKING (aplazable).
+- **Estado:** ABIERTA / NON_BLOCKING (aplazable); avance del 2026-12-10 en la nota siguiente.
+- **Avance (2026-12-10):** rama `fix/td-106-112-e2e-simulador` del frontend (apilada sobre `fix/e2e-frontend-olas`, PR 201). Nueva configuración `playwright.lab.config.ts` (`npm run e2e:lab`, fuera de la CI por defecto) y suite `e2e-lab/`: login PKCE real contra Security Baseline por el formulario de Keycloak, un recorrido de solo lectura por rol (administrador, decano, coordinador, docente, estudiante) con comprobación de cero respuestas de API con estado >= 400, cierre de sesión del docente y verificación de que el token no queda en `localStorage`/`sessionStorage`. Credenciales solo por variables de entorno (`E2E_LAB_PASSWORD`, `E2E_LAB_USER_<ROL>`; ver `e2e-lab/README.md`). `tsc` de la suite y la lista de pruebas (`playwright test -c playwright.lab.config.ts --list`, 6 pruebas) pasan; **no se ejecutó contra el laboratorio** porque estaba apagado (sin contenedores `asis-app-*` ni Keycloak en `:19090`). No hay recorrido de escritura: ninguna escritura de la interfaz es idempotente en el laboratorio. Para cerrar la deuda falta retirar el simulador del bundle de producción.
+- **Corrida contra el laboratorio (2026-12-10, tarde):** `npm run e2e:lab` sobre la integración local de las ramas de la noche (frontend, backend y BD de `integ/noche-2026-12-10`, imágenes construidas desde esos worktrees, BD del laboratorio migrada a la 129, escenario `basico`, `seguridad=baseline`) con el Chrome del sistema (`channel: 'chrome'` en una configuración temporal sin commitear): **6 de 6 pruebas aprobadas** (los cinco recorridos por rol y la comprobación del token solo en memoria).
 
 ## TD-107
 
@@ -1468,6 +1470,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Alto para un despliegue real; nulo para la demostración.
 - **Evidencia:** archivos citados y lista de requisitos en [REQUISITOS_PRODUCCION](../runbooks/REQUISITOS_PRODUCCION.md).
 - **Resolución esperada:** la universidad define el entorno y se escribe el runbook correspondiente.
+- **Avance (2026-12-10):** existe un borrador, [PRODUCCION_BORRADOR](../runbooks/PRODUCCION_BORRADOR.md), con lo que cambia frente al laboratorio y marcas `[NO VERIFICADO]`. No se ha ensayado en un entorno real, por eso la deuda sigue abierta.
 - **Bloquea línea base:** no; requisito de producción.
 - **Estado:** ABIERTA.
 
@@ -1487,7 +1490,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Origen:** decisión del responsable, 2026-11-16 (cierra TD-084).
 - **Descripción:** migración futura a una sesión por cookie `HttpOnly` con protección CSRF, o a un patrón BFF, para producción. Se evaluó y se difirió. Motivos: (1) el PEP de Security Baseline exige el Bearer del usuario; (2) haría falta un cliente confidencial; (3) tres contratos congelados fijan Bearer (`docs/contracts/openapi/openapi-golden-path.yaml`, `docs/contracts/openapi/BACKEND_GOLDEN_PATH_CONTRACT.md` y `docs/contracts/events/REALTIME_EVENT_CONTRACT.md`).
 - **Impacto:** Bajo para la demostración. El modo `baseline` guarda el access token solo en memoria; el modo `legacy` (contingencia, `SECURITY_PROVIDER=legacy`) conserva además un refresh token en `sessionStorage` (`auth.service.ts`), por eso no debe usarse fuera del laboratorio.
-- **Evidencia:** cabecera de `baseline-oidc.ts` en el frontend (access token solo en memoria, sin refresh token), `CONSTITUTION.md` 4.04.1 y [SECURITY_BASELINE_INTEGRATION](../governance/SECURITY_BASELINE_INTEGRATION.md).
+- **Evidencia:** cabecera de `baseline-oidc.ts` en el frontend (access token solo en memoria, sin refresh token), `CONSTITUTION.md` 4.04.1 y [GUIA_SEGURIDAD](../hardening/GUIA_SEGURIDAD.md).
 - **Resolución esperada:** si la universidad lo exige, una nueva decisión con cambio de los contratos congelados y de la configuración de Security Baseline.
 - **Bloquea línea base:** no.
 - **Estado:** DIFERIDA A PRODUCCIÓN.
@@ -1511,7 +1514,9 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Evidencia:** `GestioAsistenciaFrontend/src/app/core/interceptors/mock-backend.interceptor.ts` (respuesta 501 por defecto en las líneas ~1105-1112; el padrón copia `e.estadoMatricula`, líneas 116-117, mientras `codigoMatriculaMock` mapea `ACTIVO` a `A`, líneas 94-96, y la matriz declara que no simula sesiones, líneas 779-780; el filtro `grupoId` de reclamos está en la línea 760); `core/services/session-v2.service.ts:44` (la ruta v2 que el simulador no atiende); `core/mocks/role-management.mock.ts` (`MOCK_SOLICITUDES_REVISION` sin campo `grupoId`). El 501 al elegir un grupo es lo observado en el recorrido; esta revisión lo dedujo de la lectura del código y no lo reprodujo.
 - **Resolución esperada:** completar el simulador con las rutas y los códigos del backend real, o retirarlo del build de producción (TD-106).
 - **Bloquea línea base:** no.
-- **Estado:** ABIERTA / NON_BLOCKING.
+- **Estado:** CERRADA en la rama `fix/td-106-112-e2e-simulador` del frontend (2026-12-10), pendiente de mezcla.
+- **Cierre (2026-12-10):** (1) el simulador atiende ahora las rutas GET que las pantallas piden al cargar y antes caían en 501 (`configuracion/reclamos|registro-estudiante|identidad`, motivos de cancelación del coordinador, bandejas `revisiones-cancelacion` de docente, coordinador y decano, `v2/sesiones` por grupo y por id, comparativa y tendencia del administrador, tipos de programa, programas de la institución, recesos, candidatos, bitácora y asistencias de grupo) con las formas de los DTO del backend (`mock-rutas-backend.ts`); (2) los reclamos simulados traen `grupoId` y el filtro por grupo ya no devuelve vacío; (3) el estado de matrícula es `A`/`I` con nombre `Activo`/`Inactivo` en el padrón, la matriz, el resumen y `student.service` (`mock-matricula.ts`). Detección automática: `scripts/check-simulador-rutas.mjs` (en `npm run verify`) compara cada ruta que el frontend llama contra una copia con hash del `access-catalog.json` del backend (169 rutas, cero divergencias) y la prueba `mock-backend-rutas.spec.ts` exige que el simulador atienda cada GET del frontend. Evidencia: `npm run verify` en verde (4416 pruebas, cobertura 96,9 % de líneas), `npm run e2e` contra el simulador 21 de 21.
+- **Residuo:** las rutas GET que el simulador no atiende están enumeradas en `NO_SIMULADAS` de `mock-backend-rutas.spec.ts` con su motivo: las que el servicio resuelve con datos locales en modo mock (`docente/grupos`, `decano/grupos`, `docente/asignaturas`, padrón por grupo), las sin pantalla (`GET /grupos`, `GET /estudiantes/{id}`) y las que se piden al abrir un detalle o descargar (detalle de reclamo del docente, ficha del estudiante del coordinador, archivos y planilla Excel). Solo se cubre el método GET; las escrituras del simulador no se contrastan con el catálogo del backend más allá de la existencia de la ruta.
 
 ## TD-113
 
@@ -1642,7 +1647,9 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Evidencia:** `docs/contracts/notificaciones/NOTIFICACIONES_CONTRACT.md` (sección 4); `Complementos/Notificaciones/Guia-integracion-Notificaciones.md` (sección 2).
 - **Resolución esperada:** cuando Seguridad ofrezca client-credentials para servicios, registrar al Backend como cliente, validar el JWT en el componente (y retirar `X-Api-Key`), publicar el cambio como addendum del contrato con hash nuevo y rotar el secreto.
 - **Bloquea línea base:** no.
-- **Estado:** ABIERTA; requisito de producción.
+- **Estado:** PARCIAL; requisito de producción.
+- **Avance (2026-12-10, rama `fix/e2e-p4-identidad-registro`, paquete P4):** el modo OAuth2 ya existe y es configurable, con `X-Api-Key` como valor por defecto (no cambia el laboratorio). Servicio (`servicios/notificaciones/notificaciones-uco`): `NOTIFICACIONES_AUTH_MODO=oauth2` + `NOTIFICACIONES_AUTH_ISSUER_URI` (+ `NOTIFICACIONES_AUTH_AUDIENCE` opcional) activan `BearerJwtFilter`, que valida firma (JWKS del emisor), emisor, vigencia y audiencia, y reemplaza a `ApiKeyFilter`. Backend: `NOTIFICACIONES_AUTH_MODE=oauth2` + `NOTIFICACIONES_TOKEN_URI`, `NOTIFICACIONES_CLIENT_ID`, `NOTIFICACIONES_CLIENT_SECRET` (+ `NOTIFICACIONES_SCOPE`) hacen que `ClientCredentialsTokenProvider` obtenga y guarde el token y se envíe `Authorization: Bearer` en lugar de `X-Api-Key`. Pruebas con un emisor OIDC local que firma JWT reales (`BearerJwtFilterTest`, `ClientCredentialsTokenProviderTest`).
+- **Pendiente:** (1) que Seguridad registre una identidad de servicio (client-credentials) para el Backend y entregue `client-id`, secreto, `issuer-uri` y la audiencia; (2) publicar el addendum del contrato de Notificaciones (el contrato congelado y su hash siguen declarando solo `ApiKey`; el modo OAuth2 no cambia ninguna ruta ni cuerpo, solo el esquema de seguridad) y retirar `X-Api-Key` cuando se active en producción; (3) rotar el secreto; (4) probar el flujo completo contra el emisor real de Seguridad (aquí solo se probó contra un emisor local).
 
 ## TD-125
 
@@ -1663,7 +1670,9 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Evidencia:** `GestioAsistenciaBackend`, `VerificacionCorreoMarcadorProvider`.
 - **Resolución esperada:** persistir el marcador con un procedimiento almacenado idempotente (emitir-o-reutilizar token vigente por usuario y propósito) en la BD, en vez de memoria del proceso; cambio de DB y Backend con su contrato.
 - **Bloquea línea base:** no.
-- **Estado:** ABIERTA / NON_BLOCKING.
+- **Estado:** CERRADA.
+- **Cierre (2026-12-10, P4):** el token deja de ser aleatorio y volátil: con `VERIFICACION_CORREO_CLAVE_ENLACE` (secreto del backend, mínimo 32 caracteres) se deriva como `HMAC-SHA256(clave, idNotificacion)` en base64url, de modo que un reintento tras reiniciar produce el mismo enlace. En la BD sigue guardándose solo el SHA-256 (no se persiste el token en claro; no se usó la BD propia de Notificaciones porque el enlace se arma en el Backend, que es quien conoce el token, y la tabla `TokenVerificacionCorreo` ya es su fuente de verdad). `usp_emitir_token_verificacion_correo` (migración 125) es idempotente por hash: el mismo hash vigente no revoca ni inserta; un hash usado, revocado o vencido se rechaza con `VCE_002` y el proveedor lo trata como aviso obsoleto (fallo permanente). Pruebas: `VerificacionCorreoMarcadorProviderTest` (TD126_*) y `DB-T04` en `test_ident001_correo_verificacion.sql`.
+- **Pendiente operativo:** configurar `VERIFICACION_CORREO_CLAVE_ENLACE` en el baúl de secretos de cada ambiente; sin ella el backend avisa en el arranque y conserva el comportamiento anterior.
 
 ## TD-127
 
