@@ -1,3 +1,5 @@
+> Histórico (2026-12-10). Vigente: [README.md](../../README.md)
+
 # 🗺️ INVENTORY_MAPPING.md — Mapa de Inventario y Clasificación de Activos (Fase 0)
 
 > **Ecosistema:** Sistema de Gestión de Asistencia UCO  

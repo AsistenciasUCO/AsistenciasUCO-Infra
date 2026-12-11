@@ -1,3 +1,5 @@
+> Histórico (2026-12-10). Vigente: [sistema-diseno-tokens.md](file:///c:/Proyectos/GestionAsistencia/GestioAsistenciaFrontend/docs/sistema-diseno-tokens.md) (tokens UCO v8.0 del repo de Frontend)
+
 # Sistema de Diseño: Aurora Education — GestioAsistencia UCO
 > **Versión:** 2.0.0 | **Stack:** Angular 18/19 (Signals & OnPush) & Tailwind CSS v4.0+  
 > **Ámbito:** Frontend Institucional UCO
