@@ -32,7 +32,7 @@ import urllib.request
 APLICACION = "AsistenciasUCO"
 BASE = "http://localhost:8081/catalogo-parametros/api/v1"
 GRUPO = "ASISTENCIA"
-CLAVES = ("DIAS_LIMITE_JUSTIFICACION", "UMBRAL_ALERTA_ADVERTENCIA", "UMBRAL_ALERTA_PERDIDA", "MARGEN_RETARDO_MINUTOS",
+CLAVES = ("DIAS_LIMITE_JUSTIFICACION", "UMBRAL_ALERTA_ADVERTENCIA", "UMBRAL_ALERTA_PERDIDA", "MARGEN_RETARDO_MINUTOS", "AVISO_CIERRE_MINUTOS",
           "TOLERANCIA_MINUTOS")
 # DEUDA-001 / TD-CULM001-D-04: depuracion de soportes en borrador. La semilla 89 de la BD los trae como
 # ('ARCHIVO', clave, valor, tipo, ...) en schema/seed/89_deuda001_p1_soportes_depuracion.sql. Si ese archivo no existe (BD sin P1)
