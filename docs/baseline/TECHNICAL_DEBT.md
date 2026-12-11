@@ -52,6 +52,7 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-004](#td-004) | Storage local y ownership | CERRADA POR EVIDENCIA (2026-12-11): la descarga autoriza por SQL (estudiante propietario y docente titular) y usa MinIO | sí, LB-004 |
 | [TD-005](#td-005) | Política temporal DB/API | CLOSED_FOR_GOLDEN_PATH (wire HTTP congelado en LB-001C.1; política global no cerrada) | no para Golden Path |
 | [TD-006](#td-006) | Identificación numérica | CERRADA (BD PR 204, migraciones 140–142 y 145; Backend PR 220; Frontend PR 210; contrato golden path 2.0.0, Infra PR 100: número de identificación como texto) | no, salvo alcance de identificación |
+| [TD-006B](#td-006b) | Número de identificación sin regla por tipo de documento | CERRADA (2026-12-11; BD PR 207, migración 146; Backend PR 222; Frontend PR 213; contrato golden path 2.1.0, Infra PR 104) | no |
 | [TD-007](#td-007) | Códigos DB machine-readable | CERRADA (2026-12-05; BD PR 188, Backend PR 200) | sí, si bloquea contrato de errores LB-001/002 |
 | [TD-008](#td-008) | Validación runtime de sesión/asistencia | CLOSED — LB-003 | no |
 | [TD-009](#td-009) | Estados de asistencia y registro individual | CLOSED (2026-11-07, CULM-001 D.7) | no |
@@ -264,6 +265,15 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 - **Resolución esperada:** Contrato coordinado DB/HTTP/frontend y migración compatible.
 - **Bloquea línea base:** no, salvo alcance de identificación.
 - **Estado:** ABIERTA.
+
+## TD-006B
+
+- **Origen:** TD-006 (2026-12-11): al pasar el número de identificación a texto, una cédula (CC) quedó admitiendo letras.
+- **Descripción:** la regla de formato del número era la misma para todos los tipos de documento (4 a 20 letras o dígitos).
+- **Impacto:** Bajo-medio: cédulas, tarjetas de identidad, cédulas de extranjería y PEP con letras o longitudes imposibles.
+- **Resolución:** decisión de Sergio (2026-12-11), regla guardada en el catálogo `TipoIdentificacion` (`admiteLetras`, `longitudMinima`, `longitudMaxima`): CC solo dígitos 6 a 10, TI 6 a 11, CE 6 a 10, PEP 6 a 15 y PA letras y dígitos 5 a 20. La BD la aplica con `ufn_validar_numero_identificacion_tipo` en el alta (`usp_sincronizar_usuario_interno`, `usp_resolver_persona_alta_interno` para personas nuevas) y en la corrección de documento, y rechaza con `ERR_NUMERO_IDENTIFICACION_INVALIDO`. Sin tipo se usa `IDENTIDAD/TIPO_IDENTIFICACION_DEFECTO` (CC). `GET /api/v1/tipos-identificacion` expone la regla y el frontend la usa como ayuda. Los datos existentes no se tocan y la búsqueda por documento sigue con la regla general.
+- **Bloquea línea base:** no.
+- **Estado:** CERRADA (2026-12-11). BD PR 207 (migración 146, pruebas TD006B_01 a TD006B_06), Backend PR 222, Frontend PR 213, Infra PR 104 (`ADDENDUM_TD006B_IDENTIFICACION_POR_TIPO.md`, golden path 2.1.0).
 
 ## TD-007
 
