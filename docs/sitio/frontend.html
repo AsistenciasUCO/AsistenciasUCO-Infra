@@ -33,7 +33,7 @@
     <div class="kpis">
       <div class="kpi"><div class="valor">172</div><div class="rotulo">componentes (*.component.ts)</div></div>
       <div class="kpi"><div class="valor">314</div><div class="rotulo">archivos *.spec.ts</div></div>
-      <div class="kpi"><div class="valor">3903</div><div class="rotulo">pruebas unitarias (Karma)</div></div>
+      <div class="kpi"><div class="valor">3903</div><div class="rotulo">pruebas unitarias (Vitest)</div></div>
       <div class="kpi"><div class="valor">21/21</div><div class="rotulo">pruebas E2E (Playwright)</div></div>
       <div class="kpi"><div class="valor">49</div><div class="rotulo">cargas diferidas en app.routes.ts</div></div>
       <div class="kpi"><div class="valor">168</div><div class="rotulo">códigos en el catálogo de textos de UI</div></div>
@@ -65,7 +65,7 @@ flowchart LR
           <tr><td><code>&#64;microsoft/fetch-event-source</code></td><td>^2.0.1</td><td>Cliente SSE que permite la cabecera <code>Authorization</code> (el <code>EventSource</code> nativo no).</td></tr>
           <tr><td><code>keycloak-js</code></td><td>^26.2.5</td><td>Dependencia del modo <code>legacy</code> (contingencia); el modo <code>baseline</code> usa su propio cliente OIDC.</td></tr>
           <tr><td><code>&#64;lucide/angular</code>, Montserrat y Poppins (fontsource)</td><td>^1.72 / 5.3</td><td>Iconos y tipografías institucionales.</td></tr>
-          <tr><td>Karma + Jasmine + karma-coverage</td><td>karma ~6.4, jasmine-core ~5.1</td><td>Pruebas unitarias en ChromeHeadless con cobertura LCOV.</td></tr>
+          <tr><td>Vitest + jsdom + &#64;vitest/coverage-istanbul (builder <code>&#64;angular/build:unit-test</code>)</td><td>vitest 5.1.2, jsdom 31.2.0</td><td>Pruebas unitarias en Node con cobertura LCOV; no necesitan navegador.</td></tr>
           <tr><td>Playwright (<code>&#64;playwright/test</code>)</td><td>1.65.0</td><td>E2E por rol sobre el build con backend simulado.</td></tr>
           <tr><td>ESLint + angular-eslint + typescript-eslint</td><td>10.15 / 22.6 / 8.72</td><td><code>npm run lint</code>.</td></tr>
         </tbody>
@@ -548,7 +548,7 @@ merge(
       <table>
         <thead><tr><th scope="col">Script</th><th scope="col">Qué hace</th></tr></thead>
         <tbody>
-          <tr><td><code>npm run test:ci</code></td><td>Karma + Jasmine en <code>ChromeHeadlessCI</code> sin vigilancia, con cobertura LCOV.</td></tr>
+          <tr><td><code>npm run test:ci</code></td><td>Vitest (jsdom) sin vigilancia, con cobertura LCOV.</td></tr>
           <tr><td><code>npm run coverage:realtime:check</code></td><td>Lee el LCOV y falla si <code>core/realtime/**</code> baja de 90 % en líneas o de 80 % en ramas.</td></tr>
           <tr><td><code>npm run lint:tokens</code></td><td>Tokens de diseño, contraste WCAG y accesibilidad de controles.</td></tr>
           <tr><td><code>npm run check:hu-en-ui</code>, <code>check:mensajes-ui</code>, <code>check:mensajes-ui-catalogo</code></td><td>Sin códigos HU en la interfaz; toasts solo con <code>mensajeUi</code>; catálogo sincronizado con MessageUcoLab.</td></tr>
