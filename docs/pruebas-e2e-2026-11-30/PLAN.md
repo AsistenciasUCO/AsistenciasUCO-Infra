@@ -408,7 +408,7 @@ Se verifica solo que su funcionalidad **no exista** (R-EST-10, R-EST-20, R-ADM-1
 ## 7. Ambigüedades y riesgos conocidos
 
 - **A-1 Datos con fecha de carga:** el historial se cargó el 2026-11-15 y el plazo perentorio de 5 días hace que los reclamos y faltas sembrados ya estén vencidos para radicar; "Faltas por reclamar" parte vacía hasta que F-02/F-03 generen una sesión nueva (el aviso solo cubre sesiones terminadas hace menos de 24 h).
-- **A-2 Sesión en ventana:** tomar asistencia solo es posible durante la sesión. Hoy (lunes) hay sesiones regulares de `adriana.vargas` (11-13 y 16-18); para F-02 se usa la extraordinaria de F-01 o `scratch/reloj-sesion.ps1`.
+- **A-2 Sesión en ventana:** tomar asistencia es posible desde 15 min antes del inicio (`ASISTENCIA/TOLERANCIA_MINUTOS` = 15, V2B-097; no es 0) hasta la hora de fin más `MARGEN_RETARDO_MINUTOS` (0 por defecto). Hoy (lunes) hay sesiones regulares de `adriana.vargas` (11-13 y 16-18); para F-02 se usa la extraordinaria de F-01 o `scratch/reloj-sesion.ps1`.
 - **A-3 Escalamiento al decano:** DEC-065 deja la decisión final en el coordinador y al decano en solo lectura/auditoría, mientras el contrato C-09 y la bandeja `/app/decano/revisiones-cancelacion` prevén escalar al decano si no hay coordinador competente. El plan prueba ambos y reporta cuál rige.
 - **A-4 Solicitudes de sesión sembradas** (20/21-nov) pueden estar vencidas el 30-nov; su comportamiento al aprobarlas es parte del caso.
 - **A-5 Quién edita períodos y recesos:** HU096–098 dicen "solo Administrador", pero el frontend del coordinador contiene formulario de período y editor de recesos. Se verifica en R-COO-09/19 y F-09 y se reporta la regla real.
