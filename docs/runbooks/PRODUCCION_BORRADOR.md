@@ -134,7 +134,7 @@ Hoy las imágenes se construyen localmente como `asistencias-backend:develop` y 
 | :--- | :--- |
 | El perfil `prod` arranca solo con la configuración completa y falla, nombrando propiedades, si falta un secreto o un origen CORS es local | `ProduccionPerfilArranqueTest` (contexto Spring real con `application.yml` y `application-prod.yml`) |
 | Cada regla del validador (proveedores, secretos, clave de enlace de 32 caracteres, https, CORS, gestión) | `ProduccionConfiguracionValidatorTest` |
-| `POST /realtime/emit` apagado por propiedad (501) | `RealtimeEventsControllerTest` |
+| `POST /realtime/emit` apagado por propiedad (404) | `RealtimeEventsControllerTest` |
 | Métricas de conexiones y latencia de entrega SSE; indicador `realtime` | `MetricasDiagnosticoRealtimeTest`, `RealtimeHealthIndicatorTest` |
 | Entrega durable del outbox (reintentos, entregada, recuperación tras caída) y métricas de pendientes | `NotificacionOutboxIT`, `NotificacionOutboxBacklogMetricsTest` |
 
