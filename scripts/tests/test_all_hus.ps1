@@ -861,7 +861,7 @@ Run-Test "HU010,HU011,HU016" "Radicar solicitud de revision de asistencia con ju
     }
     $res = Invoke-Api POST "/asistencias/revisiones" $hEst $body
     if (-not $res.exitoso) { throw "Respuesta no exitosa al crear reclamo" }
-    $lista = Invoke-Api GET "/estudiante/reclamos" $hEst
+    $lista = Invoke-Api GET "/estudiante/reclamos?pagina=1&tamano=100" $hEst
     $mio = @($lista.datos | Where-Object { $_.sesionId -ieq $script:sesEnCurso.id })
     if ($mio.Count -ne 1) { throw "El reclamo radicado no aparece en el historial del estudiante" }
     $script:reclamoId = [string]$mio[0].id
@@ -869,7 +869,7 @@ Run-Test "HU010,HU011,HU016" "Radicar solicitud de revision de asistencia con ju
 }
 
 Run-Test "HU012,HU015" "Consultar historial de solicitudes de revision de asistencia del estudiante y estado de tramite" {
-    $res = Invoke-Api GET "/estudiante/reclamos" $hEst
+    $res = Invoke-Api GET "/estudiante/reclamos?pagina=1&tamano=100" $hEst
     if (-not $res.exitoso) { throw "Respuesta no exitosa" }
     return "Solicitudes radicadas por el estudiante: $(@($res.datos).Count)"
 }
@@ -879,12 +879,12 @@ Run-Test "HU010-Anular" "Anulacion formal de solicitud de revision por desistimi
     if (-not $script:sesPasadaEnPlazo) { throw "No hay sesion pasada dentro del plazo de prueba (falla PREP-E2E)" }
     $body = @{ sesionId = $script:sesPasadaEnPlazo.id; categoria = "OTR"; justificacion = "CULM1-E2E solicitud que sera retirada." }
     Invoke-Api POST "/asistencias/revisiones" $hEst $body | Out-Null
-    $lista = Invoke-Api GET "/estudiante/reclamos" $hEst
+    $lista = Invoke-Api GET "/estudiante/reclamos?pagina=1&tamano=100" $hEst
     $mio = @($lista.datos | Where-Object { $_.sesionId -ieq $script:sesPasadaEnPlazo.id })
     if ($mio.Count -ne 1) { throw "El reclamo a anular no aparece en el historial" }
     $res = Invoke-Api DELETE "/estudiante/reclamos/$($mio[0].id)" $hEst
     if (-not $res.exitoso) { throw "Respuesta no exitosa al anular reclamo" }
-    $despues = Invoke-Api GET "/estudiante/reclamos" $hEst
+    $despues = Invoke-Api GET "/estudiante/reclamos?pagina=1&tamano=100" $hEst
     $est = @($despues.datos | Where-Object { $_.id -ieq $mio[0].id })[0].estadoSolicitud
     if ($est -ne "RETIRADA") { throw "El reclamo debia quedar RETIRADA y esta $est" }
     return "Reclamo anulado correctamente (estado $est)"
@@ -918,7 +918,7 @@ Run-Test "HU037,HU038,HU042" "Resolver justificacion de inasistencia con retroal
     $body = @{ accion = "APROBADA"; respuestaDocente = "CULM1-E2E incapacidad medica validada conforme al reglamento estudiantil UCO." }
     $res = Invoke-Api PATCH "/docente/reclamos/$($script:reclamoId)" $hDoc $body
     if (-not $res.exitoso) { throw "Respuesta no exitosa al resolver" }
-    $lista = Invoke-Api GET "/estudiante/reclamos" $hEst
+    $lista = Invoke-Api GET "/estudiante/reclamos?pagina=1&tamano=100" $hEst
     $mio = @($lista.datos | Where-Object { $_.id -ieq $script:reclamoId })[0]
     if ($mio.estadoSolicitud -ne "APROBADA") { throw "El estudiante debia ver el reclamo APROBADA y ve $($mio.estadoSolicitud)" }
     return "Reclamo $($script:reclamoId) resuelto como APROBADA; el estudiante ve el estado y la respuesta"
