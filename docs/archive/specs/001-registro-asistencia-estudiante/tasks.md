@@ -1,7 +1,9 @@
+> Histórico (2026-12-10). Vigente: [HU-CATALOG.md](../../../user-stories/HU-CATALOG.md) y la plantilla [`_template`](../../../specs/_template/spec.md); este ejemplo usa el diseño anterior (JDBC, tupla idResultado).
+
 # 📝 Desglose de Tareas: Registro de Asistencia de Estudiante a Clase
 
 > **Documento:** `docs/specs/001-registro-asistencia-estudiante/tasks.md`  
-> **HU Asociada:** [HU027](file:///c:/Proyectos/GestioAsistencia/docs/historias-de-usuario.md) — Registro en vivo de asistencia por sesión  
+> **HU Asociada:** [HU027](file:///c:/Proyectos/GestionAsistencia/docs/historias-de-usuario.md) — Registro en vivo de asistencia por sesión  
 > **Especificación:** [`spec.md`](spec.md) | **Plan Técnico:** [`plan.md`](plan.md)  
 > **Estado:** `[COMPLETADA]`
 
@@ -78,5 +80,5 @@
 ## Documentos Relacionados
 - [Especificación Funcional (spec.md)](spec.md)
 - [Plan Técnico de Arquitectura (plan.md)](plan.md)
-- [Catálogo de Historias de Usuario](file:///c:/Proyectos/GestioAsistencia/docs/historias-de-usuario.md)
-- [Arquitectura Integral](file:///c:/Proyectos/GestioAsistencia/docs/arquitectura-integral.md)
+- [Catálogo de Historias de Usuario](file:///c:/Proyectos/GestionAsistencia/docs/historias-de-usuario.md)
+- [Arquitectura Integral](file:///c:/Proyectos/GestionAsistencia/docs/arquitectura-integral.md)

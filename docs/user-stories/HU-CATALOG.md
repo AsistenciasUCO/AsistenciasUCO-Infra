@@ -1,4 +1,4 @@
-# 📊 Matriz Integral de Historias de Usuario por Capas y Fases SDD — GestioAsistencia UCO
+# 📊 Matriz Integral de Historias de Usuario por Capas — GestionAsistencia UCO
 > **Ecosistema:** Plataforma Institucional de Gestión y Control de Asistencia UCO  
 > **Versión de Matriz:** 4.0.0 (Sinceramiento de Línea Base, Auditoría de Extremo a Extremo y Detección de Stubs HTTP 501)  
 > **Ámbito:** Matriz de trazabilidad técnica por capas y estado verídico de ciclo de vida del pipeline SDD.  
@@ -29,22 +29,22 @@
 ## Reglas Técnicas y Convenciones del Pipeline SDD
 
 ### 🛑 Reglas Inviolables de Dominio y Persistencia:
-1. **Consultas Obligatorias vía SP ➔ Vista (Paginadas y Filtradas):** Queda prohibido que el Backend ejecute `SELECT` directo contra vistas o tablas. Toda consulta de lectura se encapsula en un **Procedimiento Almacenado de Consulta (`usp_consultar_*`) que internamente invoca a la vista (`uv_*`)**, recibiendo `@numeroPagina`, `@tamanoPagina`, filtros tipados, y retornando `OFFSET ... ROWS FETCH NEXT ... ROWS ONLY` junto con `COUNT(*) OVER() AS totalRegistros` (o repositorios Spring Data JPA sobre vistas públicas `uv_*` conforme a la estrategia incremental autorizada en LB-008).
+1. **Lectura por Vista o SP, escritura solo por SP (Paginadas y Filtradas):** El Backend nunca consulta tablas directamente. Lee por **vistas `uv_*` de solo lectura (Spring Data JPA)** o invoca un **Procedimiento Almacenado de Consulta (`usp_consultar_*`, con sufijo `_paginado` cuando pagina) que invoca a la vista**, recibiendo `@numeroPagina`, `@tamanoPagina`, filtros tipados, y retornando `OFFSET ... ROWS FETCH NEXT ... ROWS ONLY` junto con `COUNT(*) OVER() AS totalRegistros` (el backend lo mapea a `totalElementos`). Toda escritura va por SP; el ámbito lo resuelve el SP o las vistas `uv_auth_*` (Constitución 3.01).
 2. **Aislamiento Jerárquico en Procedimientos Almacenados (Seguridad en BD):**
    * **Docente:** Solo puede visualizar y operar grupos donde es titular formal. No puede ver grupos ajenos.
    * **Coordinador:** Solo puede visualizar grupos, docentes y alumnos de su programa académico adscrito.
    * **Decano:** Solo puede visualizar entidades de su facultad.
    * *Esta validación de titularidad y ámbito debe forzarse obligatoriamente DENTRO de los procedimientos almacenados.*
 3. **Asistencia Exclusiva del Docente:** El registro y modificación de asistencia es potestad **exclusiva del docente titular**. Ni el Coordinador ni el Decano pueden alterar o registrar asistencias (su acceso es 100% de solo lectura y auditoría).
-4. **Matrícula vía QR o Manual por Docente (Cero Sincronización Externa):** La matrícula de alumnos no depende de sincronizaciones automáticas externas; se realiza mediante: a) **Código QR de matrícula** generado por el profesor en clase (crea la cuenta de usuario y matricula al alumno en el grupo), o b) **Registro manual** ejecutado por el docente en su grupo.
+4. **Matrícula vía QR o Manual por Docente (Cero Sincronización Externa):** La matrícula de alumnos no depende de sincronizaciones automáticas externas; se realiza mediante: a) **Código QR de matrícula** generado por el profesor en clase (crea la cuenta de usuario, exige un programa en común con el grupo y matricula al alumno; la cuenta se activa por el enlace del correo), o b) **Registro manual** ejecutado por el docente en su grupo.
 5. **Validación de Red Wi-Fi Institucional en Auto-Registro:** La marcación autónoma por QR o PIN valida obligatoriamente que el estudiante esté conectado a la **red Wi-Fi del campus UCO**.
 6. **Resolución Definitiva de Excusas (Trámite Externo de Apelaciones):** La decisión del docente al aprobar o rechazar una justificación es definitiva dentro de la plataforma. Si se rechaza, cualquier controversia o apelación se gestiona de forma **externa al sistema** mediante el conducto regular universitario.
 
-### Convenciones de Fases:
+### Convenciones de Estado y Capa (BD, Backend, Frontend):
 * **`[CERTIFICADA]`**: Verificada y funcional de extremo a extremo en las 4 capas (DB, Backend, Frontend y E2E). Las 41 HU certificadas el 2026-11-06 (marca "CERT-F3") se probaron en pantalla con los usuarios del lab Security Baseline; la evidencia está en el reporte de certificación de Fase 3 del proyecto (`informes/CERTIFICACION_FASE3_2026-11-06/REPORTE.md`) y las correcciones en los work items `CERT-F3-CORRECCIONES` de BD, backend y frontend.
-* **`Fase 3 (FRONTEND)`**: Backend y DB listos con contrato real; en construcción, ajuste o conexión final en Angular.
-* **`Fase 2 (BACKEND)`**: SP probado en DB; en desarrollo de puertos, adaptadores y controladores.
-* **`Fase 1 (DB)`**: Contratos WORM congelados; en codificación de SPs atómicos con `SET XACT_ABORT ON;`.
+* **`Capa 3 (FRONTEND)`**: Backend y DB listos con contrato real; en construcción, ajuste o conexión final en Angular.
+* **`Capa 2 (BACKEND)`**: SP probado en DB; en desarrollo de puertos, adaptadores y controladores.
+* **`Capa 1 (DB)`**: Contratos WORM congelados; en codificación de SPs atómicos con `SET XACT_ABORT ON;`.
 * **`[BLOQUEADO 501]`**: Acción o pantalla implementada en el Frontend, pero el endpoint en Backend es un *stub* que lanza `FeatureUnavailableException` (HTTP 501) por falta de SP mutacional o contrato DB público.
 * **`[PARCIAL]`**: Soporte preliminar en refinamiento técnico con persistencia base o funcionalidad solo de lectura.
 * **`[PENDIENTE]`**: Catalogada lista para inicio en pipeline (pendiente diseño o creación de SP y Controller).
@@ -54,7 +54,7 @@
 
 ## 1. Módulo Estudiante
 
-| Código | Historia de Usuario (Requerimiento) | Base de Datos (SQL Server 2022+) | Backend API (Spring Boot / Hexagonal) | Frontend Web (Angular 19 OnPush) | Fase SDD / Estado |
+| Código | Historia de Usuario (Requerimiento) | Base de Datos (SQL Server 2022+) | Backend API (Spring Boot / Hexagonal) | Frontend Web (Angular OnPush) | Estado |
 | :---: | :--- | :--- | :--- | :--- | :---: |
 | **HU001** | Ver detalles de asistencias por materia | Vistas `uv_estudiante_grupo` y `uv_asignatura` (JPA); SP `usp_consultar_materias_estudiante` solo con matrícula activa (CULM-001 A, 2026-11-07) | `GET /api/v1/estudiante/materias` | `StudentCoursesComponent` (`/app/estudiante/materias`) · **CULM-001** solo matrícula `A` (A (retiro de solicitudes de ingreso y correcciones de Fase 1; BD #93, BE #97, FE #56, Infra #23)) | `[CERTIFICADA]` |
 | **HU002** | Consultar registros históricos de asistencia | Vistas `uv_sesion` y `uv_asistencia` (JPA) | `GET /api/v1/estudiante/materias/{id}/sesiones` | `StudentCoursesComponent` (`/app/estudiante/materias`) · **CULM-001** sesiones con `estado`/`cancelacion`, horas por sesión (B.1 (sesión cancelada, festivos, ventana; BD #94, BE #98, FE #57); B.2 (tomas por horas y QR por toma; BD #95, BE #99, FE #59; golden path 1.3.0: BE #100, Infra #24)) | `[CERTIFICADA]` |
@@ -89,7 +89,7 @@
 
 ## 2. Módulo Docente
 
-| Código | Historia de Usuario (Requerimiento) | Base de Datos (SQL Server 2022+) | Backend API (Spring Boot / Hexagonal) | Frontend Web (Angular 19 OnPush) | Fase SDD / Estado |
+| Código | Historia de Usuario (Requerimiento) | Base de Datos (SQL Server 2022+) | Backend API (Spring Boot / Hexagonal) | Frontend Web (Angular OnPush) | Estado |
 | :---: | :--- | :--- | :--- | :--- | :---: |
 | **HU027** | Registrar asistencia individual de estudiante | Se retira `usp_registrar_asistencia_estudiante_autonomo` (TD-009). Cubierta por lote `usp_registrar_asistencias_sesion` y registro por toma (B.2) | `POST /api/v1/asistencias/lote` y toma (D.7); se retira `POST /api/v1/asistencias` | `AttendanceControlComponent` (`/app/asistencia`) vía lote · **CULM-001** retiro de `POST /api/v1/asistencias` y del SP autónomo, TD-009 cerrada (D.7 (BD #100, BE #105, FE #65)) · **2026-11-12 (DEC-066):** horas por puntos de control y reclamo por toma | `[CERTIFICADA]` (CERT-CULM001 2026-11-09 · `POST /asistencias/lote` y registro por toma (D.7)) |
 | **HU028** | Abrir/iniciar sesión de clase | SP `usp_crear_sesion` (valida titularidad en SP) | `POST /api/v1/sesiones` (Golden Path) | Botón "Iniciar Clase" en `AttendanceControlComponent` | `[CERTIFICADA]` |
@@ -129,7 +129,7 @@
 
 ## 3. Módulo Coordinación de Programa
 
-| Código | Historia de Usuario (Requerimiento) | Base de Datos (SQL Server 2022+) | Backend API (Spring Boot / Hexagonal) | Frontend Web (Angular 19 OnPush) | Fase SDD / Estado |
+| Código | Historia de Usuario (Requerimiento) | Base de Datos (SQL Server 2022+) | Backend API (Spring Boot / Hexagonal) | Frontend Web (Angular OnPush) | Estado |
 | :---: | :--- | :--- | :--- | :--- | :---: |
 | **HU060** | Consultar registros globales de asistencia del programa | SP `usp_consultar_grupos_paginado` y `usp_consultar_sesiones_grupo_paginado` (ámbito por programa vía `uv_auth_*`) | `GET /api/v1/coordinador/grupos`, `/grupos/{id}/sesiones` | `CoordinatorAttendanceComponent` (`/app/coordinador/asistencias`) · E2E certificado en pantalla el 2026-11-06 (CERT-F3) · **CULM-001** ámbito por relación en grupos y sesiones, grupo fuera de ámbito 403 (B2 (asignaturas N:M y ámbito por relación; BD #102/#103, BE #107, FE #67; golden path 1.4.0: BE #109, Infra #28)) | `[CERTIFICADA]` |
 | **HU061** | Ver consolidado por cohorte, materia y docente | SP `usp_consultar_consolidado_asistencia_grupos_paginado` calculado por horas (DEC-012/DEC-024) y 4 porcentajes exactos que suman 100.00% | `GET /api/v1/coordinador/consolidado-asistencia`, `GET /api/v1/decano/consolidado-asistencia` con horas y porcentajes | `ConsolidadoAsistenciaComponent` con columnas Excusa, Sin registro y barra apilada (D.8) · **CULM-001** consolidado por horas (D.8 (BD #106, BE #112, FE #69)) | `[CERTIFICADA]` (CERT-CULM001 2026-11-09 · Por horas (D.8)) |
@@ -143,7 +143,7 @@
 | **HU069** | Ficha integral del estudiante (contacto y faltas) | SP `usp_consultar_ficha_estudiante_programa` y `usp_consultar_resumen_asistencia_estudiante_programa` | `GET /api/v1/coordinador/estudiantes/{id}/ficha` | Modal de ficha con resumen por asignatura (abierto desde alertas) · **CULM-001** historial agregado por sesión/horas (B.2 (tomas por horas y QR por toma; BD #95, BE #99, FE #59; golden path 1.3.0: BE #100, Infra #24)); ficha con ámbito por relación (B2 (asignaturas N:M y ámbito por relación; BD #102/#103, BE #107, FE #67; golden path 1.4.0: BE #109, Infra #28)) | `[CERTIFICADA]` |
 | **HU070** | Cálculo de permanencia (Regular, Riesgo, Pérdida)| `ufn_clasificar_permanencia` y `uv_resumen_asistencia_estudiante_grupo` | Incluida en indicadores, alertas y ficha | Estado de permanencia en alertas y ficha · **CULM-001** alertas tempranas por horas (B.2 (tomas por horas y QR por toma; BD #95, BE #99, FE #59; golden path 1.3.0: BE #100, Infra #24)); ámbito por relación (B2 (asignaturas N:M y ámbito por relación; BD #102/#103, BE #107, FE #67; golden path 1.4.0: BE #109, Infra #28)) | `[CERTIFICADA]` |
 | **HU071** | Catálogo de asignaturas adscritas al programa | Vista `uv_asignatura` | `GET /api/v1/coordinador/asignaturas` | `CoordinatorStudyPlansComponent` · **CULM-001** ámbito por relación en censo, catálogo y resolución de programa (B2 (asignaturas N:M y ámbito por relación; BD #102/#103, BE #107, FE #67; golden path 1.4.0: BE #109, Infra #28)) | `[CERTIFICADA]` |
-| **HU072** | Resolución de programa académico vía UserScopeService | Validación de titularidad en DB / UserScope | `UserScopeService.resolveProgramaId()` | Control de ámbito de usuario en frontend · **CULM-001** ámbito por relación en censo, catálogo y resolución de programa (B2 (asignaturas N:M y ámbito por relación; BD #102/#103, BE #107, FE #67; golden path 1.4.0: BE #109, Infra #28)) | `[CERTIFICADA]` |
+| **HU072** | Resolución de programa académico por ámbito institucional | Validación de titularidad en DB / ámbito | `InstitutionalScopePort` (resolución de programa) | Control de ámbito de usuario en frontend · **CULM-001** ámbito por relación en censo, catálogo y resolución de programa (B2 (asignaturas N:M y ámbito por relación; BD #102/#103, BE #107, FE #67; golden path 1.4.0: BE #109, Infra #28)) | `[CERTIFICADA]` |
 | **HU073** | Consultar intensidad horaria y créditos | Vista `uv_asignatura` | DTO curricular en `GET /api/v1/coordinador/asignaturas` | Tabla de malla curricular con horas y créditos | `[CERTIFICADA]` |
 | **HU074** | Activar o inactivar asignaturas en catálogo (reglas HU074-ESTADO, 2026-11-19: no se inactiva con grupos en el período vigente o en uno futuro; una asignatura inactiva no se usa para crear grupos ni se asocia a planes; los grupos existentes no cambian; reactivar siempre se permite) | Migración 58 (renumerada desde la 57 al integrar NOTOMA-001): `usp_toggle_estado_asignatura` (ASI_009 con grupos vigentes/futuros, ASI_006 si la comparten programas ajenos, éxito ASI_011/ASI_012) e interno nuevo `usp_validar_asignatura_activa_interno` (ASI_010) en `usp_crear_grupo` y `usp_asociar_asignatura_plan`; la oferta y las asociables ya excluían las inactivas | `PATCH /api/v1/coordinador/asignaturas/{id}/estado` → 200 con `mensajeUsuario` y `datos.estaActivaAsignatura`; 409 `ASI_009`/`ASI_006`; `POST /api/v1/grupos` y asociar asignatura al plan → 409 `ASI_010` | Malla del coordinador: acción Inactivar/Activar por asignatura con diálogo de confirmación, insignia «Inactiva» (también en la malla del decano, solo lectura) y aviso con el mensaje del backend; «Nuevo grupo» no ofrece inactivas | `[CERTIFICADA]` (probada en pantalla el 2026-11-19 con uco-coordinador: rechazo ASI_009 con grupos, inactivar sin grupos, crear grupo con inactiva rechazado ASI_010, reactivar) |
 | **HU075** | Estructurar malla curricular por semestres (1-10) | Asignaturas por plan de estudio | `GET .../planes-estudio/{id}/asignaturas` | Malla visual de semestres en cuadrícula · **CULM-001** malla con vínculos asignatura-plan (semestre y carácter) (B2 (asignaturas N:M y ámbito por relación; BD #102/#103, BE #107, FE #67; golden path 1.4.0: BE #109, Infra #28)) | `[CERTIFICADA]` |
@@ -172,7 +172,7 @@
 
 ## 4. Módulo Decanatura y Gobierno Institucional
 
-| Código | Historia de Usuario (Requerimiento) | Base de Datos (SQL Server 2022+) | Backend API (Spring Boot / Hexagonal) | Frontend Web (Angular 19 OnPush) | Fase SDD / Estado |
+| Código | Historia de Usuario (Requerimiento) | Base de Datos (SQL Server 2022+) | Backend API (Spring Boot / Hexagonal) | Frontend Web (Angular OnPush) | Estado |
 | :---: | :--- | :--- | :--- | :--- | :---: |
 | **HU076** | Agregar nuevo programa académico a la facultad | SP `usp_crear_programa_academico` (fachada + `_interno`) | `POST /api/v1/decano/programas` | `DeanProgramasComponent` (`/app/decano/programas`) | `[CERTIFICADA]` |
 | **HU077** | Modificar modalidad y jornada de programa | SP `usp_actualizar_programa_academico` | `PUT /api/v1/decano/programas/{id}` | Modal de edición en `DeanProgramasComponent` | `[CERTIFICADA]` |
@@ -226,7 +226,7 @@
 
 ## 5. Módulo Administración del Sistema y Catálogos Transversales
 
-| Código | Historia de Usuario (Requerimiento) | Base de Datos (SQL Server 2022+) | Backend API (Spring Boot / Hexagonal) | Frontend Web (Angular 19 OnPush) | Fase SDD / Estado |
+| Código | Historia de Usuario (Requerimiento) | Base de Datos (SQL Server 2022+) | Backend API (Spring Boot / Hexagonal) | Frontend Web (Angular OnPush) | Estado |
 | :---: | :--- | :--- | :--- | :--- | :---: |
 | **HU147** | Consultar componentes de formación académica | SP `usp_consultar_componentes_formacion` (BAS, INS, ESP; `uv_componente` con código) | `GET /api/v1/coordinador/componentes-formacion` | Selector de componente real en el formulario de asignaturas del coordinador (área real y créditos obligatorios) · E2E certificado en pantalla el 2026-11-06 (CERT-F3) | `[CERTIFICADA]` |
 | **HU148** | ~~Crear nuevo componente de formación académica~~ | Descartada (decisión de John, 2026-11-04): los componentes son fijos BAS, INS y ESP por regla de negocio; un estudiante entra a un programa solo por una ESP | No se implementa | No se implementa | `[DESCARTADA]` |
@@ -260,7 +260,7 @@
 
 ## 6. Módulo Especial: Auto-Asistencia, Matrícula QR y Métodos Autónomos
 
-| Código | Historia de Usuario (Requerimiento) | Base de Datos (SQL Server 2022+) | Backend API (Spring Boot / Hexagonal) | Frontend Web (Angular 19 OnPush) | Fase SDD / Estado |
+| Código | Historia de Usuario (Requerimiento) | Base de Datos (SQL Server 2022+) | Backend API (Spring Boot / Hexagonal) | Frontend Web (Angular OnPush) | Estado |
 | :---: | :--- | :--- | :--- | :--- | :---: |
 | **HU175** | Proyección en pantalla de QR dinámico y PIN (TTL 60s)| SP pendiente en DB | `GET /api/v1/sesiones/{sesionId}/qr-token` (arroja 501)| Modal de proyección (flag `sessionQrEnabled: false`) · **CULM-001** QR dinámico y PIN sobre tomas de asistencia; `GET` del QR de la toma (B.2 (tomas por horas y QR por toma; BD #95, BE #99, FE #59; golden path 1.3.0: BE #100, Infra #24)) | `[CERTIFICADA]` (CERT-CULM001 2026-11-09 · Implementada (B.2)) |
 | **HU176** | Auto-registro de asistencia con validación WI-FI CAMPUS| SP `usp_registrar_asistencia_estudiante_autonomo`| `POST /api/v1/estudiante/asistencia-qr` | Lector QR móvil con verificación de IP Wi-Fi UCO · Certificación 2026-11-06: BLOQUEADA, la trabaja Sergio (QR y PIN) · **CULM-001** auto-registro por token o PIN con validación de red del campus, límites e idempotencia; `POST /api/v1/estudiante/asistencia-qr` con cuerpo nuevo (B.2 (tomas por horas y QR por toma; BD #95, BE #99, FE #59; golden path 1.3.0: BE #100, Infra #24)) | `[CERTIFICADA]` (CERT-CULM001 2026-11-09 · Implementada (B.2)) |
@@ -275,7 +275,7 @@
 | :--- | :---: | :---: | :--- |
 | **`[CERTIFICADA]`** | **145** | **82.9%** | Totalmente funcional y verificada en DB, Backend y Frontend sin errores ni mocks (algunas con trazabilidad añadida por CULM-001). Incluye las 11 de CULM-001 certificadas en pantalla el 2026-11-09 (CERT-CULM001: HU026B, HU027, HU047, HU061, HU103, HU134, HU139, HU168, HU172, HU175 y HU176) y las del 2026-11-10: HU007 y HU026C, corregidas y recertificadas, y HU042, certificada con el correo, la auditoría y el estado en "Mis Reclamos". También HU018 y HU019, integradas a `develop` y certificadas en pantalla el 2026-11-10 (plan de estudios por semestres y barra de horas por materia), y HU156, certificada el mismo día con el aviso del admitido sin grupo. Y HU169, certificada el 2026-11-13 con el micro frontend de MessageUcoLab (INT-002), y HU178, certificada en pantalla el 2026-11-19 (rol sin ámbito). Y HU014 y HU015, certificadas el 2026-11-22 con ClamAV (escenario `soportes`), y las nuevas HU179 y HU180 (receso académico, DEC-081), verificadas en pantalla el mismo día; todas en la rama local `feat/p3-revision-final`, sin mezclar aún. |
 | **Implementada, a certificar** | **0** | **0.0%** | HU014 y HU015 salieron de este estado el 2026-11-22 al certificarse con ClamAV. HU018, HU019 y HU156 salieron de este estado el 2026-11-10 al certificarse. |
-| **`Fase 3 (FRONTEND)`** | **0** | **0.0%** | HU176B salió de este estado el 2026-12-05 al certificarse de punta a punta (DEUDA-001 P5). |
+| **`Capa 3 (FRONTEND)`** | **0** | **0.0%** | HU176B salió de este estado el 2026-12-05 al certificarse de punta a punta (DEUDA-001 P5). |
 | **`[BLOQUEADO 501]`** | **0** | **0.0%** | HU047 y HU175 salieron del bloqueo en CULM-001 B. |
 | **`[PARCIAL]`** | **0** | **0.0%** | HU019 salió de este estado el 2026-11-10 con la barra de horas. |
 | **`[PENDIENTE]`** | **1** | **0.6%** | HU169 salió de este estado el 2026-11-13 (certificada con el micro frontend de MessageUcoLab) y HU178 el 2026-11-19 (certificada en pantalla). Queda HU177 (depende del servicio de seguridad de terceros: John decidió el 2026-11-11 que recuperar la contraseña no es de esta aplicación). |
@@ -286,7 +286,7 @@
 ---
 
 ## Documentos Relacionados
-* [Guía Rápida de Flujo de Trabajo](./guia-flujo-trabajo-sdd.md) - Inducción para nuevos chats y agentes.
-* [Especificaciones de Historias de Usuario (SDD)](file:///c:/Proyectos/GestioAsistencia/.specify/specs/) - Especificaciones funcionales y contratos WORM.
-* [Arquitectura Integral](./arquitectura-integral.md) - Modelo de referencia por capas.
-* [Guía Operativa y Reglas de Construcción](../AGENTS.md) - Principios innegociables UCO y concisión del 70%.
+* [Guía Metódica de Implementación de HU](./GUIA_METODICA_IMPLEMENTACION_HU.md) - Ciclo TDD y pasos por capa.
+* [Plantillas de especificación SDD](../specs/README.md) - Especificaciones funcionales por HU.
+* [Arquitectura Integral](../architecture/arquitectura-integral.md) - Modelo de referencia por capas.
+* [Guía Operativa y Reglas de Construcción (`AGENTS.md`)](file:///c:/Proyectos/GestionAsistencia/AGENTS.md) - Principios innegociables UCO (documento de la raíz del workspace).

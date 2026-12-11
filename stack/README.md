@@ -24,7 +24,7 @@ otros equipos.
 | Sección | Qué tiene | Memoria | Cuándo |
 | :--- | :--- | ---: | :--- |
 | `asis-datos` | SQL Server (`sql_server_asistencias`) y MinIO | 2,5 GB | Siempre (único con reinicio automático) |
-| `ext-seguridad` | Seguridad 0.1.13 del equipo (Keycloak, PDP, PEP, OPA) y su consola de administración en `5175` | 1,6 GB | Casi siempre |
+| `ext-seguridad` | Security Baseline del equipo (Keycloak, PDP, PEP, OPA, RabbitMQ de eventos) y su consola de administración en `5175` | 1,6 GB | Casi siempre |
 | `ext-mensajes` | MessageUcoLab 0.3.0 (Kong, Pulsar, app; sin observabilidad ni Ollama) | 3,3 GB | Pruebas de mensajes |
 | `ext-parametros` | Catálogo de Parámetros 0.1.17 y su microfrontend 0.1.16, con su Pulsar propio (`pulsar-parametros`: consulta M2M y eventos de cambios) | 1,5 GB | Pruebas de parámetros |
 | `ext-notificaciones` | Servicio de Notificaciones UCO 0.1.1 (componente propio, `GestioAsistenciaBackend/servicios/notificaciones`): correos con plantillas y cola en `notificacionesdb` | 0,45 GB | Con `asis-app` (en todos los escenarios salvo `minimo`) |
@@ -36,6 +36,28 @@ otros equipos.
 
 `ext-mensajes` y `ext-parametros` requieren `ext-seguridad` y `ext-notificaciones` requiere `asis-datos` (se agregan solos). `asis-contingencia` y `ext-parametros` no
 pueden convivir (ambos usan el puerto 8081 del PC).
+
+## Puertos y versiones (tabla única)
+
+Fuente de las versiones: `descripcion` de cada sección en [`secciones.json`](secciones.json). Los demás documentos remiten a esta
+tabla y no copian puertos ni versiones.
+
+| Qué | Puerto en el PC (`127.0.0.1`) | Versión | Notas |
+| :--- | :--- | :--- | :--- |
+| SQL Server (`asis-datos`) | `1433` | 2022 | Volumen oficial `asis-datos-mssql` |
+| MinIO (`asis-datos`) | `9000` (API; sin consola web) | Ver `secciones.json` | |
+| ClamAV (`asis-antivirus`) | `3310` | Ver `secciones.json` | |
+| Backend (`asis-app`) | `8080` (gestión `8090`) | Ver `pom.xml` del Backend | |
+| Frontend (`asis-app`) | `4200` | Ver `package.json` del Frontend | |
+| Keycloak de Security Baseline (`ext-seguridad`) | `19090` (`keycloak.localhost`) | Security Baseline 0.1.14 | Realm `security-baseline`; access token de 5 min, sesión SSO de 30 min |
+| PDP / PEP de Security Baseline | `18080` / `18081` | Security Baseline 0.1.14 | |
+| Consola de Seguridad | `5175` | Security Baseline 0.1.14 | nginx de solo lectura del `dist` |
+| Keycloak propio (`asis-contingencia`) | `8081` | Ver `components/keycloak` | Solo emergencias (modo `legacy`). **No convive con `ext-parametros`** (ambos usan `8081`) |
+| Catálogo de Parámetros (`ext-parametros`) | `8081` (microfrontend y API por el proxy de la SPA) | 0.1.17 (microfrontend 0.1.16) | Pulsar propio: `6652`, administración `8082` |
+| MessageUcoLab (`ext-mensajes`) | Kong `8000`, pantalla `5174` | 0.3.0 | |
+| Notificaciones UCO (`ext-notificaciones`) | `18090` | 0.1.1 | `GET /actuator/health` abierto; el resto exige `X-Api-Key` |
+| Redis (`asis-cache`) | `6379` | 7.4 | |
+| Réplicas del Backend (`docker-compose.replicas.yml`) | Traefik `8088`; réplicas `8080` y `8082` | n/a | `8082` choca con la administración de Pulsar del Catálogo: no usar ambos a la vez |
 
 ## Escenarios
 
@@ -57,7 +79,7 @@ pueden convivir (ambos usan el puerto 8081 del PC).
 tiene la RAM) y levante con `.\infra.ps1 stack up completo -ForzarMemoria`. Sin más memoria, Docker puede matar contenedores;
 en ese caso use `mensajes` y `parametros` por separado.
 
-Para dejar la base con los datos de prueba variados (73 usuarios, todos los roles y casos preparados) después de
+Para dejar la base con los datos de prueba variados (todos los roles y casos preparados; lista de usuarios en `GestioAsistenciaDB/scripts/datos-prueba/USUARIOS.md`) después de
 levantar un escenario: `.\infra.ps1 datos-prueba cargar -Yes`. Guía completa: [docs/runbooks/PRUEBAS_LOCALES.md](../docs/runbooks/PRUEBAS_LOCALES.md).
 
 ## Configuración automática de `asis-app`
@@ -73,7 +95,7 @@ del `.env` del Backend, de `lab.env` y de los `env.js` locales del Frontend, seg
 | `ext-parametros` | catálogo de parámetros `catalogoparametros`; si no, `sqlserver` |
 | `asis-obs` | exporta trazas a Alloy |
 | `asis-cache` | `APP_ADAPTERS_CACHE_PROVIDER=redis`, `APP_ADAPTERS_REALTIME_PROVIDER=redis-sse` y `REDIS_HOST=asis-cache-redis`; si no, caché en memoria (`local`) y SSE local (`local-sse`) |
-| `ext-notificaciones` | recibe `NOTIFICACIONES_SERVICE_URL=http://ext-notificaciones-servicio:8080` y `NOTIFICACIONES_API_KEY` (el Backend los usa desde la fase F4; hasta entonces sigue con su SMTP propio) |
+| `ext-notificaciones` | recibe `NOTIFICACIONES_SERVICE_URL=http://ext-notificaciones-servicio:8080` y `NOTIFICACIONES_API_KEY` (el Backend entrega por HTTP con `idempotencyKey`; ya no tiene SMTP propio) |
 
 El Frontend activa los textos del catálogo (`MENSAJES_UI_DESDE_CATALOGO`) solo con `ext-mensajes`.
 

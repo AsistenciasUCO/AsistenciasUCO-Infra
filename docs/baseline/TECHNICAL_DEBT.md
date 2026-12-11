@@ -173,9 +173,9 @@ Equivalencias con el registro histórico del backend (congelado al 2026-11-12): 
 | [TD-121](#td-121) | `/admin/docentes` muestra solo docentes con vínculo activo (HU136): un docente sin vínculo no aparece en el selector del administrador | CERRADA — NO APLICA (2026-12-04) | no |
 | [TD-122](#td-122) | 14 cuentas de prueba posteriores al conjunto de datos alteran los conteos de `verificar_datos_prueba.py` (26 de 28) | CERRADA (2026-12-05; laboratorio) | no |
 | [TD-123](#td-123) | Incidente operativo del 2026-11-16: contenedor desechable montó el volumen de MinIO del laboratorio; verificación de objetos pendiente | CERRADA — NO APLICA (2026-12-04) | no |
-| [TD-124](#td-124) | Notificaciones: autenticación entre servicios con `X-Api-Key` (secreto compartido); falta OAuth2 client-credentials | ABIERTA | no; requisito de producción |
+| [TD-124](#td-124) | Notificaciones: autenticación entre servicios con `X-Api-Key` (secreto compartido); OAuth2 client-credentials ya implementado como opción, falta la identidad de servicio en Seguridad y el addendum del contrato | PARCIAL | no; requisito de producción |
 | [TD-125](#td-125) | Prueba inestable del Backend `CatalogoParametrosHttpParameterCatalogAdapterTest.fallo_sincrono_al_lanzar_el_refresco` (TooManyActualInvocations por tiempos) | CERRADA (2026-12-05; Backend PR 200) | no |
-| [TD-126](#td-126) | Notificaciones: el token de verificación de correo vive en memoria (`VerificacionCorreoMarcadorProvider`); un reinicio entre intentos reemite y revoca el enlace previo | ABIERTA | no |
+| [TD-126](#td-126) | Notificaciones: el token de verificación de correo vive en memoria (`VerificacionCorreoMarcadorProvider`); un reinicio entre intentos reemite y revoca el enlace previo | CERRADA | no |
 | [TD-127](#td-127) | Catálogo de Parámetros 0.1.17: los ambientes y estados de metadato-ambiente pasaron a ids fijos sin migrar los datos de 0.1.7 (metadatos huérfanos; `GET /ambientes/<id viejo>` 404) | ABIERTA | no |
 | [TD-128](#td-128) | Catálogo de Parámetros 0.1.17: el compose obliga a `app` a depender de `otel-collector` y este de `jaeger`; sin observabilidad no se puede levantar solo el núcleo | ABIERTA | no |
 | [TD-129](#td-129) | Seguridad 0.1.13/0.1.14: crear una identidad de servicio puede responder 500 por timeout de 3 s y dejar el cliente en Keycloak sin fila en el PDP | ABIERTA | no |
@@ -936,7 +936,7 @@ GOLDEN PATH EFFECT:         NONE
 - **Clasificación:** `DATA_LOSS_CONTRACT_GAP`. **Prioridad:** MEDIA.
 - **Descripción:** `dbo.usp_radicar_solicitud_revision_asistencia_v2` recibía `@categoria` pero no la persistía al no existir columna en `SolicitudRevisionAsistencia`.
 - **Impacto:** Pérdida de la causal/categoría normativa (médica, laboral, etc.) elegida por el estudiante al radicar.
-- **Resolución en CULM-001 D.2:** Se agregó la clave foránea `idCategoriaJustificacion` en `SolicitudRevisionAsistencia`, persistida por `usp_internal_radicar_solicitud_revision` y expuesta en vistas y DTOs (HU014/HU015).
+- **Resolución en CULM-001 D.2:** Se agregó la clave foránea `idCategoriaJustificacion` en `SolicitudRevisionAsistencia`, persistida por `usp_internal_radicar_solicitud_revision` y expuesta en vistas y DTOs (HU014/HU015). <!-- historico -->
 - **Estado:** **CLOSED (2026-11-07, CULM-001 D.2)**. **Work item:** CULM-001 Paquete D (D.2).
 
 ## TD-061
@@ -1355,13 +1355,13 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 ## TD-099
 
 - **Origen:** auditoría del 2026-11-16.
-- **Descripción:** el generador de entorno escribe `SPRING_DATASOURCE_USERNAME=sa` en el `.env` del backend, así que el mínimo privilegio no se ejerce en ningún entorno generado con él. Además existen dos roles distintos de aplicación: `db_app_executor` (Infra, `components/sqlserver/init/01-hardening-least-privilege.sql`) y `rol_asistencias_runtime` (repositorio de BD, `schema/security/rol_asistencias_runtime.sql`).
+- **Descripción:** el generador de entorno escribe `SPRING_DATASOURCE_USERNAME=sa` en el `.env` del backend, así que el mínimo privilegio no se ejerce en ningún entorno generado con él. Además existen dos roles distintos de aplicación: `db_app_executor` (Infra, `components/sqlserver/init/01-hardening-least-privilege.sql`) y `rol_asistencias_runtime` (repositorio de BD, `schema/security/rol_asistencias_runtime.sql`). <!-- historico -->
 - **Impacto:** Alto en producción (la aplicación podría hacer cualquier cosa en el motor); nulo para la demostración local. Contradice `CONSTITUTION.md` 2.07.1 ("nunca se conectan con `sa`").
 - **Evidencia:** `AsistenciasUCO-Infra/scripts/orchestration/init-env.ps1` (~línea 265) y los dos scripts de rol citados.
 - **Resolución esperada:** un solo rol y un usuario SQL dedicado de mínimo privilegio en el generador de entorno; documentar el rol vigente y retirar el otro.
 - **Bloquea línea base:** no; requisito de producción.
 - **Estado:** ABIERTA.
-- **Cierre (2026-12-04):** CERRADA (2026-12-04; BD PR 186, Infra PR 86). `init-env.ps1` conecta el backend como `app_asistencias_user` con `APP_DB_PASSWORD`; `01-hardening-least-privilege.sql` crea o sincroniza el login y `schema/security/zzz_usuario_aplicacion_runtime.sql` lo deja solo en `rol_asistencias_runtime` (sale de `db_app_executor` y de `db_owner`). Sin el login (CI) el script no hace nada.
+- **Cierre (2026-12-04):** CERRADA (2026-12-04; BD PR 186, Infra PR 86). `init-env.ps1` conecta el backend como `app_asistencias_user` con `APP_DB_PASSWORD`; `01-hardening-least-privilege.sql` crea o sincroniza el login y `schema/security/zzz_usuario_aplicacion_runtime.sql` lo deja solo en `rol_asistencias_runtime` (sale de `db_app_executor` y de `db_owner`). Sin el login (CI) el script no hace nada. <!-- historico -->
 
 ## TD-100
 
@@ -1468,6 +1468,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Impacto:** Alto para un despliegue real; nulo para la demostración.
 - **Evidencia:** archivos citados y lista de requisitos en [REQUISITOS_PRODUCCION](../runbooks/REQUISITOS_PRODUCCION.md).
 - **Resolución esperada:** la universidad define el entorno y se escribe el runbook correspondiente.
+- **Avance (2026-12-10):** existe un borrador, [PRODUCCION_BORRADOR](../runbooks/PRODUCCION_BORRADOR.md), con lo que cambia frente al laboratorio y marcas `[NO VERIFICADO]`. No se ha ensayado en un entorno real, por eso la deuda sigue abierta.
 - **Bloquea línea base:** no; requisito de producción.
 - **Estado:** ABIERTA.
 
@@ -1487,7 +1488,7 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Origen:** decisión del responsable, 2026-11-16 (cierra TD-084).
 - **Descripción:** migración futura a una sesión por cookie `HttpOnly` con protección CSRF, o a un patrón BFF, para producción. Se evaluó y se difirió. Motivos: (1) el PEP de Security Baseline exige el Bearer del usuario; (2) haría falta un cliente confidencial; (3) tres contratos congelados fijan Bearer (`docs/contracts/openapi/openapi-golden-path.yaml`, `docs/contracts/openapi/BACKEND_GOLDEN_PATH_CONTRACT.md` y `docs/contracts/events/REALTIME_EVENT_CONTRACT.md`).
 - **Impacto:** Bajo para la demostración. El modo `baseline` guarda el access token solo en memoria; el modo `legacy` (contingencia, `SECURITY_PROVIDER=legacy`) conserva además un refresh token en `sessionStorage` (`auth.service.ts`), por eso no debe usarse fuera del laboratorio.
-- **Evidencia:** cabecera de `baseline-oidc.ts` en el frontend (access token solo en memoria, sin refresh token), `CONSTITUTION.md` 4.04.1 y [SECURITY_BASELINE_INTEGRATION](../governance/SECURITY_BASELINE_INTEGRATION.md).
+- **Evidencia:** cabecera de `baseline-oidc.ts` en el frontend (access token solo en memoria, sin refresh token), `CONSTITUTION.md` 4.04.1 y [GUIA_SEGURIDAD](../hardening/GUIA_SEGURIDAD.md).
 - **Resolución esperada:** si la universidad lo exige, una nueva decisión con cambio de los contratos congelados y de la configuración de Security Baseline.
 - **Bloquea línea base:** no.
 - **Estado:** DIFERIDA A PRODUCCIÓN.
@@ -1642,7 +1643,9 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Evidencia:** `docs/contracts/notificaciones/NOTIFICACIONES_CONTRACT.md` (sección 4); `Complementos/Notificaciones/Guia-integracion-Notificaciones.md` (sección 2).
 - **Resolución esperada:** cuando Seguridad ofrezca client-credentials para servicios, registrar al Backend como cliente, validar el JWT en el componente (y retirar `X-Api-Key`), publicar el cambio como addendum del contrato con hash nuevo y rotar el secreto.
 - **Bloquea línea base:** no.
-- **Estado:** ABIERTA; requisito de producción.
+- **Estado:** PARCIAL; requisito de producción.
+- **Avance (2026-12-10, rama `fix/e2e-p4-identidad-registro`, paquete P4):** el modo OAuth2 ya existe y es configurable, con `X-Api-Key` como valor por defecto (no cambia el laboratorio). Servicio (`servicios/notificaciones/notificaciones-uco`): `NOTIFICACIONES_AUTH_MODO=oauth2` + `NOTIFICACIONES_AUTH_ISSUER_URI` (+ `NOTIFICACIONES_AUTH_AUDIENCE` opcional) activan `BearerJwtFilter`, que valida firma (JWKS del emisor), emisor, vigencia y audiencia, y reemplaza a `ApiKeyFilter`. Backend: `NOTIFICACIONES_AUTH_MODE=oauth2` + `NOTIFICACIONES_TOKEN_URI`, `NOTIFICACIONES_CLIENT_ID`, `NOTIFICACIONES_CLIENT_SECRET` (+ `NOTIFICACIONES_SCOPE`) hacen que `ClientCredentialsTokenProvider` obtenga y guarde el token y se envíe `Authorization: Bearer` en lugar de `X-Api-Key`. Pruebas con un emisor OIDC local que firma JWT reales (`BearerJwtFilterTest`, `ClientCredentialsTokenProviderTest`).
+- **Pendiente:** (1) que Seguridad registre una identidad de servicio (client-credentials) para el Backend y entregue `client-id`, secreto, `issuer-uri` y la audiencia; (2) publicar el addendum del contrato de Notificaciones (el contrato congelado y su hash siguen declarando solo `ApiKey`; el modo OAuth2 no cambia ninguna ruta ni cuerpo, solo el esquema de seguridad) y retirar `X-Api-Key` cuando se active en producción; (3) rotar el secreto; (4) probar el flujo completo contra el emisor real de Seguridad (aquí solo se probó contra un emisor local).
 
 ## TD-125
 
@@ -1663,7 +1666,9 @@ Origen: desviaciones de DEC-046 y DEC-055..DEC-060, `ESTADO.md` y hallazgos de l
 - **Evidencia:** `GestioAsistenciaBackend`, `VerificacionCorreoMarcadorProvider`.
 - **Resolución esperada:** persistir el marcador con un procedimiento almacenado idempotente (emitir-o-reutilizar token vigente por usuario y propósito) en la BD, en vez de memoria del proceso; cambio de DB y Backend con su contrato.
 - **Bloquea línea base:** no.
-- **Estado:** ABIERTA / NON_BLOCKING.
+- **Estado:** CERRADA.
+- **Cierre (2026-12-10, P4):** el token deja de ser aleatorio y volátil: con `VERIFICACION_CORREO_CLAVE_ENLACE` (secreto del backend, mínimo 32 caracteres) se deriva como `HMAC-SHA256(clave, idNotificacion)` en base64url, de modo que un reintento tras reiniciar produce el mismo enlace. En la BD sigue guardándose solo el SHA-256 (no se persiste el token en claro; no se usó la BD propia de Notificaciones porque el enlace se arma en el Backend, que es quien conoce el token, y la tabla `TokenVerificacionCorreo` ya es su fuente de verdad). `usp_emitir_token_verificacion_correo` (migración 125) es idempotente por hash: el mismo hash vigente no revoca ni inserta; un hash usado, revocado o vencido se rechaza con `VCE_002` y el proveedor lo trata como aviso obsoleto (fallo permanente). Pruebas: `VerificacionCorreoMarcadorProviderTest` (TD126_*) y `DB-T04` en `test_ident001_correo_verificacion.sql`.
+- **Pendiente operativo:** configurar `VERIFICACION_CORREO_CLAVE_ENLACE` en el baúl de secretos de cada ambiente; sin ella el backend avisa en el arranque y conserva el comportamiento anterior.
 
 ## TD-127
 

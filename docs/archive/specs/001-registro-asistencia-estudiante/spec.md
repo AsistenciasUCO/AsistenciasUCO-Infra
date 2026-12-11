@@ -1,3 +1,5 @@
+> Histórico (2026-12-10). Vigente: [HU-CATALOG.md](../../../user-stories/HU-CATALOG.md) y la plantilla [`_template`](../../../specs/_template/spec.md); este ejemplo usa el diseño anterior (JDBC, tupla idResultado).
+
 # Especificación Funcional: Registro de Asistencia de Estudiante a Clase
 > **ID:** `SPEC-001` | **Historia:** [`HU027`](../../historias-de-usuario.md#L55) | **Rol:** `Docente` | **Estado:** `COMPLETADA`  
 > **Constitución Técnica:** [`.specify/memory/constitution.md`](file:///.specify/memory/constitution.md)
