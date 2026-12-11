@@ -130,7 +130,7 @@ flowchart LR
       <li><strong>Caché:</strong> 5 minutos; vencida, se sirve y se refresca en segundo plano. El tiempo máximo de lectura es de 10 segundos porque la lectura en frío del componente tarda varios. Un evento la invalida.</li>
       <li><strong>Selector:</strong> <code>APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER</code>: <code>azure_appconfig</code> (por defecto en el código), <code>sqlserver</code> o <code>catalogoparametros</code>. El stack elige <code>catalogoparametros</code> si <code>ext-parametros</code> está arriba.</li>
       <li><strong>Stack:</strong> sección <code>ext-parametros</code> (1500 MB; se mide cerca de 1,45 GB): Redis, SurrealDB, la aplicación, el microfrontend (puerto 4201) y su Pulsar (845 MB). Su API usa el puerto 8081, por eso no puede convivir con <code>asis-contingencia</code>.</li>
-      <li><strong>Edición en la app:</strong> mientras llega el componente, la pantalla de parámetros del administrador es un puente (DEC-067) con una lista blanca de parámetros editables.</li>
+      <li><strong>Edición:</strong> los parámetros de asistencia se editan solo en el Catálogo de Parámetros (H-35); la pantalla de parámetros del sistema queda de solo lectura (el puente DEC-067 fue superado).</li>
     </ul>
     <h3>Identificadores del laboratorio (no secretos)</h3>
     <div class="tabla-contenedor">

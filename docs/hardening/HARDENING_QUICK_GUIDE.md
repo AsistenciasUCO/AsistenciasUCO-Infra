@@ -2,7 +2,7 @@
 > **Ecosistema:** Sistema de Gestión de Asistencia UCO  
 > **Destinatarios:** Desarrolladores Full-Stack, Ingenieros DevOps, Agentes de IA autónomos.  
 > **Objetivo:** Cheat Sheet operativa directa al grano para entender y aplicar el modelo de *hardening* en menos de 2 minutos.  
-> **Versión:** 2.1.0 (Línea Base Congelada)
+> **Versión:** 2.2.0 (revisión documental 2026-12-10)
 
 ---
 
@@ -10,11 +10,11 @@
 
 | Capa / Dimensión | 🟢 PERMITIDO / OBLIGATORIO | 🛑 ESTRICTAMENTE PROHIBIDO |
 | :--- | :--- | :--- |
-| **Base de Datos** | • Conexión de App como `app_asistencias_user`<br>• Invocar Stored Procedures transaccionales (`EXEC usp_*`)<br>• Consultar Vistas optimizadas (`SELECT FROM uv_*`)<br>• Transacciones con `SET XACT_ABORT ON;` | • Escritura directa en tablas (`INSERT`, `UPDATE`, `DELETE`)<br>• Procedimientos Dios monolíticos<br>• Datos quemados (GUIDs o estados hardcodeados)<br>• Sentencias SQL inline desde controladores REST |
-| **Red & Puertos** | • Bind exclusivo a interfaces loopback `127.0.0.1`<br>• Conexión directa desde IDE al host en modo dev<br>• Perfiles de compose (`core` por defecto: SQL Server + Keycloak) | • Bind abierto `0.0.0.0` expuesto en redes Wi-Fi públicas<br>• Levantar todos los servicios innecesarios saturando la RAM host |
+| **Base de Datos** | • Conexión de App como `app_asistencias_user` (rol `rol_asistencias_runtime`)<br>• Invocar Stored Procedures transaccionales (`EXEC usp_*`)<br>• Consultar Vistas optimizadas (`SELECT FROM uv_*`)<br>• Transacciones con `SET XACT_ABORT ON;` | • Escritura directa en tablas (`INSERT`, `UPDATE`, `DELETE`)<br>• Procedimientos Dios monolíticos<br>• Datos quemados (GUIDs o estados hardcodeados)<br>• Sentencias SQL inline desde controladores REST |
+| **Red & Puertos** | • Bind exclusivo a interfaces loopback `127.0.0.1`<br>• Conexión directa desde IDE al host en modo dev<br>• Laboratorio por secciones (`infra.ps1 stack up <escenario>`) | • Bind abierto `0.0.0.0` expuesto en redes Wi-Fi públicas<br>• Levantar todos los servicios innecesarios saturando la RAM host |
 | **Contratos WORM** | • Contratos inmutables versionados con `.sha256`<br>• Paridad absoluta (cero drift) entre repositorios<br>• Respuestas encapsuladas en `ApiDataResponse` / `ApiPageResponse` | • Modificar contratos sin recalcular hashes ni conciliar pares<br>• Contract drift entre Backend, DB y Frontend |
-| **Seguridad & Secretos**| • Configuración vía `.env` local (ignorado en git)<br>• Gestión de secretos vía Azure Key Vault / App Configuration<br>• Claims estándar JWT (`idUsuario`, `sub`, `roles`) | • Commits con contraseñas, tokens JWT o connection strings<br>• Uso de credenciales `sa` en entornos de ejecución de aplicación |
-| **Reactividad** | • Server-Sent Events (SSE) en `/api/v1/realtime/stream`<br>• Reactividad en cliente gobernada por Angular Signals | • Polling periódico HTTP (`setInterval`, timers cada 3 o 5s) |
+| **Seguridad & Secretos**| • Configuración vía `.env` local (ignorado en git)<br>• Gestión de secretos vía Azure Key Vault / App Configuration<br>• Claims estándar JWT (`idUsuario`, `sub`, `roles`)<br>• Access token solo en memoria (PKCE) | • Commits con contraseñas, tokens JWT o connection strings<br>• Uso de credenciales `sa` en entornos de ejecución de aplicación |
+| **Reactividad** | • Server-Sent Events (SSE) en `/api/v1/realtime/stream`<br>• Reactividad en cliente gobernada por Angular Signals | • Sondeo periódico de la red (HTTP recurrente con `setInterval` o timers cada 3 o 5s); los relojes locales sin red están permitidos |
 | **Almacenamiento (MinIO & ClamAV)** | • S3 API en loopback `127.0.0.1:9000`<br>• Backend como único intermediario de carga/descarga<br>• Política de menor privilegio en `asistencias-soportes/soportes/*`<br>• Credenciales técnicas (`MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`)<br>• Escaneo antivirus obligatorio (ClamAV daemon `127.0.0.1:3310` vía `INSTREAM`)<br>• Backend stateless (sin archivos locales ni BLOBs en BD) | • Habilitar consola web (`MINIO_BROWSER=off` obligatorio)<br>• Acceso directo o presigned URLs a Angular (`FORBIDDEN`)<br>• Guardar archivos en disco local de backend o BLOBs SQL<br>• Uso de credenciales root en la aplicación<br>• Creación/eliminación de buckets en tiempo de ejecución<br>• Acceso anónimo a objetos |
 
 ---
@@ -23,47 +23,51 @@
 
 ### 2.1 "¿Qué comando ejecuto al iniciar mi jornada o tras clonar el repo?"
 ```powershell
-# Iniciar servicios mínimos indispensables (SQL Server + Keycloak)
-.\AsistenciasUCO-Infra\infra.ps1 up -Profile core
+# Levantar el laboratorio por secciones (BD + Seguridad del equipo + backend y frontend en contenedores)
+.\AsistenciasUCO-Infra\infra.ps1 stack up basico
+.\AsistenciasUCO-Infra\infra.ps1 datos-prueba cargar -Yes     # BD desde cero con datos variados (lista en USUARIOS.md)
 
 # Verificar que los puertos y contenedores estén activos
-.\AsistenciasUCO-Infra\infra.ps1 status
+.\AsistenciasUCO-Infra\infra.ps1 stack status
 ```
+Puertos y versiones: tabla única en [`stack/README.md`](../../stack/README.md). Guía completa: [`PRUEBAS_LOCALES.md`](../runbooks/PRUEBAS_LOCALES.md).
 
 ### 2.2 "¿Qué comando corro si agregué o modifiqué un Stored Procedure o Vista en DB?"
 ```powershell
-# 1. Recompilar el esquema completo en el contenedor de SQL Server
+# BD nueva (sin datos): desplegar el esquema completo en el contenedor de SQL Server
 .\AsistenciasUCO-Infra\infra.ps1 db-deploy
 
-# 2. Ejecutar la suite transaccional de pruebas de BD
+# BD con datos: primero las migraciones (repo de BD), después deploy_schema
+#   migrar.ps1 -Modo Estado  ->  -Modo Detectar  ->  -Modo Baseline -SoloDetectadas  ->  -Modo Aplicar
+# En el laboratorio, 'datos-prueba cargar -Yes' ya respeta ese orden (TD-081).
+
+# Gate de pruebas de BD (debe terminar en DB GATE PASS; ejecutar test_suite.sql solo sobre un respaldo no basta)
 .\AsistenciasUCO-Infra\infra.ps1 db-test
 ```
 > [!IMPORTANT]
-> Recuerda que si el objeto forma parte del manifiesto congelado de Base de Datos (`DB_DEVELOP_FREEZE_ADDENDUM.md`), debes verificar que su firma SHA-256 no genere conflicto corriendo `.\AsistenciasUCO-Infra\infra.ps1 verify-contracts`.
+> Antes de modificar la BD, lee las skills de BD (`GestioAsistenciaDB/.agents/skills/` y su `excepciones-skills-bd.md`). Si el objeto forma parte del manifiesto congelado de Base de Datos (`DB_DEVELOP_FREEZE_ADDENDUM.md`), verifica que su firma SHA-256 no genere conflicto corriendo `.\AsistenciasUCO-Infra\infra.ps1 verify-contracts`.
 
 ### 2.3 "¿Qué hago si el Backend me arroja error `The EXECUTE/SELECT permission was denied on object...`?"
-1. **Causa:** El backend conecta bajo el usuario de mínimo privilegio `app_asistencias_user`.
+1. **Causa:** El backend conecta bajo el usuario de mínimo privilegio `app_asistencias_user`, miembro de `rol_asistencias_runtime`.
 2. **Solución:** Si creaste una nueva tabla, recuerda que la aplicación **NUNCA** debe acceder a tablas físicas. Debe existir un Stored Procedure orquestador (`usp_*`) o una Vista autorizada (`uv_*`).
-3. Si creaste un nuevo SP o Vista y olvidaste otorgar permisos al rol de la app, vuelve a desplegar el esquema con:
+3. Los permisos se conceden **por objeto**: un SP o vista nuevo necesita su `GRANT EXECUTE` / `GRANT SELECT` en `GestioAsistenciaDB/schema/security/rol_asistencias_runtime.sql` (inventario de SP públicos). Después vuelve a desplegar el esquema:
    ```powershell
    .\AsistenciasUCO-Infra\infra.ps1 db-deploy
    ```
-   *(El script `01-hardening-least-privilege.sql` se ejecuta al final de `db-deploy` garantizando que todo nuevo SP reciba `GRANT EXECUTE` y toda nueva vista reciba `GRANT SELECT` al rol `db_asistencias_app_role`).*
+   Un 403 (no un error de SQL) en un endpoint nuevo es del PDP, no de la BD: ver `PRUEBAS_LOCALES.md` (`provision_asistencias.py verify`).
 
-### 2.4 "¿Cómo obtengo un JWT Bearer válido para probar endpoints en Postman/Swagger?"
+### 2.4 "¿Cómo obtengo un JWT Bearer válido para probar endpoints?"
+El IAM vigente es Security Baseline (Authorization Code + PKCE). El token se obtiene con el script de pruebas:
 ```powershell
-# Obtener token de Docente
-.\AsistenciasUCO-Infra\infra.ps1 kc-token -Role Docente
-
-# Obtener token de Estudiante o Coordinador
-.\AsistenciasUCO-Infra\infra.ps1 kc-token -Role Estudiante
-.\AsistenciasUCO-Infra\infra.ps1 kc-token -Role Coordinador
+. .\AsistenciasUCO-Infra\scripts\tests\Get-SpaToken.ps1     # define Get-SpaToken -Username -Password -Issuer -ClientId -RedirectUri
+$t = Get-SpaToken -Username uco-docente -Password $env:E2E_PASSWORD -Issuer http://keycloak.localhost:19090/realms/security-baseline -ClientId asistencias-uco-spa -RedirectUri http://localhost:4200/
 ```
-El token resultante se imprime en consola listo para ser copiado en el header `Authorization: Bearer <TOKEN>`.
+El token se usa en el header `Authorization: Bearer <TOKEN>` (el access token dura 5 minutos). El backend no publica Swagger por defecto; el contrato está en `openapi-golden-path.yaml` y `access-catalog.json`.
+Los comandos `infra.ps1 kc-token`, `kc-diagnose`, `kc-bootstrap` y `kc-seed` son del Keycloak propio de contingencia (modo `legacy`, `:8081`).
 
 ### 2.5 "¿Cómo valido mi rama antes de hacer un commit o Pull Request (Pre-Flight Check)?"
 ```powershell
-# Ejecuta en secuencia escaneo de secretos + paridad de contratos WORM
+# Ejecuta en secuencia escaneo de secretos + paridad de contratos WORM + rutas por rol + términos retirados en la documentación
 .\AsistenciasUCO-Infra\infra.ps1 verify
 ```
 Si el resultado es `[PASS]`, tu rama está certificada para commit.
@@ -97,7 +101,7 @@ Si el resultado es `[PASS]`, tu rama está certificada para commit.
 - **Destructivo:** `Base` y `Restore` reemplazan la base; exigen `-Yes` y el **backend detenido** (puerto 8080). Con `-StopBackend` el script detiene el `java.exe` que escucha en 8080; si es otro proceso, aborta. Reinicie el backend al terminar.
 - La clave de SQL Server se lee de `GestioAsistenciaDB/.env` (`SQL_CONTAINER_PASSWORD`); `-Password` es opcional. Para ensayar sin tocar la base en uso: `-Database gestionasistenciadb_qa` (se crea o reemplaza esa base).
 - `-DbRepo <ruta>` apunta a otro checkout de `GestioAsistenciaDB`; `-Backup` en modo `Base` cambia el respaldo de partida; `-SkipFixture` deja solo la base canonica migrada.
-- El fixture (`test/fixtures/datos_prueba_ampliados.sql`) y su prueba (`test/test_datos_prueba_ampliados.sql`) están **fuera del gate de CI** (`test_suite.sql` corre sobre un despliegue limpio). Los usuarios QA (`qa.*@uco.edu.co`) viven solo en la BD: para ingresar hay que crearlos en el realm de Keycloak (ver `docs/CREDENCIALES_PRUEBAS_LOCAL.md`).
+- El fixture (`test/fixtures/datos_prueba_ampliados.sql`) y su prueba (`test/test_datos_prueba_ampliados.sql`) están **fuera del gate de CI** (el gate de BD corre sobre un despliegue limpio). Los usuarios QA (`qa.*@uco.edu.co`) viven solo en la BD: para ingresar hay que crearlos en el realm de Seguridad (ver `PRUEBAS_LOCALES.md`; el 403 de una cuenta nueva sin rol en el PDP lo resuelve el equipo de Seguridad).
 
 ---
 
@@ -141,8 +145,8 @@ o contenedor previo colgado?         (OpenAPI, DB, Eventos)?             con rea
 
 ### 3.3 Detalle: Token Rechazado por Backend (401 Unauthorized / Claim Missing)
 * **Síntoma:** El Backend rechaza el token con `Token no contiene claim 'idUsuario'`.
-* **Diagnóstico:** Corre `.\AsistenciasUCO-Infra\infra.ps1 kc-diagnose`.
-* **Acción:** Ejecuta `.\AsistenciasUCO-Infra\infra.ps1 kc-bootstrap` seguido de `.\AsistenciasUCO-Infra\infra.ps1 kc-seed` para asegurar que el client scope `asistencias-claims` mapee los atributos del usuario institucional.
+* **Diagnóstico:** Con Security Baseline (vigente), revisa el estado del laboratorio con `.\AsistenciasUCO-Infra\infra.ps1 stack status` y la guía [`GUIA_SEGURIDAD.md`](GUIA_SEGURIDAD.md). Un 401 por token vencido es normal: el access token dura 5 minutos.
+* **Acción (Keycloak propio de contingencia, modo `legacy`):** `.\AsistenciasUCO-Infra\infra.ps1 kc-diagnose`, luego `kc-bootstrap` y `kc-seed` para que el client scope `asistencias-claims` mapee los atributos del usuario institucional.
 
 ### 3.4 Detalle: Error de Acceso en MinIO o Puerto 9000 Ocupado
 * **Síntoma:** Backend arroja `AccessDenied` al subir soporte o fallo de bind en puerto 9000.
@@ -163,25 +167,25 @@ o contenedor previo colgado?         (OpenAPI, DB, Eventos)?             con rea
 | Acción Requerida | Comando Directo |
 | :--- | :--- |
 | **Menú y Ayuda Interactiva** | `.\AsistenciasUCO-Infra\infra.ps1 help` |
-| **Arrancar TODO (Infra + BD + Backend + Frontend)** | `.\AsistenciasUCO-Infra\infra.ps1 all` (o `infra.ps1 dev`) |
+| **Levantar el laboratorio (vigente)** | `.\AsistenciasUCO-Infra\infra.ps1 stack up basico` (ver `stack/README.md`) |
 | **Iniciar Backend y Frontend Juntos** | `.\AsistenciasUCO-Infra\infra.ps1 apps` |
-| **Iniciar Solo Backend (Spring Boot 8080)** | `.\AsistenciasUCO-Infra\infra.ps1 backend` |
-| **Iniciar Solo Frontend (Angular 4200)** | `.\AsistenciasUCO-Infra\infra.ps1 frontend` |
+| **Iniciar Solo Backend en el host (anterior; puerto en `stack/README.md`)** | `.\AsistenciasUCO-Infra\infra.ps1 backend` |
+| **Iniciar Solo Frontend en el host (anterior)** | `.\AsistenciasUCO-Infra\infra.ps1 frontend` |
 | **Iniciar Solo Contenedores (Core)** | `.\AsistenciasUCO-Infra\infra.ps1 up -ContainersOnly` |
 | **Iniciar Almacenamiento (MinIO + ClamAV)** | `.\AsistenciasUCO-Infra\infra.ps1 storage-up` |
 | **Detener Almacenamiento** | `.\AsistenciasUCO-Infra\infra.ps1 storage-down` |
 | **Validar Políticas S3 y Salud Storage** | `.\AsistenciasUCO-Infra\infra.ps1 storage-test` |
-| **Iniciar Stack Completo (Con OTel/Grafana)** | `.\AsistenciasUCO-Infra\infra.ps1 up -Profile full` |
+| **Observabilidad (OTel/Grafana)** | `.\AsistenciasUCO-Infra\infra.ps1 stack up observabilidad` |
 | **Detener Todo y Liberar Puertos** | `.\AsistenciasUCO-Infra\infra.ps1 down` |
 | **Ver Estado de Puertos y Servicios** | `.\AsistenciasUCO-Infra\infra.ps1 status` |
 | **Desplegar Esquema SQL Server** | `.\AsistenciasUCO-Infra\infra.ps1 db-deploy` |
-| **Sembrar 11 Usuarios en DB** | `.\AsistenciasUCO-Infra\infra.ps1 db-seed` |
-| **Suite de Pruebas T-SQL** | `.\AsistenciasUCO-Infra\infra.ps1 db-test` |
+| **Cargar datos de prueba variados (BD desde cero)** | `.\AsistenciasUCO-Infra\infra.ps1 datos-prueba cargar -Yes` (`db-seed` es de la semilla mínima anterior) |
+| **Gate de pruebas de BD** | `.\AsistenciasUCO-Infra\infra.ps1 db-test` |
 | **Estado Base de Pruebas Ampliado / Foto / Restaurar** | `.\AsistenciasUCO-Infra\infra.ps1 db-reset-qa -Mode Base\|Snapshot\|Restore` (ver 2.7) |
-| **Obtener JWT de Docente** | `.\AsistenciasUCO-Infra\infra.ps1 kc-token -Role Docente` |
-| **Obtener JWT de Estudiante** | `.\AsistenciasUCO-Infra\infra.ps1 kc-token -Role Estudiante` |
-| **Auditar Configuración Keycloak** | `.\AsistenciasUCO-Infra\infra.ps1 kc-diagnose` |
-| **Pre-Flight Check (Secretos + Contratos)** | `.\AsistenciasUCO-Infra\infra.ps1 verify` |
+| **Obtener JWT (Keycloak propio, contingencia)** | `.\AsistenciasUCO-Infra\infra.ps1 kc-token -Role Docente` (Security Baseline: ver 2.4) |
+| **Auditar Keycloak propio (contingencia)** | `.\AsistenciasUCO-Infra\infra.ps1 kc-diagnose` |
+| **Pre-Flight Check (Secretos + Contratos + Rutas + Términos retirados)** | `.\AsistenciasUCO-Infra\infra.ps1 verify` |
 | **Escanear Secretos Expuestos** | `.\AsistenciasUCO-Infra\infra.ps1 check-secrets` |
 | **Auditar Paridad Contratos WORM** | `.\AsistenciasUCO-Infra\infra.ps1 verify-contracts` |
 | **Sincronizar Work Items HUs** | `.\AsistenciasUCO-Infra\infra.ps1 sync-hus` |
+| **Suite E2E de HU (PKCE, Security Baseline)** | `.\AsistenciasUCO-Infra\infra.ps1 test-e2e` |

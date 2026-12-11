@@ -36,7 +36,7 @@ flowchart LR
         end
 
         subgraph INFRA_OUT["Infrastructure - Secondary"]
-            REPO["RepositorySqlServer*Adapter.java<br/>Spring Data JPA / JDBC legacy"]
+            REPO["*JpaRepository<br/>Spring Data JPA"]
         end
 
         CTRL --> PORT_IN
@@ -307,7 +307,7 @@ flowchart TD
         JWT_FILTER["JwtAuthenticationFilter.java<br/>Valida Claims y Perfiles"]
         CORR_FILTER["CorrelationIdFilter.java<br/>Inyecta X-Correlation-Id"]
         SSE_CTRL["RealtimeSseController.java<br/>realtime stream"]
-        SCOPE_SRV["UserScopeService.java<br/>Valida jurisdiccion del rol"]
+        SCOPE_SRV["InstitutionalScopePort<br/>Valida jurisdiccion del rol"]
         OTEL_CTX["CorrelationIdContext.java<br/>Trazabilidad distribuida"]
     end
 

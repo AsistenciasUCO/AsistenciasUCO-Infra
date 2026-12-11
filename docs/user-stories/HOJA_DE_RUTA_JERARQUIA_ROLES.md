@@ -29,8 +29,8 @@ flowchart TD
 
 ### Reglas de Delimitación Inviolables:
 1. **Administrador:** Aprovisiona Decanos titulares y registra Facultades vinculando obligatoriamente a su Decano responsable (conforme a la restricción `[decano] NOT NULL` e integridad referencial en base de datos). Gestiona los periodos académicos (HU096-HU098). No gestiona materias, grupos, docentes individuales ni estudiantes: no cambia el estado de un estudiante (HU160 descartada, 2026-11-05).
-2. **Decano:** Solo opera dentro de su **Facultad** asignada (`UserScopeService.resolveFacultadId()`). Da de alta Programas y designa a sus Coordinadores.
-3. **Coordinador:** Solo opera dentro de su **Programa Académico** (`UserScopeService.resolveProgramaId()`). Crea asignaturas, vincula docentes y abre grupos académicos asignando docentes titulares.
+2. **Decano:** Solo opera dentro de su **Facultad** asignada (resolución de facultad por `InstitutionalScopePort`). Da de alta Programas y designa a sus Coordinadores.
+3. **Coordinador:** Solo opera dentro de su **Programa Académico** (resolución de programa por `InstitutionalScopePort`; si un grupo mezcla programas, el ámbito sale de `EstudiantePrograma`). Crea asignaturas, vincula docentes y abre grupos académicos asignando docentes titulares.
 4. **Docente:** Solo opera sobre los **Grupos donde es titular**. Es el **único** que registra asistencias y resuelve justificaciones; matricula (por QR/PIN o manualmente, solo en sus grupos) y retira alumnos de su curso. Regla: la matrícula es solo por QR o manual del docente titular; no existen solicitudes de ingreso (HU026, HU053-HU055 descartadas, CULM-001 A, 2026-11-06). El coordinador no matricula.
 5. **Estudiante:** Accede en modo consulta a sus asignaturas matriculadas, radica solicitudes de justificación y consulta la oferta de grupos (HU008); se matricula con el QR o PIN del docente (HU176B).
 6. **Corrección de identidad (HU159, decisión de John 2026-11-05):** cada nivel corrige al de abajo los nombres, apellidos y el tipo y número de documento, con motivo y auditoría: el Administrador al Decano, el Decano al Coordinador de su facultad (HU121), el Coordinador al Docente vinculado (HU092) y al Estudiante de su programa. Nadie corrige su propio documento por la app y el administrador no se corrige por la app. La corrección del documento se apaga con el parámetro `IDENTIDAD.PERMITIR_CORREGIR_DOCUMENTO`.
@@ -98,7 +98,7 @@ Para construir la estructura sin bloqueos, se debe seguir la siguiente **secuenc
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ ETAPA 3: CUSTODIA DOCENTE (Coordinador ➔ Docentes ➔ Apertura de Grupos)      │
 │ 3.1 HU062 / HU089: Desbloquear Directorio de Docentes (GET /docentes)       │
-│ 3.2 HU091: Vincular Docente al Programa y Sincronizar Cuenta IAM Keycloak   │
+│ 3.2 HU091: Vincular Docente al Programa y Sincronizar Cuenta IAM            │
 │ 3.3 HU092 / HU093: Actualizar perfil profesional y alternar estado docente  │
 │ 3.4 HU076B: Apertura de Grupos asignando al Docente recién vinculado        │
 └──────────────────────────────────────┬──────────────────────────────────────┘
@@ -116,7 +116,7 @@ Para construir la estructura sin bloqueos, se debe seguir la siguiente **secuenc
 ## 🎯 4. Estado de Avance y Próximo Paso Recomendado
 
 ### 4.1 Hitos Alcanzados en Etapa 1:
-- [x] **`HU117-B: Alta de Decano y Aprovisionamiento IAM`**: `[CERTIFICADA]` (Decano institucional aprovisionado en persistencia y Keycloak).
+- [x] **`HU117-B: Alta de Decano y Aprovisionamiento IAM`**: `[CERTIFICADA]` (Decano institucional aprovisionado en persistencia y en el proveedor de identidad).
 - [x] **`HU110 / HU111 / HU117: Gestión de Facultad`**: `[CERTIFICADA]` (`PUT` y `PATCH /api/v1/admin/facultades`, SP `usp_actualizar_facultad` y `usp_cambiar_estado_facultad`, UI sin actualización optimista; decano único por facultad activa).
 - [x] **`HU116: Alta institucional de nueva Facultad`**: `[CERTIFICADA]` (Persistencia DDL con `usp_crear_facultad`, Backend REST en `/api/v1/admin/facultades` con Clean Architecture, Decano obligatorio y UI reactiva en Angular con Signals).
 

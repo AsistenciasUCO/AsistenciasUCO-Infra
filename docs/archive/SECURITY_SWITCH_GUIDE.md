@@ -1,3 +1,5 @@
+> Histórico (2026-12-10). Vigente: [GUIA_SEGURIDAD.md](../hardening/GUIA_SEGURIDAD.md)
+
 # 🛡️ Guía Operativa: Switch de Alternancia de Seguridad (Keycloak Propio vs Security Baseline)
 
 > **Ámbito:** Infraestructura Transversal, Backend Spring Boot y Frontend Angular  
