@@ -1722,7 +1722,7 @@ Run-Test "HU156" "Admision demografica y creacion de usuario estudiante (adminis
     $body = @{
         tipoIdentificacionId = $tipoId
         idPrograma = $progId
-        numeroIdentificacion = $doc
+        numeroIdentificacion = "$doc"
         primerNombre = "CULME"
         primerApellido = "ADMISION"
         correo = "culm1-e2e-adm-$doc@uco.edu.co"
@@ -1756,7 +1756,7 @@ Run-Test "HU110,HU111,HU116,HU117" "Facultades: alta con decano nuevo, modificac
     $doc = Get-Random -Minimum 1080000000 -Maximum 1089999999
     $bodyDec = @{
         tipoIdentificacionId = $cc
-        numeroIdentificacion = $doc
+        numeroIdentificacion = "$doc"
         primerNombre = "CULME"
         primerApellido = "DECANO"
         correo = "culm1-e2e-dec-$doc@uco.edu.co"

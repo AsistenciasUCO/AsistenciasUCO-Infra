@@ -151,7 +151,7 @@ Resultado (($r.Codigo -eq 200) -and ($r.Cuerpo -match '"status"\s*:\s*"UP"')) "B
 $cuerpo = @{
     token = ('A' * 43); pin = $null
     idTipoIdentificacion = [guid]::NewGuid().ToString()
-    numeroIdentificacion = 1234567890
+    numeroIdentificacion = '1234567890'
     primerNombre = 'Prueba'; segundoNombre = $null; primerApellido = 'Catalogo'; segundoApellido = $null
     correo = 'prueba.catalogo@gmail.com'; password = ('Pr' + [guid]::NewGuid().ToString('N') + '!')
 } | ConvertTo-Json -Compress

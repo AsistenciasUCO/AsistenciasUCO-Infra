@@ -47,7 +47,7 @@ if ($Fase -eq 1) {
     $tipoId = if ($tipo.id) { $tipo.id } elseif ($tipo.idTipoIdentificacion) { $tipo.idTipoIdentificacion } else { $tipo.uuid }
     $prog = ($v.Data.programasElegibles | Select-Object -First 1).idPrograma
     $correo = "hu176b.e2e.$Cedula@uco.edu.co"
-    $reg = @{ pin = $pin; idTipoIdentificacion = $tipoId; numeroIdentificacion = $Cedula; primerNombre = 'Prueba'; primerApellido = 'Ficticia'
+    $reg = @{ pin = $pin; idTipoIdentificacion = $tipoId; numeroIdentificacion = "$Cedula"; primerNombre = 'Prueba'; primerApellido = 'Ficticia'
         segundoApellido = 'Hu176b'; correo = $correo; password = $env:E2E_PASSWORD; idPrograma = $prog }
     $rg = Call POST "$Base/public/matricula-qr/registro" @{} $reg
     Write-Host "POST publico registro -> $($rg.Status); usuario=$($rg.Data.usuario) idGrupo=$($rg.Data.idGrupo)"
