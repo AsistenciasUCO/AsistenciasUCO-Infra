@@ -23,6 +23,8 @@ Todo escenario con la app levanta también el Servicio de Notificaciones UCO (co
 modo de pruebas (todo se redirige al buzón de prueba). El Backend ya no envía por SMTP: guarda en su outbox y entrega
 por HTTP a este servicio con `NOTIFICACIONES_SERVICE_URL`, `NOTIFICACIONES_API_KEY` y una `idempotencyKey`.
 
+**Clave del enlace de verificacion de correo (`VERIFICACION_CORREO_CLAVE_ENLACE`).** El Backend deriva el token del enlace de verificacion con un HMAC de esta clave y del id del aviso, de modo que un reintento tras reiniciar produce el mismo enlace (TD-126). La clave debe tener al menos 32 caracteres, es un secreto: va al baul de secretos de cada ambiente (Azure Key Vault `SecretVaultPort`) y nunca a commits, chats ni imagenes. En el laboratorio basta una clave generada localmente en el `.env` del Backend. Sin ella el Backend avisa en el arranque y usa un token aleatorio en memoria: un reinicio entre dos intentos de entrega invalida el enlace ya enviado. Opcional, TD-124: `NOTIFICACIONES_AUTH_MODE=oauth2` (con `NOTIFICACIONES_TOKEN_URI`, `NOTIFICACIONES_CLIENT_ID`, `NOTIFICACIONES_CLIENT_SECRET`) en el Backend y `NOTIFICACIONES_AUTH_MODO=oauth2` (con `NOTIFICACIONES_AUTH_ISSUER_URI`) en el servicio; por defecto sigue `X-Api-Key`.
+
 ```powershell
 $k = @{ 'X-Api-Key' = ((Get-Content .\AsistenciasUCO-Infra\stack\.env | Where-Object { $_ -like 'NOTIFICACIONES_API_KEY=*' }) -split '=', 2)[1] }
 Invoke-RestMethod http://localhost:18090/api/v1/plantillas -Headers $k | Select-Object tipo, versionActiva   # 22 tipos
