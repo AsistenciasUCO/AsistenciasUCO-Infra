@@ -1,3 +1,5 @@
+> Histórico (2026-12-10). Vigente: [GUIA_SEGURIDAD.md](../hardening/GUIA_SEGURIDAD.md)
+
 # Módulo de Seguridad Institucional — Security Baseline v0.1.6
 
 > **Ámbito:** Infraestructura Transversal y Seguridad Delegada  

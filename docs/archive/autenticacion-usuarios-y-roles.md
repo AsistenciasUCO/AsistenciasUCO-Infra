@@ -1,3 +1,5 @@
+> Histórico (2026-12-10). Vigente: [GUIA_SEGURIDAD.md](../hardening/GUIA_SEGURIDAD.md) y la lista de usuarios de prueba en `GestioAsistenciaDB/scripts/datos-prueba/USUARIOS.md`
+
 # Autenticación, Usuarios y Control de Acceso por Rol (IAM) — GestioAsistencia UCO
 
 Arquitectura de identidad con Keycloak 26, RBAC, credenciales institucionales y observabilidad en Grafana.

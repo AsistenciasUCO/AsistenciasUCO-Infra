@@ -1,8 +1,10 @@
+> Histórico (2026-12-10). Vigente: [HU-CATALOG.md](../../../user-stories/HU-CATALOG.md) y la plantilla [`_template`](../../../specs/_template/spec.md); este ejemplo usa el diseño anterior (JDBC, tupla idResultado).
+
 # 📋 Especificación Funcional: Radicación de Justificación de Asistencia
 
 > **Documento:** `docs/specs/002-radicacion-justificaciones-asistencia/spec.md`  
 > **ID:** `SPEC-002-radicacion-justificaciones-asistencia`  
-> **Historias Asociadas:** [HU010](file:///c:/Proyectos/GestioAsistencia/docs/historias-de-usuario.md) y [HU014](file:///c:/Proyectos/GestioAsistencia/docs/historias-de-usuario.md) (Radicación de justificaciones médicas)  
+> **Historias Asociadas:** [HU010](file:///c:/Proyectos/GestionAsistencia/docs/historias-de-usuario.md) y [HU014](file:///c:/Proyectos/GestionAsistencia/docs/historias-de-usuario.md) (Radicación de justificaciones médicas)  
 > **Actor / Rol:** `Estudiante` | **Plan:** [`plan.md`](plan.md) | **Tareas:** [`tasks.md`](tasks.md)  
 > **Estado:** `[COMPLETADA]`
 
@@ -104,5 +106,5 @@ Escenario: Intento de radicación de justificación médica sin soporte document
 ## 7. Documentos Relacionados
 - [Plan Técnico de Arquitectura (plan.md)](plan.md)
 - [Desglose de Tareas (tasks.md)](tasks.md)
-- [Catálogo de Historias de Usuario](file:///c:/Proyectos/GestioAsistencia/docs/historias-de-usuario.md)
-- [Sistema de Diseño Aurora](file:///c:/Proyectos/GestioAsistencia/docs/sistema-diseno.md)
+- [Catálogo de Historias de Usuario](file:///c:/Proyectos/GestionAsistencia/docs/historias-de-usuario.md)
+- [Sistema de Diseño Aurora](file:///c:/Proyectos/GestionAsistencia/docs/sistema-diseno.md)

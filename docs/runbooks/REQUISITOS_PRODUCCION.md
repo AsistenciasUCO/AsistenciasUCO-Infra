@@ -25,11 +25,11 @@ last-reviewed: 2026-11-16
 - [ ] **`USE_MOCKS` prohibido.** La imagen de entrega no debe arrancar con `USE_MOCKS=true`; hoy el entrypoint no lo impide (TD-102).
 - [ ] **`environment.production` verdadero** en el build de producción del frontend (TD-103).
 - [ ] **Sesión por cookie `HttpOnly` / BFF**, si la universidad lo exige: exige cliente confidencial y revisar tres contratos congelados que fijan Bearer (TD-110).
-- [ ] **Depurar permisos sobrantes del PDP** con `provision_asistencias.py pdp --prune` y recursos huérfanos, seguido de `verify` y `verify-decisions` (TD-072, TD-073).
+- [ ] **Depurar permisos sobrantes del PDP** con `provision_asistencias.py pdp --prune` (lo ejecuta el dueño del componente, DEC-071) y recursos huérfanos con `prune-resources --apply` (cualquier integrante del equipo puede correrlo, decisión 2026-12-10, tema 25B), seguido de `verify` y `verify-decisions` (TD-072, TD-073).
 
 ## 3. Base de datos
 
-- [ ] **Usuario SQL de mínimo privilegio y un solo rol.** El generador de entorno conecta como `sa`; unificar `db_app_executor` (Infra) y `rol_asistencias_runtime` (BD) en uno (TD-099).
+- [ ] **Usuario SQL de mínimo privilegio y un solo rol.** El generador de entorno ya conecta el backend como `app_asistencias_user` dentro de `rol_asistencias_runtime` (TD-099, cerrada); en producción, usar un login propio por ambiente y rotar su clave.
 - [ ] **Sin cuentas semilla.** `deploy_schema.ps1` siembra cuentas con credenciales fijas; no sembrarlas en producción (TD-101).
 - [ ] **Vistas sin la columna `password`** y sin `SELECT` general sobre `uv_%` para el rol de aplicación (TD-100).
 - [ ] **Orden de despliegue:** migraciones antes de `deploy_schema`, y `migrar.ps1 -Modo Estado` antes de cualquier `-Modo Aplicar` (TD-081; véase [PRUEBAS_LOCALES](PRUEBAS_LOCALES.md)).
@@ -48,7 +48,7 @@ last-reviewed: 2026-11-16
 ## 5. Tiempo real y escala
 
 - [ ] **Límites del SSE:** máximo de conexiones por usuario y revalidación del ámbito tras suscribir (TD-104).
-- [ ] **Varias réplicas:** el canal SSE es en memoria de una JVM; decidir ADR de distribución y, si se exige durabilidad, outbox (TD-003, TD-011, TD-063).
+- [ ] **Varias réplicas:** el proveedor por defecto en todos los perfiles es `local-sse` (en memoria de una JVM). Con varias réplicas se activa `redis-sse` (opcional, REDIS-001: relevo por Redis Pub/Sub, ver `GestioAsistenciaBackend/src/main/resources/application.yml` y ADR-007); si se exige durabilidad de los eventos, decidir además un outbox (TD-003, TD-011, TD-063).
 
 ## 6. Verificación previa al despliegue
 

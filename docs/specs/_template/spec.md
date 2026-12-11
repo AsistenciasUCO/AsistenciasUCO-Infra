@@ -2,7 +2,7 @@
 
 > **Documento:** `docs/specs/_template/spec.md`  
 > **ID:** `SPEC-[NUMERO]-[nombre-kebab-case]`  
-> **Historia de Usuario:** [HUXXX - Título](file:///c:/Proyectos/GestioAsistencia/docs/historias-de-usuario.md)  
+> **Historia de Usuario:** [HUXXX - Título](../../user-stories/HU-CATALOG.md)  
 > **Actor / Rol:** `Estudiante` | `Docente` | `Coordinador` | `Decano` | `Administrador`  
 > **Plan:** [`plan.md`](plan.md) | **Tareas:** [`tasks.md`](tasks.md)  
 > **Estado:** `[BORRADOR]` | `[APROBADA]`
@@ -95,5 +95,5 @@ Escenario: [Flujo alternativo o validación de regla de negocio]
 ## 7. Documentos Relacionados
 - [Plan Técnico de Arquitectura (plan.md)](plan.md)
 - [Desglose de Tareas (tasks.md)](tasks.md)
-- [Catálogo Maestro de Historias de Usuario](file:///c:/Proyectos/GestioAsistencia/docs/historias-de-usuario.md)
-- [Arquitectura Integral](file:///c:/Proyectos/GestioAsistencia/docs/arquitectura-integral.md)
+- [Catálogo Maestro de Historias de Usuario](../../user-stories/HU-CATALOG.md)
+- [Arquitectura Integral](../../architecture/arquitectura-integral.md)

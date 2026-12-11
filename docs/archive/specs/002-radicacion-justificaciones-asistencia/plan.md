@@ -1,7 +1,9 @@
+> Histórico (2026-12-10). Vigente: [HU-CATALOG.md](../../../user-stories/HU-CATALOG.md) y la plantilla [`_template`](../../../specs/_template/spec.md); este ejemplo usa el diseño anterior (JDBC, tupla idResultado).
+
 # 📐 Plan Técnico de Arquitectura e Implementación: Radicación de Justificaciones
 
 > **Documento:** `docs/specs/002-radicacion-justificaciones-asistencia/plan.md`  
-> **HU Asociadas:** [HU010](file:///c:/Proyectos/GestioAsistencia/docs/historias-de-usuario.md) y [HU014](file:///c:/Proyectos/GestioAsistencia/docs/historias-de-usuario.md)  
+> **HU Asociadas:** [HU010](file:///c:/Proyectos/GestionAsistencia/docs/historias-de-usuario.md) y [HU014](file:///c:/Proyectos/GestionAsistencia/docs/historias-de-usuario.md)  
 > **Especificación:** [`spec.md`](spec.md) | **Tareas:** [`tasks.md`](tasks.md)  
 > **Estado:** `[IMPLEMENTADO]`
 
@@ -120,6 +122,6 @@ SolicitudRevisionRepositorySqlServerAdapter (Secondary Adapter con JdbcTemplate)
 ## 6. Documentos Relacionados
 - [Especificación Funcional (spec.md)](spec.md)
 - [Desglose de Tareas (tasks.md)](tasks.md)
-- [Arquitectura Integral](file:///c:/Proyectos/GestioAsistencia/docs/arquitectura-integral.md)
-- [Arquitectura Realtime SSE](file:///c:/Proyectos/GestioAsistencia/docs/realtime-sse-architecture.md)
-- [Catálogo de Historias de Usuario](file:///c:/Proyectos/GestioAsistencia/docs/historias-de-usuario.md)
+- [Arquitectura Integral](file:///c:/Proyectos/GestionAsistencia/docs/arquitectura-integral.md)
+- [Arquitectura Realtime SSE](file:///c:/Proyectos/GestionAsistencia/docs/realtime-sse-architecture.md)
+- [Catálogo de Historias de Usuario](file:///c:/Proyectos/GestionAsistencia/docs/historias-de-usuario.md)

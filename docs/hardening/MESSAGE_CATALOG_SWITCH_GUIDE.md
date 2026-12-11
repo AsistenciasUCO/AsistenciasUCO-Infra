@@ -4,7 +4,7 @@
 > **Ecosistema:** Sistema de Gestión de Asistencia UCO  
 > **Versión:** 1.0.0  
 > **Fecha:** Noviembre 2026  
-> **Relacionado:** [`SECURITY_SWITCH_GUIDE.md`](SECURITY_SWITCH_GUIDE.md), [`MESSAGEUCOLAB_INTEGRATION.md`](../governance/MESSAGEUCOLAB_INTEGRATION.md)
+> **Relacionado:** [`GUIA_SEGURIDAD.md`](GUIA_SEGURIDAD.md), [`MESSAGEUCOLAB_INTEGRATION.md`](../governance/MESSAGEUCOLAB_INTEGRATION.md)
 
 ---
 
