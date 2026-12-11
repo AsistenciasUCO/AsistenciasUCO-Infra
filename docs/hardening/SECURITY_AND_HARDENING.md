@@ -3,10 +3,12 @@ status: active
 type: normative
 scope: infrastructure-and-security
 owner: devsecops-team
-last-reviewed: 2026-10-13
+last-reviewed: 2026-12-10
 ---
 
 # 🛡️ Guía de Hardening, DevSecOps y Mínimo Privilegio
+
+> Los contenedores Keycloak y PostgreSQL de este compose son el IAM propio de **contingencia** (modo `legacy`); el IAM vigente es Security Baseline (ver [`GUIA_SEGURIDAD.md`](GUIA_SEGURIDAD.md)).
 
 Este documento detalla la arquitectura de endurecimiento (*hardening*), políticas de mínimo privilegio y salvaguardas de seguridad implementadas en la 4ª capa transversal (**AsistenciasUCO-Infra**) para proteger la confidencialidad, integridad y disponibilidad del sistema.
 
@@ -20,27 +22,13 @@ Tradicionalmente, en entornos de desarrollo local se utilizaba la cuenta adminis
 * Posibilidad de ejecutar sentencias DDL arbitrarias (`DROP TABLE`, `ALTER TABLE`).
 * Fuga potencial de datos o bypass de Stored Procedures y auditorías.
 
-### 1.2 Implementación del Rol `db_app_executor` y Usuario `app_asistencias_user`
-En [`components/sqlserver/init/01-hardening-least-privilege.sql`](../../components/sqlserver/init/01-hardening-least-privilege.sql), se aplica un modelo estricto de menor privilegio:
+### 1.2 Rol `rol_asistencias_runtime` y Usuario `app_asistencias_user`
+El rol vigente es `rol_asistencias_runtime`, definido en `GestioAsistenciaDB/schema/security/rol_asistencias_runtime.sql` (permisos concedidos **por objeto**, nunca `GRANT EXECUTE ON SCHEMA::dbo`). El script [`components/sqlserver/init/01-hardening-least-privilege.sql`](../../components/sqlserver/init/01-hardening-least-privilege.sql) crea el login `app_asistencias_user` y el repo de BD (`schema/security/zzz_usuario_aplicacion_runtime.sql`) lo deja miembro solo de `rol_asistencias_runtime` (TD-099, cerrada). El modelo:
 
-```sql
--- 1. Creación del rol de ejecución
-CREATE ROLE [db_app_executor];
-
--- 2. Permiso exclusivo de ejecución sobre Stored Procedures
-GRANT EXECUTE ON SCHEMA::[dbo] TO [db_app_executor];
-
--- 3. Permiso de solo lectura sobre Vistas autorizadas (uv_* y uv_auth_*)
-GRANT SELECT ON SCHEMA::[dbo] TO [db_app_executor];
-
--- 4. Veto estricto de escritura directa y alteración DDL
-DENY INSERT, UPDATE, DELETE ON SCHEMA::[dbo] TO [db_app_executor];
-DENY ALTER ON SCHEMA::[dbo] TO [db_app_executor];
-
--- 5. Creación del login de aplicación y asignación al rol
-CREATE USER [app_asistencias_user] FOR LOGIN [app_asistencias_user];
-ALTER ROLE [db_app_executor] ADD MEMBER [app_asistencias_user];
-```
+* `GRANT EXECUTE` sobre cada procedimiento público (`usp_*`) que usa el backend; los `*_interno` quedan sin `GRANT` o con `DENY EXECUTE`.
+* `GRANT SELECT` sobre las vistas autorizadas (`uv_*` y `uv_auth_*`).
+* Sin DML directo sobre tablas de dominio: toda escritura pasa por SP. Excepción documentada: `GRANT SELECT, INSERT ON dbo.AuditoriaEvento`.
+* Sin permisos DDL para la aplicación.
 
 * **Contraseña del login (REV-INFRA-001, 2026-11-26):** el script ya no trae una contraseña fija. `db-deploy`
   (`deploy-schema.ps1`) toma `APP_DB_PASSWORD` del `.env` de Infra y se la pasa a sqlcmd como variable de entorno

@@ -1,6 +1,6 @@
-# Índice Maestro de Especificaciones Técnicas (Specs) — GestioAsistencia UCO
+# Índice Maestro de Especificaciones Técnicas (Specs) — GestionAsistencia UCO
 > **Metodología:** Spec-Driven Development (SDD) & Clean Architecture  
-> **Constitución Suprema:** [`.specify/memory/constitution.md`](file:///.specify/memory/constitution.md)
+> **Constitución Suprema:** [`CONSTITUTION.md`](../governance/CONSTITUTION.md)
 
 ---
 
@@ -47,8 +47,6 @@ Cada funcionalidad se descompone en tres artefactos complementarios con frontera
 
 | ID / Directorio | Historia | Título | Rol Actor | Estado | Documentos |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| **`001-registro-asistencia-estudiante`** | `HU027` | Registro de Asistencia a Sesión de Clase | `Docente` | `COMPLETADA` | [spec](001-registro-asistencia-estudiante/spec.md) · [plan](001-registro-asistencia-estudiante/plan.md) · [tasks](001-registro-asistencia-estudiante/tasks.md) |
-| **`002-radicacion-justificaciones-asistencia`** | `HU010`, `HU014` | Radicación y Revisión de Justificación Médica | `Estudiante` | `COMPLETADA` | [spec](002-radicacion-justificaciones-asistencia/spec.md) · [plan](002-radicacion-justificaciones-asistencia/plan.md) · [tasks](002-radicacion-justificaciones-asistencia/tasks.md) |
 | **`_template`** | N/A | Plantilla Oficial Canónica | Todos | `PLANTILLA` | [spec](_template/spec.md) · [plan](_template/plan.md) · [tasks](_template/tasks.md) |
 
 ---
@@ -64,8 +62,7 @@ docs/specs/
 │   ├── spec.md                                        # Requerimientos funcionales
 │   ├── plan.md                                        # Diseño técnico por capas
 │   └── tasks.md                                       # Checklist de tareas
-├── 001-registro-asistencia-estudiante/                # SPEC-001 (HU027)
-└── 002-radicacion-justificaciones-asistencia/          # SPEC-002 (HU010, HU014)
+└── (las especificaciones nuevas se crean aquí; los ejemplos anteriores 001 y 002 están en docs/archive/specs/)
 ```
 
 ---
@@ -74,14 +71,13 @@ docs/specs/
 
 1. **Crear `spec.md`:** Duplicar la plantilla `_template/` con el correlativo correspondiente. Redactar el negocio con Lenguaje Ubicuo y criterios Gherkin.
 2. **Generar `plan.md`:** Derivar la arquitectura técnica:
-   * **SQL Server:** SP con `SET XACT_ABORT ON;` y salida uniforme (`idResultado`, `exitoso`, `mensajeUsuario`, `mensajeTecnico`).
-   * **Backend:** Flujo canónico `PrimaryPort` ➔ `UseCaseImpl` ➔ `SecondaryPort` ➔ `*RepositorySqlServerAdapter`.
+   * **SQL Server:** SP con `SET XACT_ABORT ON;` y salida uniforme (`idCorrelacion`, `mensajeUsuarioResultado`, `mensajeTecnicoResultado`, `estadoResultado`).
+   * **Backend:** Flujo canónico `Controller` ➔ `PrimaryPort` ➔ `UseCaseImpl` ➔ `SecondaryPort` ➔ `*JpaRepository`.
    * **Frontend:** Standalone Component con `ChangeDetectionStrategy.OnPush` y Signals nativas.
-3. **Generar `tasks.md`:** Crear checklist de ejecución (Fase 1: DB, Fase 2: Backend, Fase 3: Frontend, Fase 4: Pruebas).
+3. **Generar `tasks.md`:** Crear checklist de ejecución (Capa 1: DB, Capa 2: Backend, Capa 3: Frontend, Etapa 4: Pruebas, Etapa 5: Cierre).
 4. **Ejecutar y Validar:** Marcar tareas `[x]` garantizando 0 errores en `mvnw test` y `npm run build`.
 
 ---
 **Documentos Relacionados:**
-* [Centro Maestro de Documentación](../README.md) - Mapa global de documentación.
-* [Catálogo de Historias de Usuario](../historias-de-usuario.md) - Requerimientos funcionales HU001 a HU174.
-* [Guía Operativa y Reglas de Construcción](../../AGENTS.md) - Estándares de desarrollo y pruebas.
+* [Catálogo de Historias de Usuario](../user-stories/HU-CATALOG.md) - Requerimientos funcionales y estado de cada HU.
+* [Guía Operativa y Reglas de Construcción (`AGENTS.md`)](file:///c:/Proyectos/GestionAsistencia/AGENTS.md) - Estándares de desarrollo y pruebas (raíz del workspace).

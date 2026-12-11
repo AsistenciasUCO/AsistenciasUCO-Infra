@@ -1,3 +1,5 @@
+> Histórico (2026-12-10). Vigente: [PRUEBAS_LOCALES.md](../runbooks/PRUEBAS_LOCALES.md)
+
 ---
 status: active
 type: runbook

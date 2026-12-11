@@ -165,6 +165,6 @@ node scripts/realtime-smoke.mjs
 
 ---
 **Documentos Relacionados:**
-* [Especificación Backend Realtime](../GestioAsistenciaBackend/docs/architecture/reactive-realtime.md) - Decisiones de Project Reactor y `Sinks.Many`.
-* [Stack Tecnológico](./stack-tecnologico.md) - Componentes y versiones de la plataforma.
-* [Guía de Integración Frontend-Realtime](../GestioAsistenciaFrontend/docs/frontend-realtime.md) - Cliente Angular y consumo con Signals.
+* [Especificación Backend Realtime](../../../GestioAsistenciaBackend/docs/architecture/cache-y-tiempo-real.md) - Decisiones de Project Reactor y `Sinks.Many`.
+* [Puertos y versiones](../../stack/README.md) - Componentes y versiones de la plataforma.
+* [Guía de Integración Frontend-Realtime](../../../GestioAsistenciaFrontend/docs/frontend-realtime.md) - Cliente Angular y consumo con Signals.
