@@ -91,7 +91,7 @@ Capa 1: Base de Datos ──► Capa 2: Backend ──► Capa 3: Frontend ─�
   - [ ] Backend: Controlador desacoplado de la persistencia, DTOs UI-Ready y validación de `InstitutionalScopePort`.
   - [ ] Frontend: Componentes con `OnPush`, señales `input()`/`output()`, cero `localStorage` para tokens y cero `bypassSecurityTrustHtml`.
 - [ ] **T-4.02 [Tests Backend]:** Ejecutar pruebas unitarias y de arquitectura: `.\mvnw.cmd test`.
-- [ ] **T-4.03 [Tests Frontend]:** Ejecutar suite Karma CI: `npm run test:ci`.
+- [ ] **T-4.03 [Tests Frontend]:** Ejecutar suite Vitest CI: `npm run test:ci`.
 - [ ] **T-4.04 [Quality Gate Real-Time]:** Verificar umbral de cobertura realtime: `npm run coverage:realtime:check`.
 - [ ] **T-4.05 [Prueba E2E HU]:** Ejecutar suite E2E de Historias de Usuario: `.\AsistenciasUCO-Infra\scripts\tests\test_all_hus.ps1` (o `.\infra.ps1 test-e2e`).
 

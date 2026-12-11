@@ -55,7 +55,7 @@ Toda Historia de Usuario sigue de forma secuencial e irreversible estas 6 etapas
 - **Actividades:**
   1. **SQL Server:** Redactar los escenarios de prueba en `test_suite.sql` o archivo específico en `test/` (el gate es `test_summary.ps1`, `DB GATE PASS`) (Happy Path, Datos Nulos, Clave Duplicada, Permisos). Al ejecutarse, deben fallar por ausencia del SP.
   2. **Backend:** Escribir tests unitarios con JUnit 5 y Mockito para el Interactor / Use Case y el Controller. Deben fallar en rojo.
-  3. **Frontend:** Escribir pruebas en Karma/Jasmine para el componente y servicio (`*.spec.ts`).
+  3. **Frontend:** Escribir pruebas en Vitest (API `vi.fn`, `vi.spyOn`) para el componente y servicio (`*.spec.ts`).
 
 ### Fase 04: Implementación en Verde (Implement GREEN)
 - **Actividades en orden ascendente estricto:**
