@@ -706,9 +706,17 @@ Run-Test "HU034,HU173" "Validar prevencion y bloqueo de colision horaria de sesi
 
 Run-Test "HU046,HU048,HU049" "Reprogramar fecha/hora de sesion creada (PATCH v2, reemplazo completo)" {
     if (-not $script:sesFutura) { throw "No hay sesion de prueba (falla PREP-E2E)" }
-    $nuevoIni = $script:sesFutura.inicio.AddHours(1)
-    $cuerpo = @{ nombre = ($script:sesFutura.nombre + "-R"); fechaHoraInicio = (Format-Utc $nuevoIni); fechaHoraFin = (Format-Utc $nuevoIni.AddHours(1)) }
-    $res = Invoke-Api PATCH "$BASEV2/sesiones/$($script:sesFutura.id)" $hDoc $cuerpo
+    # TD-132: la sesion de prueba se mueve a la primera franja sin cruce (SES_017) entre +1 h y +12 h: el docente puede tener otras
+    # sesiones de corridas anteriores justo despues de la creada. Cualquier otro error sigue siendo FAIL.
+    $res = $null
+    $cuerpo = $null
+    foreach ($desp in 1..12) {
+        $nuevoIni = $script:sesFutura.inicio.AddHours($desp)
+        $cuerpo = @{ nombre = ($script:sesFutura.nombre + "-R"); fechaHoraInicio = (Format-Utc $nuevoIni); fechaHoraFin = (Format-Utc $nuevoIni.AddHours(1)) }
+        try { $res = Invoke-Api PATCH "$BASEV2/sesiones/$($script:sesFutura.id)" $hDoc $cuerpo; break }
+        catch { if ($_.Exception.Message -notmatch 'SES_017') { throw } }
+    }
+    if ($null -eq $res) { throw "Ninguna franja entre +1 h y +12 h quedo libre de cruces para reprogramar la sesion" }
     if (-not $res.exitoso) { throw "Respuesta no exitosa al actualizar sesion" }
     $r = Invoke-Api GET "$BASEV2/sesiones/$($script:sesFutura.id)" $hDoc
     if ($r.datos.nombre -ne $cuerpo.nombre) { throw "El nombre no se actualizo" }
@@ -853,7 +861,7 @@ Run-Test "HU010,HU011,HU016" "Radicar solicitud de revision de asistencia con ju
     }
     $res = Invoke-Api POST "/asistencias/revisiones" $hEst $body
     if (-not $res.exitoso) { throw "Respuesta no exitosa al crear reclamo" }
-    $lista = Invoke-Api GET "/estudiante/reclamos" $hEst
+    $lista = Invoke-Api GET "/estudiante/reclamos?pagina=1&tamano=100" $hEst
     $mio = @($lista.datos | Where-Object { $_.sesionId -ieq $script:sesEnCurso.id })
     if ($mio.Count -ne 1) { throw "El reclamo radicado no aparece en el historial del estudiante" }
     $script:reclamoId = [string]$mio[0].id
@@ -861,7 +869,7 @@ Run-Test "HU010,HU011,HU016" "Radicar solicitud de revision de asistencia con ju
 }
 
 Run-Test "HU012,HU015" "Consultar historial de solicitudes de revision de asistencia del estudiante y estado de tramite" {
-    $res = Invoke-Api GET "/estudiante/reclamos" $hEst
+    $res = Invoke-Api GET "/estudiante/reclamos?pagina=1&tamano=100" $hEst
     if (-not $res.exitoso) { throw "Respuesta no exitosa" }
     return "Solicitudes radicadas por el estudiante: $(@($res.datos).Count)"
 }
@@ -871,12 +879,12 @@ Run-Test "HU010-Anular" "Anulacion formal de solicitud de revision por desistimi
     if (-not $script:sesPasadaEnPlazo) { throw "No hay sesion pasada dentro del plazo de prueba (falla PREP-E2E)" }
     $body = @{ sesionId = $script:sesPasadaEnPlazo.id; categoria = "OTR"; justificacion = "CULM1-E2E solicitud que sera retirada." }
     Invoke-Api POST "/asistencias/revisiones" $hEst $body | Out-Null
-    $lista = Invoke-Api GET "/estudiante/reclamos" $hEst
+    $lista = Invoke-Api GET "/estudiante/reclamos?pagina=1&tamano=100" $hEst
     $mio = @($lista.datos | Where-Object { $_.sesionId -ieq $script:sesPasadaEnPlazo.id })
     if ($mio.Count -ne 1) { throw "El reclamo a anular no aparece en el historial" }
     $res = Invoke-Api DELETE "/estudiante/reclamos/$($mio[0].id)" $hEst
     if (-not $res.exitoso) { throw "Respuesta no exitosa al anular reclamo" }
-    $despues = Invoke-Api GET "/estudiante/reclamos" $hEst
+    $despues = Invoke-Api GET "/estudiante/reclamos?pagina=1&tamano=100" $hEst
     $est = @($despues.datos | Where-Object { $_.id -ieq $mio[0].id })[0].estadoSolicitud
     if ($est -ne "RETIRADA") { throw "El reclamo debia quedar RETIRADA y esta $est" }
     return "Reclamo anulado correctamente (estado $est)"
@@ -910,7 +918,7 @@ Run-Test "HU037,HU038,HU042" "Resolver justificacion de inasistencia con retroal
     $body = @{ accion = "APROBADA"; respuestaDocente = "CULM1-E2E incapacidad medica validada conforme al reglamento estudiantil UCO." }
     $res = Invoke-Api PATCH "/docente/reclamos/$($script:reclamoId)" $hDoc $body
     if (-not $res.exitoso) { throw "Respuesta no exitosa al resolver" }
-    $lista = Invoke-Api GET "/estudiante/reclamos" $hEst
+    $lista = Invoke-Api GET "/estudiante/reclamos?pagina=1&tamano=100" $hEst
     $mio = @($lista.datos | Where-Object { $_.id -ieq $script:reclamoId })[0]
     if ($mio.estadoSolicitud -ne "APROBADA") { throw "El estudiante debia ver el reclamo APROBADA y ve $($mio.estadoSolicitud)" }
     return "Reclamo $($script:reclamoId) resuelto como APROBADA; el estudiante ve el estado y la respuesta"
@@ -1102,7 +1110,7 @@ Run-Test "CLEANUP-E2E" "Cerrar la sesion CULM1-E2E-EnCurso moviendola al pasado 
 Run-Test "CLEANUP-E2E-Alertas" "Borrar el fixture CULM1-E2E-Alertas (grupos propios y lo que cuelga de ellos) para que la suite sea repetible" {
     Close-SseStream $script:td70.sse
     $sql = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'fixtures\culm1_e2e_alertas_limpieza.sql')
-    $sql = $sql.Replace('__SIMULAR__', '0') -replace '(?m)^--.*$', ''
+    $sql = $sql.Replace('__SIMULAR__', '0').Replace('__PATRON__', 'CULM1-E2E-Alertas%') -replace '(?m)^--.*$', ''
     $r = Invoke-SqlFixture $sql
     if ($r -notmatch 'restantes=0') { throw "La limpieza no dejo el laboratorio limpio: $r" }
     return "Fixture eliminado ($r)"
@@ -1113,6 +1121,12 @@ Write-Host "`n -- Grupos y matricula manual (HU043-HU051) --" -ForegroundColor D
 Run-Test "HU043" "Crear nuevo grupo academico validando cupos y aforo (usp_crear_grupo; DEC-065 (4): solo el coordinador)" {
     # DEC-065 (4): el coordinador crea el grupo de una asignatura de su programa y asigna al docente titular; se retiro la
     # oferta de creacion del docente. El titular es el docente de prueba (vinculado al programa) para que HU050/HU051 operen.
+    # TD-132: los grupos CULM1-E2E-Grupo de corridas anteriores llenan la agenda del docente y HU043 ya no encuentra franja sin
+    # cruce; se borran (con lo que cuelga de ellos) antes de crear el de esta corrida. El de esta corrida queda hasta la siguiente.
+    $limpio = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'fixtures\culm1_e2e_alertas_limpieza.sql')
+    $limpio = $limpio.Replace('__SIMULAR__', '0').Replace('__PATRON__', 'CULM1-E2E-Grupo%') -replace '(?m)^--.*$', ''
+    $rl = Invoke-SqlFixture $limpio
+    if ($rl -notmatch 'restantes=0') { throw "No se pudieron borrar los grupos CULM1-E2E-Grupo de corridas anteriores: $rl" }
     $yo = Invoke-Api GET "/auth/me" $hDoc
     # El listado es paginado (10 por defecto) y cada corrida agrega un docente E2E (HU091): se pide una pagina amplia.
     $docentes = Invoke-Api GET "/coordinador/docentes?pagina=1&tamano=100" $hCoord
@@ -1184,7 +1198,9 @@ Run-Test "HU050" "Inscribir / matricular manualmente a estudiante en el grupo ac
             return "Estudiante matriculado con exito en el grupo (tras $($candidatos.IndexOf($cid)) cruces de horario descartados): $($res.mensajeUsuario)"
         } catch {
             $ultimo = $_.Exception.Message
-            if ($ultimo -notmatch 'ERR_CRUCE_HORARIO_ESTUDIANTE') { throw }
+            # TD-132: el directorio del coordinador incluye estudiantes fuera del ambito del docente (p. ej. admitidos por HU156 en
+            # corridas anteriores); para el docente titular esos ids responden 404 NOF_APP_009 y no son candidatos validos.
+            if ($ultimo -notmatch 'ERR_CRUCE_HORARIO_ESTUDIANTE' -and $ultimo -notmatch 'no se encuentra registrado') { throw }
         }
     }
     throw "Ningun estudiante candidato (de $($candidatos.Count)) esta libre en la franja del grupo E2E. Ultimo error: $ultimo"
