@@ -242,8 +242,8 @@ function Invoke-Cargar {
 
 switch ($Accion) {
     'Cargar' {
-        # Falla rapido (antes de tocar la base) si no hay Python utilizable para Seguridad.
-        if (-not $SinSeguridad) { [void](Resolve-Python) }
+        # Falla rapido (antes de tocar la base) si no hay Python ni contraseña comun de laboratorio para Seguridad.
+        if (-not $SinSeguridad) { [void](Resolve-Python); Set-DatasetPassword }
         Invoke-Cargar
         if (-not $SinSeguridad) { Invoke-Seguridad }
         Invoke-Catalogo
