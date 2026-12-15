@@ -1053,6 +1053,11 @@ Run-Test "TD070-Motor" "El motor de alertas evalua el grupo y crea la alerta y l
 Run-Test "TD070-SSE-Evento" "El canal SSE del estudiante recibe el evento ALERTA_INASISTENCIA del grupo del fixture" {
     $ctx = $script:td70.sse
     if (-not $ctx) { throw "No hay canal SSE abierto (falla TD070-SSE-Conectar)" }
+    # Sin revision el motor no corrio (fixture omitido o fallido): no hay alerta que esperar, se cierra el canal y se omite.
+    if (-not $script:td70.revisionId) {
+        Close-SseStream $ctx; $script:td70.sse = $null
+        throw "No hay alerta del fixture (falla TD070-Motor)"
+    }
     try {
         if (-not (Read-SseHasta $ctx 'ALERTA_INASISTENCIA' 30)) { throw "No llego ALERTA_INASISTENCIA por SSE en 30 s tras crearse la alerta" }
         if ($ctx.texto -notmatch [regex]::Escape($script:td70.grupoId)) { throw "El evento ALERTA_INASISTENCIA no trae el grupo del fixture ($($script:td70.grupoId))" }
