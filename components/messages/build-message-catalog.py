@@ -138,6 +138,11 @@ def write_xlsx(template, target, records, application_id):
             data = zin.read(item.filename)
             if item.filename == "xl/worksheets/sheet1.xml":
                 xml = data.decode("utf-8")
+                # Solo se conserva la fila de encabezados: una plantilla que ya traiga filas (de ejemplo o de una carga
+                # anterior) no debe duplicarlas ni mezclarlas con las nuevas.
+                xml = re.sub(r"<sheetData>.*</sheetData>",
+                             lambda m: "<sheetData>" + "".join(re.findall(r'<row r="1"[ >].*?</row>', m.group(0), flags=re.S))
+                             + "</sheetData>", xml, flags=re.S)
                 body = "".join(
                     f'<row r="{i}">' + "".join(cell(f"{col}{i}", value) for col, value in zip("ABCDEFG", values)) + "</row>"
                     for i, values in enumerate(records, start=2))

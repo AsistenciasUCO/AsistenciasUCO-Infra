@@ -1,0 +1,783 @@
+# origen|canonico|codigo remoto|tipo|categoria|titulo|contenido|parte -- generado por AsistenciasUCO-Infra/components/messages/build-catalogo-completo.py. No editar a mano.
+BACKEND|CORR_001|CORR001|Técnico|Error|CORR_001 - El identificador de correlación no…|El identificador de correlación no está presente o está vacío.|1
+BACKEND|ERR_CORRELACION_REQUERIDA|ERR001|Funcional|Error|ERR_CORRELACION_REQUERIDA - El código de…|El código de correlación es requerido.|1
+BACKEND|GEN_001|GEN001|Funcional|Error|GEN_001 - El … especificado no existe en el…|El {} especificado no existe en el sistema.|1
+BACKEND|GEN_002|GEN002|Funcional|Error|GEN_002 - El … no puede estar vacío o no está…|El {} no puede estar vacío o no está presente.|1
+BACKEND|GEN_003|GEN003|Funcional|Error|GEN_003 - Ya existe un … registrado con este ….|Ya existe un {} registrado con este {}.|1
+BACKEND|GEN_004|GEN004|Funcional|Confirmación|GEN_004 - … registrado(a) exitosamente.|{} registrado(a) exitosamente.|1
+BACKEND|GEN_005|GEN005|Funcional|Confirmación|GEN_005 - … actualizado(a) exitosamente.|{} actualizado(a) exitosamente.|1
+BACKEND|VAL_001|VAL001|Funcional|Error|VAL_001 - El número de identificación es…|El número de identificación es obligatorio.|1
+BACKEND|VAL_002|VAL002|Funcional|Error|VAL_002 - El número de identificación debe tener…|El número de identificación debe tener entre {} y {} dígitos.|1
+BACKEND|VAL_003|VAL003|Funcional|Error|VAL_003 - Los nombres y apellidos son…|Los nombres y apellidos son obligatorios.|1
+BACKEND|VAL_004|VAL004|Funcional|Error|VAL_004 - El campo … contiene caracteres no…|El campo {} contiene caracteres no permitidos.|1
+BACKEND|VAL_005|VAL005|Funcional|Error|VAL_005 - El correo electrónico es obligatorio y…|El correo electrónico es obligatorio y debe tener un formato válido.|1
+BACKEND|VAL_006|VAL006|Funcional|Error|VAL_006 - La dirección de correo electrónico ya…|La dirección de correo electrónico ya se encuentra registrada.|1
+BACKEND|VAL_007|VAL007|Funcional|Error|VAL_007 - La contraseña no cumple con los…|La contraseña no cumple con los requisitos mínimos de seguridad.|1
+BACKEND|USU_001|USU001|Funcional|Error|USU_001 - El usuario especificado no existe en…|El usuario especificado no existe en el sistema.|1
+BACKEND|ERR_USUARIO_NO_EXISTE|ERR002|Funcional|Error|ERR_USUARIO_NO_EXISTE - El usuario especificado…|El usuario especificado no existe.|1
+BACKEND|USU_002|USU002|Funcional|Error|USU_002 - El usuario especificado se encuentra…|El usuario especificado se encuentra inactivo en la plataforma.|1
+BACKEND|ERR_UNICIDAD_CORREO|ERR003|Funcional|Error|ERR_UNICIDAD_CORREO - El correo electronico ya…|El correo electronico ya se encuentra registrado.|1
+BACKEND|ERR_UNICIDAD_DOCUMENTO|ERR004|Funcional|Error|ERR_UNICIDAD_DOCUMENTO - El número de documento…|El número de documento ya está registrado para este tipo de identificación.|1
+BACKEND|EST_001|EST001|Funcional|Error|EST_001 - El estudiante especificado no existe…|El estudiante especificado no existe en el sistema.|1
+BACKEND|ERR_ESTUDIANTE_NO_EXISTE|ERR005|Funcional|Error|ERR_ESTUDIANTE_NO_EXISTE - El estudiante…|El estudiante especificado no existe.|1
+BACKEND|EST_002|EST002|Funcional|Error|EST_002 - El estudiante ya se encuentra…|El estudiante ya se encuentra matriculado o registrado en este grupo.|1
+BACKEND|ERR_MATRICULA_DUPLICADA|ERR006|Funcional|Error|ERR_MATRICULA_DUPLICADA - Usted ya se encuentra…|Usted ya se encuentra registrado o matriculado en este grupo.|1
+BACKEND|EST_003|EST003|Funcional|Error|EST_003 - El estudiante ya pertenece a este…|El estudiante ya pertenece a este programa académico.|1
+BACKEND|EST_004|EST004|Funcional|Error|EST_004 - El estudiante no pertenece al grupo de…|El estudiante no pertenece al grupo de la sesión seleccionada.|1
+BACKEND|ERR_ESTUDIANTE_NO_PERTENECE_SESION|ERR007|Funcional|Error|ERR_ESTUDIANTE_NO_PERTENECE_SESION|El estudiante no pertenece al grupo de la sesión seleccionada.|1
+BACKEND|DOC_001|DOC001|Funcional|Error|DOC_001 - El docente especificado no existe o se…|El docente especificado no existe o se encuentra inactivo.|1
+BACKEND|ERR_DOCENTE_NO_EXISTE|ERR008|Funcional|Error|ERR_DOCENTE_NO_EXISTE - El docente especificado…|El docente especificado no existe o está inactivo.|1
+BACKEND|ERR_DOCENTE_NO_TITULAR_GRUPO|ERR009|Funcional|Error|ERR_DOCENTE_NO_TITULAR_GRUPO - El docente…|El docente indicado no es el titular del grupo seleccionado.|1
+BACKEND|PROG_001|PROG001|Funcional|Error|PROG_001 - El programa académico especificado no…|El programa académico especificado no existe en el sistema.|1
+BACKEND|FAC_001|FAC001|Funcional|Error|FAC_001 - La facultad especificada no existe en…|La facultad especificada no existe en el sistema.|1
+BACKEND|TPR_001|TPR001|Funcional|Error|TPR_001 - El tipo de programa especificado no…|El tipo de programa especificado no existe en el sistema.|1
+BACKEND|ARE_001|ARE001|Funcional|Error|ARE_001 - El área de conocimiento especificada…|El área de conocimiento especificada no existe en el sistema.|1
+BACKEND|TPR_002|TPR002|Funcional|Error|TPR_002 - Ya existe un tipo de programa con el…|Ya existe un tipo de programa con el mismo código o nombre.|1
+BACKEND|ARE_002|ARE002|Funcional|Error|ARE_002 - Ya existe un área de conocimiento con…|Ya existe un área de conocimiento con el mismo código o nombre.|1
+BACKEND|DEC_001|DEC001|Funcional|Error|DEC_001 - El decano especificado no existe en el…|El decano especificado no existe en el sistema.|1
+BACKEND|FAC_002|FAC002|Funcional|Error|FAC_002 - El decano seleccionado ya es titular…|El decano seleccionado ya es titular de otra facultad activa.|1
+BACKEND|COO_001|COO001|Funcional|Error|COO_001 - No se puede desactivar al coordinador…|No se puede desactivar al coordinador mientras tenga un programa activo a cargo. Reasigne o desactive el programa primero.|1
+BACKEND|ERR_PROGRAMA_GRUPO_NO_ENCONTRADO|ERR010|Funcional|Error|ERR_PROGRAMA_GRUPO_NO_ENCONTRADO|No se encontro un programa academico asociado a este grupo.|1
+BACKEND|GRUP_001|GRUP001|Funcional|Error|GRUP_001 - El grupo seleccionado no existe o no…|El grupo seleccionado no existe o no se encuentra habilitado.|1
+BACKEND|ERR_GRUPO_NO_EXISTE|ERR011|Funcional|Error|ERR_GRUPO_NO_EXISTE - El grupo seleccionado no…|El grupo seleccionado no existe o no está habilitado.|1
+BACKEND|ERR_GRUPO_NO_HABILITADO|ERR012|Funcional|Error|ERR_GRUPO_NO_HABILITADO - El grupo seleccionado…|El grupo seleccionado no se encuentra habilitado para matrícula.|1
+BACKEND|GRUP_002|GRUP002|Funcional|Error|GRUP_002 - El grupo ha alcanzado o superado la…|El grupo ha alcanzado o superado la capacidad máxima de estudiantes permitida.|1
+BACKEND|ERR_CUPO_SUPERADO|ERR013|Funcional|Error|ERR_CUPO_SUPERADO - El grupo ha superado la…|El grupo ha superado la capacidad maxima de estudiantes permitida.|1
+BACKEND|ERR_CAPACIDAD_GRUPO_INVALIDA|ERR014|Técnico|Error|ERR_CAPACIDAD_GRUPO_INVALIDA - No fue posible…|No fue posible determinar una capacidad máxima válida para el grupo.|1
+BACKEND|ERR_CUPO_INFERIOR_OCUPACION|ERR015|Funcional|Error|ERR_CUPO_INFERIOR_OCUPACION - La capacidad del…|La capacidad del grupo no puede ser menor al número actual de estudiantes activos.|1
+BACKEND|GRUP_003|GRUP003|Funcional|Error|GRUP_003 - No se encontró un programa académico…|No se encontró un programa académico asociado a este grupo.|1
+BACKEND|HOR_001|HOR001|Funcional|Error|HOR_001 - No es posible realizar el registro…|No es posible realizar el registro. Existe un cruce de horario con otra asignatura.|1
+BACKEND|ERR_CRUCE_HORARIO_ESTUDIANTE|ERR016|Funcional|Error|ERR_CRUCE_HORARIO_ESTUDIANTE - No es posible…|No es posible realizar el registro. Existe un cruce de horario con otra asignatura.|1
+BACKEND|HOR_002|HOR002|Funcional|Error|HOR_002 - Existe un cruce de horario para el…|Existe un cruce de horario para el docente: ya tiene el grupo {} en la misma franja ({}).|1
+BACKEND|ERR_CRUCE_HORARIO_DOCENTE|ERR017|Funcional|Error|ERR_CRUCE_HORARIO_DOCENTE - Existe un cruce de…|Existe un cruce de horario para el docente en la misma franja horaria.|1
+BACKEND|HOR_003|HOR003|Funcional|Error|HOR_003 - Las franjas del horario del grupo no…|Las franjas del horario del grupo no pueden cruzarse: {} se cruza con {}.|1
+BACKEND|HOR_004|HOR004|Funcional|Error|HOR_004 - El horario del grupo no es válido: ….|El horario del grupo no es válido: {}.|1
+BACKEND|HOR_005|HOR005|Funcional|Error|HOR_005 - El grupo ya tiene un horario definido…|El grupo ya tiene un horario definido. Para cambiarlo, solicita la aprobación del coordinador.|1
+BACKEND|HOR_006|HOR006|Funcional|Error|HOR_006 - Las horas semanales del horario (… h)…|Las horas semanales del horario ({} h) no coinciden con las de la materia ({} h). Ajusta las franjas para que sumen exactamente las horas de la materia.|1
+BACKEND|HOR_007|HOR007|Funcional|Error|HOR_007 - La franja … debe durar entre … y ……|La franja {} debe durar entre {} y {} minutos.|1
+BACKEND|HOR_008|HOR008|Funcional|Error|HOR_008 - La franja … debe estar dentro del…|La franja {} debe estar dentro del horario permitido ({}).|1
+BACKEND|HOR_009|HOR009|Funcional|Error|HOR_009 - El nuevo horario se cruza con otros…|El nuevo horario se cruza con otros grupos de {} estudiante(s) inscrito(s) en la franja {}.|1
+BACKEND|HOR_010|HOR010|Funcional|Información|HOR_010 - El horario programa … h en el período…|El horario programa {} h en el período y la materia espera {} h.|1
+BACKEND|HOR_011|HOR011|Funcional|Información|HOR_011 - … h caen en días festivos (……|{} h caen en días festivos ({} sesión(es)); esas sesiones quedan canceladas.|1
+BACKEND|HOR_012|HOR012|Funcional|Información|HOR_012 - … h ya no se pueden programar porque…|{} h ya no se pueden programar porque el período ya inició; las sesiones se programan desde {}.|1
+BACKEND|HOR_013|HOR013|Funcional|Información|HOR_013 - La materia aún no tiene horas…|La materia aún no tiene horas semanales cargadas: no se valida el total del horario.|1
+BACKEND|HOR_014|HOR014|Funcional|Información|HOR_014 - Se conservan … sesión(es) ya dictadas…|Se conservan {} sesión(es) ya dictadas o con asistencia ({} h).|1
+BACKEND|ASI_013|ASI013|Funcional|Error|ASI_013 - Las horas semanales de la materia…|Las horas semanales de la materia deben ser un entero entre 1 y {}.|1
+BACKEND|ASI_014|ASI014|Funcional|Error|ASI_014 - La asignatura no tiene un vínculo…|La asignatura no tiene un vínculo activo con un plan activo de los programas que coordinas.|1
+BACKEND|PER_010|PER010|Funcional|Error|PER_010 - El período académico … no está…|El período académico {} no está vigente: ya terminó, está cerrado o no es de tu institución.|1
+BACKEND|PER_011|PER011|Funcional|Error|PER_011 - El período debe durar … semanas: la…|El período debe durar {} semanas: la fecha de fin debe ser {}.|1
+BACKEND|SES_001|SES001|Funcional|Error|SES_001 - La sesión de clase especificada no…|La sesión de clase especificada no existe o no se encuentra activa.|1
+BACKEND|ERR_SESION_NO_EXISTE|ERR018|Funcional|Error|ERR_SESION_NO_EXISTE - La sesión de clase no…|La sesión de clase no existe o no está abierta.|1
+BACKEND|SES_002|SES002|Funcional|Error|SES_002 - El código de verificación de…|El código de verificación de asistencia es incorrecto o ha expirado.|1
+BACKEND|SES_003|SES003|Funcional|Error|SES_003 - El cierre de sesión no está soportado…|El cierre de sesión no está soportado por el contrato vigente de base de datos.|1
+BACKEND|SES_004|SES004|Funcional|Error|SES_004 - La fecha y hora de fin de sesión debe…|La fecha y hora de fin de sesión debe ser posterior a la fecha y hora de inicio.|1
+BACKEND|SES_005|SES005|Funcional|Error|SES_005 - El horario institucional incluye una…|El horario institucional incluye una hora local inexistente por cambio de horario; no se generaron sesiones.|1
+BACKEND|SES_006|SES006|Funcional|Error|SES_006 - La sesión no coincide con el…|La sesión no coincide con el manifiesto de clasificación aprobado; no se modificó.|1
+BACKEND|SES_007|SES007|Funcional|Error|SES_007 - La sesión de clase aún no ha iniciado…|La sesión de clase aún no ha iniciado; la asistencia solo se registra durante la sesión.|1
+BACKEND|SES_008|SES008|Funcional|Error|SES_008 - La sesión de clase ya finalizó; la…|La sesión de clase ya finalizó; la asistencia solo puede modificarse mediante un reclamo.|1
+BACKEND|SES_009|SES009|Funcional|Error|SES_009 - El horario de la sesión no está…|El horario de la sesión no está confirmado; no es posible registrar asistencia.|1
+BACKEND|ERR_TOKEN_VERIFICACION_INVALIDO|ERR019|Funcional|Error|ERR_TOKEN_VERIFICACION_INVALIDO|El código de verificación de asistencia es incorrecto o ha expirado.|1
+BACKEND|INST_001|INST001|Funcional|Error|INST_001 - El estudiante, programa y facultad…|El estudiante, programa y facultad deben pertenecer a la misma institución.|1
+BACKEND|ERR_PROGRAMA_FACULTAD_INCONSISTENTE|ERR020|Funcional|Error|ERR_PROGRAMA_FACULTAD_INCONSISTENTE|El programa académico indicado no pertenece a la facultad especificada.|1
+BACKEND|RC_001|RC001|Funcional|Error|RC_001 - El estado de asistencia … no…|El estado de asistencia {} no corresponde a una razón de causa válida.|1
+BACKEND|ATT_001|ATT001|Funcional|Error|ATT_001 - El payload JSON de asistencia no…|El payload JSON de asistencia no cumple el contrato requerido.|1
+BACKEND|ATT_002|ATT002|Funcional|Error|ATT_002 - El lote de asistencia no puede estar…|El lote de asistencia no puede estar vacío.|1
+BACKEND|ATT_003|ATT003|Funcional|Error|ATT_003 - El estudiante … aparece más de una vez…|El estudiante {} aparece más de una vez en el lote de asistencia.|1
+BACKEND|REV_001|REV001|Funcional|Error|REV_001 - La acción sobre el reclamo no es…|La acción sobre el reclamo no es válida; use APROBADA o RECHAZADA.|1
+BACKEND|REV_002|REV002|Funcional|Error|REV_002 - El reclamo ya fue resuelto con una…|El reclamo ya fue resuelto con una decisión distinta.|1
+BACKEND|REV_003|REV003|Funcional|Error|REV_003 - La asistencia del reclamo no es una…|La asistencia del reclamo no es una inasistencia justificable.|1
+BACKEND|REV_004|REV004|Funcional|Error|REV_004 - El reclamo no tiene un registro de…|El reclamo no tiene un registro de asistencia que se pueda justificar.|1
+BACKEND|REV_005|REV005|Funcional|Error|REV_005 - El reclamo indicado no existe.|El reclamo indicado no existe.|1
+BACKEND|SEC_001|SEC001|Funcional|Error|SEC_001 - No tiene permisos suficientes para…|No tiene permisos suficientes para realizar esta operación.|1
+BACKEND|SEC_002|SEC002|Funcional|Error|SEC_002 - No tiene autorización sobre el recurso…|No tiene autorización sobre el recurso solicitado.|1
+BACKEND|NTF_001|NTF001|Funcional|Error|NTF_001 - Los datos de la notificación no son…|Los datos de la notificación no son válidos.|1
+BACKEND|NTF_002|NTF002|Funcional|Error|NTF_002 - La notificación especificada no existe…|La notificación especificada no existe en el sistema.|1
+BACKEND|NTF_003|NTF003|Funcional|Error|NTF_003 - La notificación ya no está reservada…|La notificación ya no está reservada por este proceso.|1
+BACKEND|NTF_004|NTF004|Funcional|Error|NTF_004 - La plantilla de notificación no…|La plantilla de notificación no contiene todos los marcadores obligatorios o incluye marcadores no permitidos para este tipo.|1
+BACKEND|NTF_005|NTF005|Funcional|Error|NTF_005 - No existe la versión de plantilla…|No existe la versión de plantilla solicitada para el tipo e idioma indicados.|1
+BACKEND|NTF_008|NTF008|Funcional|Error|NTF_008 - Solo se pueden reencolar…|Solo se pueden reencolar notificaciones en estado fallido definitivo o reintentable.|1
+BACKEND|SYS_001|SYS001|Técnico|Error|SYS_001 - Ocurrió un error inesperado al…|Ocurrió un error inesperado al procesar la solicitud.|1
+BACKEND|ERR_INESPERADO_REGISTRO_ESTUDIANTE|ERR022|Técnico|Error|ERR_INESPERADO_REGISTRO_ESTUDIANTE|Hubo un error inesperado al procesar el registro completo del estudiante.|1
+BACKEND|ERR_INESPERADO_REGISTRO_DOCENTE|ERR023|Técnico|Error|ERR_INESPERADO_REGISTRO_DOCENTE|Hubo un error inesperado al procesar el registro completo del docente.|1
+BACKEND|ERR_INESPERADO_REGISTRO_ASISTENCIA|ERR024|Técnico|Error|ERR_INESPERADO_REGISTRO_ASISTENCIA|Hubo un error inesperado al registrar la asistencia del estudiante.|1
+BACKEND|SUC_REGISTRO_ESTUDIANTE_GRUPO|SUC001|Funcional|Confirmación|SUC_REGISTRO_ESTUDIANTE_GRUPO - Se ha registrado…|Se ha registrado el estudiante en el grupo de forma satisfactoria.|1
+BACKEND|SUC_REGISTRO_DOCENTE_GRUPO|SUC002|Funcional|Confirmación|SUC_REGISTRO_DOCENTE_GRUPO - Se ha registrado el…|Se ha registrado el docente en el grupo de forma satisfactoria.|1
+BACKEND|SUC_REGISTRO_ASISTENCIA|SUC003|Funcional|Confirmación|SUC_REGISTRO_ASISTENCIA - Asistencia registrada…|Asistencia registrada de forma satisfactoria.|1
+BACKEND|ARC_001|ARC001|Funcional|Error|ARC_001 - El soporte indicado no está disponible…|El soporte indicado no está disponible para esta solicitud.|1
+BACKEND|ARC_002|ARC002|Funcional|Error|ARC_002 - No fue posible registrar el soporte.|No fue posible registrar el soporte.|1
+BACKEND|ARC_003|ARC003|Funcional|Error|ARC_003 - Los datos del soporte no son válidos.|Los datos del soporte no son válidos.|1
+BACKEND|ARC_005|ARC005|Funcional|Error|ARC_005 - El estudiante indicado no corresponde…|El estudiante indicado no corresponde al usuario autenticado.|1
+BACKEND|DOC_002|DOC002|Funcional|Error|DOC_002 - El usuario ya se encuentra registrado…|El usuario ya se encuentra registrado como docente.|1
+BACKEND|DOC_003|DOC003|Funcional|Error|DOC_003 - Ya existe una persona registrada con…|Ya existe una persona registrada con ese documento o correo. Use la opción "Vincular docente existente".|1
+BACKEND|DOC_005|DOC005|Funcional|Error|DOC_005 - Debe indicar un docente existente o…|Debe indicar un docente existente o los datos de un docente nuevo, pero no ambos.|1
+BACKEND|DOC_006|DOC006|Funcional|Error|DOC_006 - El docente ya está vinculado a este…|El docente ya está vinculado a este programa.|1
+BACKEND|DOC_007|DOC007|Funcional|Error|DOC_007 - La búsqueda de candidatos requiere al…|La búsqueda de candidatos requiere al menos 3 caracteres.|1
+BACKEND|DOC_008|DOC008|Funcional|Error|DOC_008 - El docente no está vinculado a este…|El docente no está vinculado a este programa.|1
+BACKEND|DOC_009|DOC009|Funcional|Error|DOC_009 - El docente no tiene una vinculación…|El docente no tiene una vinculación activa con el programa.|1
+BACKEND|IAM_001|IAM001|Técnico|Error|IAM_001 - El registro se guardó, pero la cuenta…|El registro se guardó, pero la cuenta de acceso no pudo crearse en este momento. Intente de nuevo.|1
+BACKEND|PER_001|PER001|Funcional|Error|PER_001 - El período académico indicado no existe.|El período académico indicado no existe.|1
+BACKEND|PER_002|PER002|Funcional|Error|PER_002 - La fecha de inicio del período debe…|La fecha de inicio del período debe ser anterior a la fecha de fin.|1
+BACKEND|PER_003|PER003|Funcional|Error|PER_003 - Ya existe un período académico con ese…|Ya existe un período académico con ese nombre en la institución.|1
+BACKEND|PER_004|PER004|Funcional|Error|PER_004 - El período académico tiene grupos o…|El período académico tiene grupos o sesiones asociados y no se puede eliminar.|1
+BACKEND|PER_005|PER005|Funcional|Error|PER_005 - No tiene una institución activa…|No tiene una institución activa asignada como administrador para gestionar períodos académicos.|1
+BACKEND|PER_006|PER006|Funcional|Confirmación|PER_006 - Período académico eliminado…|Período académico eliminado exitosamente.|1
+BACKEND|PER_007|PER007|Funcional|Error|PER_007 - El período académico aún no ha…|El período académico aún no ha finalizado; el cierre masivo solo puede ejecutarse después de su fecha de fin ({}).|1
+BACKEND|PER_008|PER008|Funcional|Error|PER_008 - El período académico … ya fue cerrado…|El período académico {} ya fue cerrado; no se pueden registrar ni modificar tomas, asistencias ni reclamos de sus sesiones.|1
+BACKEND|PER_009|PER009|Funcional|Error|PER_009 - El período académico ya fue cerrado el…|El período académico ya fue cerrado el {}; el cierre masivo no se puede repetir.|1
+BACKEND|PLA_002|PLA002|Funcional|Error|PLA_002 - El plan de estudios indicado no existe.|El plan de estudios indicado no existe.|1
+BACKEND|PLA_003|PLA003|Funcional|Error|PLA_003 - El plan de estudios ya tiene el número…|El plan de estudios ya tiene el número máximo de semestres.|1
+BACKEND|PLA_004|PLA004|Funcional|Error|PLA_004 - El semestre indicado no pertenece al…|El semestre indicado no pertenece al plan de estudios.|1
+BACKEND|PLA_005|PLA005|Funcional|Error|PLA_005 - Solo se puede quitar el último…|Solo se puede quitar el último semestre del plan de estudios.|1
+BACKEND|PLA_006|PLA006|Funcional|Error|PLA_006 - El semestre tiene asignaturas…|El semestre tiene asignaturas asociadas. Reubíquelas o elimínelas primero.|1
+BACKEND|PROG_002|PROG002|Funcional|Error|PROG_002 - Ya existe un programa académico con…|Ya existe un programa académico con el identificador indicado.|1
+BACKEND|PROG_003|PROG003|Funcional|Error|PROG_003 - Ya existe un programa académico con…|Ya existe un programa académico con ese nombre en la facultad.|1
+BACKEND|PROG_004|PROG004|Funcional|Error|PROG_004 - El tipo de programa indicado no…|El tipo de programa indicado no existe o está inactivo.|1
+BACKEND|PROG_005|PROG005|Funcional|Error|PROG_005 - El coordinador seleccionado no está…|El coordinador seleccionado no está disponible: no existe, está inactivo o ya tiene un programa asignado.|1
+BACKEND|PROG_006|PROG006|Funcional|Error|PROG_006 - La modalidad o la jornada indicada no…|La modalidad o la jornada indicada no existe o está inactiva.|1
+BACKEND|PROG_007|PROG007|Funcional|Error|PROG_007 - No se puede desactivar el programa…|No se puede desactivar el programa porque tiene grupos activos en el período vigente.|1
+BACKEND|PROG_008|PROG008|Funcional|Error|PROG_008 - No se puede activar el programa…|No se puede activar el programa porque su facultad está inactiva.|1
+BACKEND|PAG_001|PAG001|Funcional|Error|PAG_001 - Los parámetros de paginación no son…|Los parámetros de paginación no son válidos.|1
+BACKEND|KPI_001|KPI001|Funcional|Error|KPI_001 - No tiene un programa académico a su…|No tiene un programa académico a su cargo para consultar estos indicadores.|1
+BACKEND|KPI_002|KPI002|Técnico|Error|KPI_002 - No fue posible calcular los…|No fue posible calcular los indicadores porque falta la configuración de umbrales de asistencia.|1
+BACKEND|KPI_003|KPI003|Funcional|Error|KPI_003 - No tiene una facultad a su cargo para…|No tiene una facultad a su cargo para consultar estos indicadores.|1
+BACKEND|KPI_004|KPI004|Funcional|Error|KPI_004 - No tiene una institución a su cargo…|No tiene una institución a su cargo para consultar estos indicadores.|1
+BACKEND|RET_001|RET001|Funcional|Error|RET_001 - El grupo indicado no existe o no es un…|El grupo indicado no existe o no es un grupo a su cargo.|1
+BACKEND|RET_002|RET002|Funcional|Error|RET_002 - El estudiante no tiene una matrícula…|El estudiante no tiene una matrícula activa en este grupo.|1
+BACKEND|RET_003|RET003|Funcional|Error|RET_003 - El período académico del grupo ya…|El período académico del grupo ya terminó; no se puede retirar al estudiante.|1
+BACKEND|RET_004|RET004|Funcional|Error|RET_004 - El motivo del retiro es obligatorio y…|El motivo del retiro es obligatorio y no puede superar 500 caracteres.|1
+BACKEND|RET_005|RET005|Funcional|Confirmación|RET_005 - El estudiante fue retirado del grupo.|El estudiante fue retirado del grupo.|1
+BACKEND|VCE_001|VCE001|Funcional|Error|VCE_001 - El correo del estudiante debe ser…|El correo del estudiante debe ser institucional y terminar en {}.|1
+BACKEND|VCE_002|VCE002|Funcional|Error|VCE_002 - El enlace de verificación no es válido…|El enlace de verificación no es válido o ya venció.|1
+BACKEND|VCE_003|VCE003|Funcional|Error|VCE_003 - Debe esperar unos minutos antes de…|Debe esperar unos minutos antes de volver a enviar el enlace de verificación.|1
+BACKEND|VCE_004|VCE004|Funcional|Error|VCE_004 - El estudiante no pertenece a un grupo…|El estudiante no pertenece a un grupo a su cargo.|1
+BACKEND|VCE_005|VCE005|Funcional|Error|VCE_005 - El correo de este estudiante ya fue…|El correo de este estudiante ya fue verificado.|1
+BACKEND|VCE_006|VCE006|Funcional|Confirmación|VCE_006 - Su correo fue verificado. Ya puede…|Su correo fue verificado. Ya puede iniciar sesión.|1
+BACKEND|VCE_007|VCE007|Funcional|Error|VCE_007 - El usuario no existe o no está activo.|El usuario no existe o no está activo.|1
+BACKEND|ASI_001|ASI001|Funcional|Error|ASI_001 - Los créditos de la asignatura son…|Los créditos de la asignatura son obligatorios y deben ser mayores que cero.|1
+BACKEND|MQR_001|MQR001|Funcional|Error|MQR_001 - El código de matrícula no es válido o…|El código de matrícula no es válido o ya no está disponible. Solicítale al docente uno nuevo.|1
+BACKEND|MQR_002|MQR002|Funcional|Error|MQR_002 - La matrícula por código solo está…|La matrícula por código solo está disponible desde la red Wi-Fi del campus UCO.|1
+BACKEND|MQR_003|MQR003|Funcional|Error|MQR_003 - Demasiados intentos. Espera un momento…|Demasiados intentos. Espera un momento antes de volver a intentarlo.|1
+BACKEND|MQR_004|MQR004|Funcional|Error|MQR_004 - Ya estás matriculado en este grupo.|Ya estás matriculado en este grupo.|1
+BACKEND|MQR_005|MQR005|Funcional|Error|MQR_005 - Ya tienes una cuenta registrada…|Ya tienes una cuenta registrada. Inicia sesión para completar tu matrícula.|1
+BACKEND|MQR_006|MQR006|Funcional|Error|MQR_006 - No fue posible generar un código…|No fue posible generar un código único. Inténtalo de nuevo.|1
+BACKEND|MQR_007|MQR007|Funcional|Error|MQR_007 - Debes indicar el código QR o el PIN…|Debes indicar el código QR o el PIN, pero no ambos.|1
+BACKEND|IDE_001|IDE001|Funcional|Error|IDE_001 - El motivo de la corrección es…|El motivo de la corrección es obligatorio y no puede superar 500 caracteres.|1
+BACKEND|IDE_002|IDE002|Funcional|Confirmación|IDE_002 - Los datos de identidad fueron…|Los datos de identidad fueron corregidos.|1
+BACKEND|IDE_003|IDE003|Funcional|Error|IDE_003 - La corrección del tipo o número de…|La corrección del tipo o número de documento no está habilitada.|1
+BACKEND|SES_017|SES017|Funcional|Error|SES_017 - La sesión se cruza con otra sesión del…|La sesión se cruza con otra sesión del grupo o del docente en ese horario.|1
+BACKEND|REV_006|REV006|Funcional|Error|REV_006 - La solicitud de revisión no existe.|La solicitud de revisión no existe.|1
+BACKEND|REV_007|REV007|Funcional|Error|REV_007 - Solo se puede retirar una solicitud de…|Solo se puede retirar una solicitud de revisión pendiente.|1
+BACKEND|REV_008|REV008|Funcional|Confirmación|REV_008 - La solicitud de revisión fue retirada.|La solicitud de revisión fue retirada.|1
+BACKEND|DEC_002|DEC002|Funcional|Error|DEC_002 - No se puede desactivar al decano de…|No se puede desactivar al decano de una facultad con programas activos.|1
+BACKEND|DEC_003|DEC003|Funcional|Confirmación|DEC_003 - Se actualizó el estado del decano.|Se actualizó el estado del decano.|1
+BACKEND|SES_010|SES010|Funcional|Error|SES_010 - La sesión fue cancelada; no admite…|La sesión fue cancelada; no admite registro de asistencia.|1
+BACKEND|SES_011|SES011|Funcional|Error|SES_011 - La sesión ya estaba cancelada.|La sesión ya estaba cancelada.|1
+BACKEND|SES_012|SES012|Funcional|Error|SES_012 - No es posible cancelar una sesión que…|No es posible cancelar una sesión que ya tiene asistencia registrada.|1
+BACKEND|SES_013|SES013|Funcional|Error|SES_013 - El motivo de cancelación debe tener…|El motivo de cancelación debe tener entre {} y {} caracteres.|1
+BACKEND|SES_014|SES014|Funcional|Confirmación|SES_014 - La sesión fue cancelada y se avisó a…|La sesión fue cancelada y se avisó a los estudiantes.|1
+BACKEND|SES_016|SES016|Funcional|Error|SES_016 - La sesión ya terminó y tiene…|La sesión ya terminó y tiene asistencia registrada; no se puede cancelar. Las correcciones se hacen por reclamo.|1
+BACKEND|FES_001|FES001|Funcional|Error|FES_001 - El año de festivos no es válido.|El año de festivos no es válido.|1
+BACKEND|FES_002|FES002|Funcional|Error|FES_002 - El listado de festivos recibido no es…|El listado de festivos recibido no es válido.|1
+BACKEND|FES_003|FES003|Técnico|Error|FES_003 - El listado de festivos no tiene una…|El listado de festivos no tiene una cantidad válida de días.|1
+BACKEND|FES_004|FES004|Funcional|Error|FES_004 - La fuente de festivos no es válida.|La fuente de festivos no es válida.|1
+BACKEND|FES_005|FES005|Funcional|Confirmación|FES_005 - Se cargaron … días festivos de ….|Se cargaron {} días festivos de {}.|1
+BACKEND|FES_006|FES006|Funcional|Error|FES_006 - Indica el período académico o el año…|Indica el período académico o el año, no ambos.|1
+BACKEND|FES_007|FES007|Funcional|Error|FES_007 - El período académico no existe.|El período académico no existe.|1
+BACKEND|FES_008|FES008|Funcional|Confirmación|FES_008 - Se cancelaron … sesiones por festivo…|Se cancelaron {} sesiones por festivo; {} sesiones con asistencia quedaron sin cambios.|1
+BACKEND|FES_009|FES009|Técnico|Error|FES_009 - Algunos grupos no se pudieron…|Algunos grupos no se pudieron actualizar con los festivos.|1
+BACKEND|FES_010|FES010|Técnico|Error|FES_010 - No fue posible obtener los festivos…|No fue posible obtener los festivos del año; se usó el cálculo local.|1
+BACKEND|TOM_001|TOM001|Funcional|Error|TOM_001 - La toma de asistencia no existe.|La toma de asistencia no existe.|1
+BACKEND|TOM_002|TOM002|Funcional|Error|TOM_002 - El modo de la toma no es válido.|El modo de la toma no es válido.|1
+BACKEND|TOM_003|TOM003|Funcional|Error|TOM_003 - Ya hay una toma abierta en esta…|Ya hay una toma abierta en esta sesión; ciérrala antes de abrir otra.|1
+BACKEND|TOM_004|TOM004|Funcional|Error|TOM_004 - La sesión ya tiene el máximo de … tomas.|La sesión ya tiene el máximo de {} tomas.|1
+BACKEND|TOM_008|TOM008|Funcional|Confirmación|TOM_008 - Toma … abierta.|Toma {} abierta.|1
+BACKEND|TOM_009|TOM009|Funcional|Confirmación|TOM_009 - Toma cerrada. … estudiantes quedaron…|Toma cerrada. {} estudiantes quedaron como ausentes.|1
+BACKEND|TOM_010|TOM010|Funcional|Confirmación|TOM_010 - Asistencia de la toma guardada.|Asistencia de la toma guardada.|1
+BACKEND|TOM_011|TOM011|Funcional|Confirmación|TOM_011 - La toma ya estaba cerrada.|La toma ya estaba cerrada.|1
+BACKEND|AQR_001|AQR001|Funcional|Error|AQR_001 - El código QR o el PIN no es válido o…|El código QR o el PIN no es válido o ya venció. Pide el PIN vigente al docente.|1
+BACKEND|AQR_002|AQR002|Funcional|Error|AQR_002 - Debes estar conectado a la red Wi-Fi…|Debes estar conectado a la red Wi-Fi del campus para registrar tu asistencia.|1
+BACKEND|AQR_003|AQR003|Funcional|Error|AQR_003 - Esta toma es manual; no admite código…|Esta toma es manual; no admite código QR.|1
+BACKEND|AQR_004|AQR004|Funcional|Error|AQR_004 - No estás matriculado en el grupo de…|No estás matriculado en el grupo de esta clase.|1
+BACKEND|AQR_005|AQR005|Funcional|Error|AQR_005 - La toma de asistencia ya se cerró.|La toma de asistencia ya se cerró.|1
+BACKEND|AQR_006|AQR006|Funcional|Error|AQR_006 - No fue posible generar el código…|No fue posible generar el código. Intenta de nuevo.|1
+BACKEND|AQR_007|AQR007|Funcional|Error|AQR_007 - Escanea el código QR o digita el PIN.|Escanea el código QR o digita el PIN.|1
+BACKEND|AQR_008|AQR008|Funcional|Confirmación|AQR_008 - Tu asistencia a esta toma ya estaba…|Tu asistencia a esta toma ya estaba registrada.|1
+BACKEND|AQR_009|AQR009|Funcional|Confirmación|AQR_009 - ¡Listo! Tu asistencia quedó registrada.|¡Listo! Tu asistencia quedó registrada.|1
+BACKEND|AQR_010|AQR010|Funcional|Error|AQR_010 - El registro de asistencia por QR no…|El registro de asistencia por QR no está disponible.|1
+BACKEND|AQR_011|AQR011|Funcional|Error|AQR_011 - Hiciste demasiados intentos. Espera un…|Hiciste demasiados intentos. Espera un minuto e intenta de nuevo.|1
+BACKEND|AQR_012|AQR012|Funcional|Confirmación|AQR_012 - Código QR listo para proyectar.|Código QR listo para proyectar.|1
+BACKEND|AQR_013|AQR013|Funcional|Confirmación|AQR_013 - Se dejó de proyectar el código QR.|Se dejó de proyectar el código QR.|1
+BACKEND|ASI_002|ASI002|Funcional|Error|ASI_002 - Ya existe una asignatura con ese…|Ya existe una asignatura con ese código. Usa "Asociar asignatura existente" para agregarla a este plan.|1
+BACKEND|ASI_003|ASI003|Funcional|Error|ASI_003 - La asignatura ya está asociada a este…|La asignatura ya está asociada a este plan de estudios.|1
+BACKEND|ASI_004|ASI004|Funcional|Error|ASI_004 - La asignatura no está asociada a este…|La asignatura no está asociada a este plan de estudios.|1
+BACKEND|ASI_005|ASI005|Funcional|Error|ASI_005 - No puedes quitar la asignatura de este…|No puedes quitar la asignatura de este plan: tiene grupos o estudiantes del programa en el periodo vigente o en periodos futuros.|1
+BACKEND|ASI_006|ASI006|Funcional|Error|ASI_006 - La asignatura es compartida con…|La asignatura es compartida con programas que no coordinas; solo puedes cambiar su semestre y su carácter en tu plan.|1
+BACKEND|ASI_007|ASI007|Funcional|Error|ASI_007 - El carácter de la asignatura no es…|El carácter de la asignatura no es válido.|1
+BACKEND|EST_005|EST005|Funcional|Error|EST_005 - El grupo pertenece a varios programas…|El grupo pertenece a varios programas: indica el programa.|1
+BACKEND|EST_006|EST006|Funcional|Error|EST_006 - El programa indicado no corresponde a…|El programa indicado no corresponde a los programas del grupo.|1
+BACKEND|MQR_008|MQR008|Funcional|Error|MQR_008 - Este grupo lo comparten varios…|Este grupo lo comparten varios programas: elige el programa al que perteneces para matricularte.|1
+BACKEND|COO_002|COO002|Funcional|Error|COO_002 - Coordinas varios programas: selecciona…|Coordinas varios programas: selecciona el programa que quieres consultar.|1
+BACKEND|COO_003|COO003|Funcional|Error|COO_003 - El programa indicado no pertenece a tu…|El programa indicado no pertenece a tu coordinación.|1
+BACKEND|ALR_001|ALR001|Funcional|Confirmación|ALR_001 - Las alertas de inasistencia están…|Las alertas de inasistencia están deshabilitadas.|1
+BACKEND|ALR_002|ALR002|Técnico|Error|ALR_002 - No fue posible evaluar las alertas de…|No fue posible evaluar las alertas de inasistencia.|1
+BACKEND|ALR_003|ALR003|Funcional|Confirmación|ALR_003 - Evaluación de alertas completada.|Evaluación de alertas completada.|1
+BACKEND|ALR_004|ALR004|Funcional|Error|ALR_004 - La lista de alertas no es válida.|La lista de alertas no es válida.|1
+BACKEND|ALR_005|ALR005|Funcional|Confirmación|ALR_005 - Se marcaron … alertas como leídas.|Se marcaron {} alertas como leídas.|1
+BACKEND|ALR_006|ALR006|Funcional|Error|ALR_006 - La matrícula indicada no pertenece al…|La matrícula indicada no pertenece al grupo.|1
+BACKEND|ALR_007|ALR007|Funcional|Confirmación|ALR_007 - Actualización de resolutores completada.|Actualización de resolutores completada.|1
+BACKEND|ALR_010|ALR010|Funcional|Información|ALR_010 - Llevas …% de inasistencia en …. Si…|Llevas {}% de inasistencia en {}. Si llegas al {}% podrías perder la asignatura.|1
+BACKEND|ALR_011|ALR011|Funcional|Información|ALR_011 - Alcanzaste …% de inasistencia en ……|Alcanzaste {}% de inasistencia en {} (límite {}%). Tu docente revisará tu caso.|1
+BACKEND|RCN_001|RCN001|Funcional|Error|RCN_001 - La revisión de cancelación no existe.|La revisión de cancelación no existe.|1
+BACKEND|RCN_002|RCN002|Funcional|Error|RCN_002 - La decisión no es válida.|La decisión no es válida.|1
+BACKEND|RCN_003|RCN003|Funcional|Error|RCN_003 - El motivo debe tener entre … y ……|El motivo debe tener entre {} y {} caracteres.|1
+BACKEND|RCN_004|RCN004|Funcional|Error|RCN_004 - La revisión está en estado «…» y no…|La revisión está en estado «{}» y no admite esa decisión.|1
+BACKEND|RCN_005|RCN005|Funcional|Error|RCN_005 - La matrícula del estudiante ya no está…|La matrícula del estudiante ya no está activa en el grupo.|1
+BACKEND|RCN_006|RCN006|Funcional|Error|RCN_006 - El estudiante ya no supera el límite…|El estudiante ya no supera el límite de inasistencia ({}% de {}%); no se puede proponer ni aprobar la cancelación.|1
+BACKEND|RCN_007|RCN007|Funcional|Confirmación|RCN_007 - Decisión registrada: el estudiante se…|Decisión registrada: el estudiante se mantiene en el grupo.|1
+BACKEND|RCN_008|RCN008|Funcional|Confirmación|RCN_008 - Se envió la propuesta de cancelación a…|Se envió la propuesta de cancelación a la coordinación del programa.|1
+BACKEND|RCN_009|RCN009|Funcional|Confirmación|RCN_009 - Cancelación aprobada: el estudiante…|Cancelación aprobada: el estudiante quedó cancelado por inasistencia.|1
+BACKEND|RCN_010|RCN010|Funcional|Confirmación|RCN_010 - Cancelación rechazada: el estudiante…|Cancelación rechazada: el estudiante sigue activo en el grupo.|1
+BACKEND|RCN_011|RCN011|Funcional|Confirmación|RCN_011 - La decisión ya estaba registrada.|La decisión ya estaba registrada.|1
+BACKEND|RCN_012|RCN012|Funcional|Error|RCN_012 - Hay … casos de pérdida por…|Hay {} casos de pérdida por inasistencia pendientes de decisión del docente o de resolución en el periodo; resuélvelos antes del cierre.|1
+BACKEND|RCN_013|RCN013|Funcional|Error|RCN_013 - El programa no tiene coordinador…|El programa no tiene coordinador activo para resolver la revisión; solicite su asignación al decano.|1
+BACKEND|RCN_014|RCN014|Funcional|Error|RCN_014 - No puedes resolver una propuesta de…|No puedes resolver una propuesta de cancelación que hiciste como docente.|1
+BACKEND|RCN_015|RCN015|Funcional|Confirmación|RCN_015 - Mensaje en desuso (DEC-065): la…|Mensaje en desuso (DEC-065): la propuesta ya no se envía a la decanatura; la decisión final es del coordinador.|1
+BACKEND|RCN_016|RCN016|Funcional|Error|RCN_016 - La resolución de la revisión…|La resolución de la revisión corresponde al coordinador del programa.|1
+BACKEND|REV_020|REV020|Funcional|Error|REV_020 - El plazo para justificar esta…|El plazo para justificar esta inasistencia venció el {}.|1
+BACKEND|REV_025|REV025|Técnico|Error|REV_025 - No es posible validar el plazo de…|No es posible validar el plazo de justificación en este momento.|1
+BACKEND|REV_021|REV021|Funcional|Error|REV_021 - La categoría de justificación no es…|La categoría de justificación no es válida.|1
+BACKEND|REV_022|REV022|Funcional|Error|REV_022 - La categoría «…» exige adjuntar al…|La categoría «{}» exige adjuntar al menos un soporte.|1
+BACKEND|REV_023|REV023|Funcional|Error|REV_023 - Puedes adjuntar como máximo … soportes.|Puedes adjuntar como máximo {} soportes.|1
+BACKEND|REV_024|REV024|Funcional|Error|REV_024 - Un mismo soporte no se puede adjuntar…|Un mismo soporte no se puede adjuntar dos veces.|1
+BACKEND|PRM_001|PRM001|Funcional|Confirmación|PRM_001 - Parámetro actualizado.|Parámetro actualizado.|1
+BACKEND|PRM_002|PRM002|Funcional|Error|PRM_002 - El parámetro no existe.|El parámetro no existe.|1
+BACKEND|PRM_003|PRM003|Funcional|Error|PRM_003 - Este parámetro no se puede editar.|Este parámetro no se puede editar.|1
+BACKEND|PRM_004|PRM004|Funcional|Error|PRM_004 - El valor debe ser de tipo ….|El valor debe ser de tipo {}.|1
+BACKEND|PRM_005|PRM005|Funcional|Error|PRM_005 - El valor debe estar entre … y ….|El valor debe estar entre {} y {}.|1
+BACKEND|PRM_006|PRM006|Funcional|Error|PRM_006 - El valor debe ser uno de: ….|El valor debe ser uno de: {}.|1
+BACKEND|PRM_007|PRM007|Funcional|Error|PRM_007 - «…» debe ser menor que «…».|«{}» debe ser menor que «{}».|1
+BACKEND|PRM_008|PRM008|Funcional|Error|PRM_008 - Otro usuario modificó el parámetro…|Otro usuario modificó el parámetro. Recarga y vuelve a intentarlo.|1
+BACKEND|PRM_009|PRM009|Funcional|Error|PRM_009 - Indica un motivo de al menos ……|Indica un motivo de al menos {} caracteres.|1
+BACKEND|PRM_010|PRM010|Funcional|Error|PRM_010 - La edición de parámetros no está…|La edición de parámetros no está disponible con el catálogo de configuración activo.|1
+BACKEND|PRM_011|PRM011|Funcional|Confirmación|PRM_011 - El valor no cambió.|El valor no cambió.|1
+BACKEND|PRM_012|PRM012|Funcional|Error|PRM_012 - La edición de parámetros requiere una…|La edición de parámetros requiere una sola institución activa.|1
+BACKEND|ADS_001|ADS001|Funcional|Confirmación|ADS_001 - Estudiante admitido.|Estudiante admitido.|1
+BACKEND|ADS_002|ADS002|Funcional|Error|ADS_002 - El estudiante ya está admitido en este…|El estudiante ya está admitido en este programa.|1
+BACKEND|ADS_003|ADS003|Funcional|Error|ADS_003 - El programa no existe o no pertenece a…|El programa no existe o no pertenece a tu institución.|1
+BACKEND|ADS_004|ADS004|Funcional|Error|ADS_004 - El documento y el correo corresponden…|El documento y el correo corresponden a personas distintas.|1
+BACKEND|ADS_005|ADS005|Funcional|Error|ADS_005 - El correo debe ser institucional (…).|El correo debe ser institucional ({}).|1
+BACKEND|ADS_006|ADS006|Funcional|Error|ADS_006 - Indica una contraseña inicial para el…|Indica una contraseña inicial para el estudiante nuevo.|1
+BACKEND|AUD_001|AUD001|Funcional|Error|AUD_001 - La consulta de auditoría requiere una…|La consulta de auditoría requiere una sola institución activa.|1
+BACKEND|AUD_002|AUD002|Funcional|Error|AUD_002 - Los filtros de solo asistencia y solo…|Los filtros de solo asistencia y solo administración no se pueden combinar.|1
+BACKEND|DEC_020|DEC020|Funcional|Error|DEC_020 - La persona ya está registrada como…|La persona ya está registrada como decano.|1
+BACKEND|NTF_020|NTF020|Funcional|Error|NTF_020 - La notificación no existe.|La notificación no existe.|1
+BACKEND|NTF_021|NTF021|Funcional|Error|NTF_021 - El tipo de plantilla no existe.|El tipo de plantilla no existe.|1
+BACKEND|SES_018|SES018|Funcional|Error|SES_018 - Solo las sesiones creadas manualmente…|Solo las sesiones creadas manualmente por el docente pueden ser canceladas por el coordinador.|1
+BACKEND|SES_019|SES019|Funcional|Error|SES_019 - El motivo de cancelación no es válido.|El motivo de cancelación no es válido.|1
+BACKEND|SES_020|SES020|Funcional|Confirmación|SES_020 - La sesión fue cancelada por la…|La sesión fue cancelada por la coordinación del programa.|1
+BACKEND|SES_021|SES021|Funcional|Error|SES_021 - La observación no puede superar ……|La observación no puede superar {} caracteres.|1
+BACKEND|SES_022|SES022|Funcional|Confirmación|SES_022 - La sesión extraordinaria quedó…|La sesión extraordinaria quedó registrada como solicitud pendiente de aprobación del coordinador del programa.|1
+BACKEND|SES_023|SES023|Funcional|Error|SES_023 - La sesión está pendiente de aprobación…|La sesión está pendiente de aprobación del coordinador.|1
+BACKEND|SES_024|SES024|Funcional|Error|SES_024 - La solicitud ya fue resuelta.|La solicitud ya fue resuelta.|1
+BACKEND|SES_025|SES025|Funcional|Error|SES_025 - La sesión no tiene una solicitud de…|La sesión no tiene una solicitud de aprobación.|1
+BACKEND|SES_026|SES026|Funcional|Confirmación|SES_026 - La solicitud de sesión extraordinaria…|La solicitud de sesión extraordinaria fue aprobada.|1
+BACKEND|SES_027|SES027|Funcional|Confirmación|SES_027 - La solicitud de sesión extraordinaria…|La solicitud de sesión extraordinaria fue rechazada y la sesión quedó cancelada.|1
+BACKEND|TOM_012|TOM012|Funcional|Error|TOM_012 - La toma … ya no se puede corregir…|La toma {} ya no se puede corregir porque se abrió la toma {}. Las correcciones se hacen por reclamo del estudiante.|1
+BACKEND|REV_026|REV026|Funcional|Error|REV_026 - Solo puedes reclamar una toma en la…|Solo puedes reclamar una toma en la que quedaste ausente.|1
+BACKEND|REV_027|REV027|Funcional|Error|REV_027 - Ya existe un reclamo para esta toma.|Ya existe un reclamo para esta toma.|1
+BACKEND|REV_028|REV028|Funcional|Error|REV_028 - El resultado de la aprobación debe ser…|El resultado de la aprobación debe ser PRESENTE o JUSTIFICADA.|1
+BACKEND|REV_029|REV029|Funcional|Error|REV_029 - La aprobación como presente solo…|La aprobación como presente solo aplica a reclamos de una toma.|1
+BACKEND|VAL_APP_001|VALAPP001|Funcional|Error|VAL_APP_001 - Los datos de la facultad son…|Los datos de la facultad son obligatorios.|1
+BACKEND|VAL_APP_002|VALAPP002|Funcional|Error|VAL_APP_002 - El identificador de la facultad es…|El identificador de la facultad es obligatorio.|1
+BACKEND|VAL_APP_003|VALAPP003|Funcional|Error|VAL_APP_003 - Debe indicar al menos el nombre o…|Debe indicar al menos el nombre o el decano de la facultad.|1
+BACKEND|VAL_APP_004|VALAPP004|Funcional|Error|VAL_APP_004 - El nombre de la facultad debe…|El nombre de la facultad debe tener entre 3 y 50 caracteres.|1
+BACKEND|VAL_APP_005|VALAPP005|Funcional|Error|VAL_APP_005 - Los datos para actualizar el…|Los datos para actualizar el parámetro no son válidos.|1
+BACKEND|VAL_APP_006|VALAPP006|Funcional|Error|VAL_APP_006 - Los datos del cambio de estado del…|Los datos del cambio de estado del decano son obligatorios.|1
+BACKEND|VAL_APP_007|VALAPP007|Funcional|Error|VAL_APP_007 - El decano es obligatorio.|El decano es obligatorio.|1
+BACKEND|VAL_APP_008|VALAPP008|Funcional|Error|VAL_APP_008 - El usuario autenticado es…|El usuario autenticado es obligatorio.|1
+BACKEND|VAL_APP_009|VALAPP009|Funcional|Error|VAL_APP_009 - El estado deseado de la facultad…|El estado deseado de la facultad es obligatorio.|1
+BACKEND|VAL_APP_010|VALAPP010|Funcional|Error|VAL_APP_010 - El parámetro es obligatorio.|El parámetro es obligatorio.|1
+BACKEND|VAL_APP_011|VALAPP011|Funcional|Error|VAL_APP_011 - Los datos de la consulta son…|Los datos de la consulta son obligatorios.|1
+BACKEND|VAL_APP_012|VALAPP012|Funcional|Error|VAL_APP_012 - La granularidad debe ser SEMANA o…|La granularidad debe ser SEMANA o MES.|1
+BACKEND|VAL_APP_013|VALAPP013|Funcional|Error|VAL_APP_013 - Indique una facultad existente o…|Indique una facultad existente o una facultad nueva, no ambas.|1
+BACKEND|VAL_APP_014|VALAPP014|Funcional|Error|VAL_APP_014 - El nombre de la facultad es…|El nombre de la facultad es obligatorio y debe tener entre 3 y 50 caracteres.|1
+BACKEND|VAL_APP_015|VALAPP015|Funcional|Error|VAL_APP_015 - El decano titular de la facultad…|El decano titular de la facultad es obligatorio.|1
+BACKEND|VAL_APP_016|VALAPP016|Funcional|Error|VAL_APP_016 - El usuario ejecutor es obligatorio.|El usuario ejecutor es obligatorio.|1
+BACKEND|VAL_APP_017|VALAPP017|Funcional|Error|VAL_APP_017 - El período académico a modificar…|El período académico a modificar es obligatorio.|1
+BACKEND|VAL_APP_018|VALAPP018|Funcional|Error|VAL_APP_018 - El período académico a eliminar es…|El período académico a eliminar es obligatorio.|1
+BACKEND|VAL_APP_019|VALAPP019|Funcional|Error|VAL_APP_019 - El nombre del período académico es…|El nombre del período académico es obligatorio.|1
+BACKEND|VAL_APP_020|VALAPP020|Funcional|Error|VAL_APP_020 - La fecha de inicio del período…|La fecha de inicio del período debe ser anterior a la fecha de fin.|1
+BACKEND|VAL_APP_021|VALAPP021|Funcional|Error|VAL_APP_021 - El archivo adjunto no puede estar…|El archivo adjunto no puede estar vacío.|1
+BACKEND|VAL_APP_022|VALAPP022|Funcional|Error|VAL_APP_022 - El archivo excede el tamaño máximo…|El archivo excede el tamaño máximo permitido ({}).|1
+BACKEND|VAL_APP_023|VALAPP023|Funcional|Error|VAL_APP_023 - Formato de archivo no permitido…|Formato de archivo no permitido. Solo se aceptan archivos PDF, PNG o JPG.|1
+BACKEND|VAL_APP_024|VALAPP024|Funcional|Error|VAL_APP_024 - El Content-Type declarado no…|El Content-Type declarado no coincide con la extensión del archivo.|1
+BACKEND|VAL_APP_025|VALAPP025|Funcional|Error|VAL_APP_025 - El contenido del archivo no…|El contenido del archivo no coincide con su extensión declarada.|1
+BACKEND|VAL_APP_026|VALAPP026|Funcional|Error|VAL_APP_026 - Nombre de archivo no válido.|Nombre de archivo no válido.|1
+BACKEND|VAL_APP_027|VALAPP027|Funcional|Error|VAL_APP_027 - El nombre del archivo excede la…|El nombre del archivo excede la longitud máxima permitida (250 caracteres).|1
+BACKEND|VAL_APP_028|VALAPP028|Funcional|Error|VAL_APP_028 - El archivo fue rechazado: se…|El archivo fue rechazado: se detectó una firma de malware conocida.|1
+BACKEND|VAL_APP_029|VALAPP029|Funcional|Error|VAL_APP_029 - El estado de vínculo debe ser…|El estado de vínculo debe ser ACTIVO, SIN_Vínculo o TODOS.|1
+BACKEND|VAL_APP_030|VALAPP030|Funcional|Error|VAL_APP_030 - El estudiante es obligatorio.|El estudiante es obligatorio.|1
+BACKEND|VAL_APP_031|VALAPP031|Funcional|Error|VAL_APP_031 - La fecha inicial debe ser anterior…|La fecha inicial debe ser anterior a la fecha final.|1
+BACKEND|VAL_APP_032|VALAPP032|Funcional|Error|VAL_APP_032 - El rango de fechas no puede…|El rango de fechas no puede superar {} días.|1
+BACKEND|VAL_APP_033|VALAPP033|Funcional|Error|VAL_APP_033 - El resultado debe ser SUCCESS o…|El resultado debe ser SUCCESS o FAILURE.|1
+BACKEND|VAL_APP_034|VALAPP034|Funcional|Error|VAL_APP_034 - El filtro … excede la longitud…|El filtro {} excede la longitud permitida.|1
+BACKEND|VAL_APP_035|VALAPP035|Funcional|Error|VAL_APP_035 - Los filtros de consulta son…|Los filtros de consulta son obligatorios.|1
+BACKEND|VAL_APP_036|VALAPP036|Funcional|Error|VAL_APP_036 - El semáforo debe ser VERDE, AMBAR…|El semáforo debe ser VERDE, AMBAR o ROJO.|1
+BACKEND|VAL_APP_037|VALAPP037|Funcional|Error|VAL_APP_037 - La fecha desde no puede ser…|La fecha desde no puede ser posterior a la fecha hasta.|1
+BACKEND|VAL_APP_038|VALAPP038|Funcional|Error|VAL_APP_038 - La página debe ser mayor o igual a…|La página debe ser mayor o igual a 1.|1
+BACKEND|VAL_APP_039|VALAPP039|Funcional|Error|VAL_APP_039 - El tamaño de página debe estar…|El tamaño de página debe estar entre 1 y {}.|1
+BACKEND|VAL_APP_040|VALAPP040|Funcional|Error|VAL_APP_040 - El número de semestre debe ser un…|El número de semestre debe ser un entero positivo.|1
+BACKEND|VAL_APP_041|VALAPP041|Funcional|Error|VAL_APP_041 - El número de página debe ser mayor…|El número de página debe ser mayor o igual a 1.|1
+BACKEND|VAL_APP_042|VALAPP042|Funcional|Error|VAL_APP_042 - El tamaño de página debe ser mayor…|El tamaño de página debe ser mayor o igual a 1.|1
+BACKEND|VAL_APP_043|VALAPP043|Funcional|Error|VAL_APP_043 - Los datos del programa son…|Los datos del programa son obligatorios.|1
+BACKEND|VAL_APP_044|VALAPP044|Funcional|Error|VAL_APP_044 - La búsqueda excede la longitud…|La búsqueda excede la longitud permitida.|1
+BACKEND|VAL_APP_045|VALAPP045|Funcional|Error|VAL_APP_045 - El nombre del programa académico…|El nombre del programa académico es obligatorio.|1
+BACKEND|VAL_APP_046|VALAPP046|Funcional|Error|VAL_APP_046 - El nombre del programa académico…|El nombre del programa académico no puede superar {} caracteres.|1
+BACKEND|VAL_APP_047|VALAPP047|Funcional|Error|VAL_APP_047 - Los parámetros de paginación deben…|Los parámetros de paginación deben ser mayores o iguales a 1.|1
+BACKEND|VAL_APP_048|VALAPP048|Funcional|Error|VAL_APP_048 - Indique un programa existente o un…|Indique un programa existente o un programa nuevo, no ambos.|1
+BACKEND|VAL_APP_049|VALAPP049|Funcional|Error|VAL_APP_049 - El tipo del programa nuevo es…|El tipo del programa nuevo es obligatorio.|1
+BACKEND|VAL_APP_050|VALAPP050|Funcional|Error|VAL_APP_050 - La contraseña inicial del…|La contraseña inicial del coordinador es obligatoria.|1
+BACKEND|VAL_APP_051|VALAPP051|Funcional|Error|VAL_APP_051 - La solicitud de revisión es…|La solicitud de revisión es obligatoria.|1
+BACKEND|VAL_APP_052|VALAPP052|Funcional|Error|VAL_APP_052 - El estado de la solicitud no es…|El estado de la solicitud no es válido.|1
+BACKEND|VAL_APP_053|VALAPP053|Funcional|Error|VAL_APP_053 - El grupo y el estudiante son…|El grupo y el estudiante son obligatorios.|1
+BACKEND|VAL_APP_054|VALAPP054|Funcional|Error|VAL_APP_054 - El motivo del retiro es…|El motivo del retiro es obligatorio y no puede superar 500 caracteres.|1
+BACKEND|VAL_APP_055|VALAPP055|Funcional|Error|VAL_APP_055 - Los datos del retiro del reclamo…|Los datos del retiro del reclamo son obligatorios.|1
+BACKEND|VAL_APP_056|VALAPP056|Funcional|Error|VAL_APP_056 - El reclamo a retirar es obligatorio.|El reclamo a retirar es obligatorio.|1
+BACKEND|VAL_APP_057|VALAPP057|Funcional|Error|VAL_APP_057 - Los datos de la búsqueda son…|Los datos de la búsqueda son obligatorios.|1
+BACKEND|VAL_APP_058|VALAPP058|Funcional|Error|VAL_APP_058 - El grupo es obligatorio.|El grupo es obligatorio.|1
+BACKEND|VAL_APP_059|VALAPP059|Funcional|Error|VAL_APP_059 - El tipo de identificación es…|El tipo de identificación es obligatorio.|1
+BACKEND|VAL_APP_060|VALAPP060|Funcional|Error|VAL_APP_060 - El número de documento debe ser un…|El número de documento debe ser un entero positivo.|1
+BACKEND|VAL_APP_061|VALAPP061|Funcional|Error|VAL_APP_061 - El tipo de usuario a corregir no…|El tipo de usuario a corregir no es válido.|1
+BACKEND|VAL_APP_062|VALAPP062|Funcional|Error|VAL_APP_062 - Los datos del registro son…|Los datos del registro son obligatorios.|1
+BACKEND|VAL_APP_063|VALAPP063|Funcional|Error|VAL_APP_063 - El cuerpo de la petición es…|El cuerpo de la petición es obligatorio.|1
+BACKEND|VAL_APP_064|VALAPP064|Funcional|Error|VAL_APP_064 - El tipo de programa es obligatorio.|El tipo de programa es obligatorio.|1
+BACKEND|VAL_APP_065|VALAPP065|Funcional|Error|VAL_APP_065 - El coordinador del programa es…|El coordinador del programa es obligatorio.|1
+BACKEND|VAL_APP_066|VALAPP066|Funcional|Error|VAL_APP_066 - El estado deseado del programa es…|El estado deseado del programa es obligatorio.|1
+BACKEND|VAL_APP_067|VALAPP067|Funcional|Error|VAL_APP_067 - Cada franja del horario es…|Cada franja del horario es obligatoria.|1
+BACKEND|VAL_APP_068|VALAPP068|Funcional|Error|VAL_APP_068 - El campo días es obligatorio…|El campo días es obligatorio cuando se envía el horario.|1
+BACKEND|VAL_APP_069|VALAPP069|Funcional|Error|VAL_APP_069 - El campo … es obligatorio.|El campo {} es obligatorio.|1
+BACKEND|VAL_APP_070|VALAPP070|Funcional|Error|VAL_APP_070 - El campo … debe usar formato ISO…|El campo {} debe usar formato ISO local {}.|1
+BACKEND|VAL_APP_071|VALAPP071|Funcional|Error|VAL_APP_071 - Los datos de la consulta no son…|Los datos de la consulta no son válidos.|1
+BACKEND|VAL_APP_072|VALAPP072|Funcional|Error|VAL_APP_072 - La sesión es obligatoria.|La sesión es obligatoria.|1
+BACKEND|VAL_APP_073|VALAPP073|Funcional|Error|VAL_APP_073 - El identificador del estudiante es…|El identificador del estudiante es obligatorio.|1
+BACKEND|VAL_APP_074|VALAPP074|Funcional|Error|VAL_APP_074 - El identificador del docente es…|El identificador del docente es obligatorio.|1
+BACKEND|VAL_APP_075|VALAPP075|Funcional|Error|VAL_APP_075 - El identificador del programa es…|El identificador del programa es obligatorio.|1
+BACKEND|VAL_APP_076|VALAPP076|Funcional|Error|VAL_APP_076 - El horario del grupo es…|El horario del grupo es obligatorio: envía al menos una franja.|1
+BACKEND|ACC_APP_001|ACCAPP001|Funcional|Error|ACC_APP_001 - El docente autenticado no tiene…|El docente autenticado no tiene titularidad sobre el grupo consultado.|1
+BACKEND|ACC_APP_002|ACCAPP002|Funcional|Error|ACC_APP_002 - El docente autenticado no tiene…|El docente autenticado no tiene titularidad sobre el grupo solicitado.|1
+BACKEND|ACC_APP_003|ACCAPP003|Funcional|Error|ACC_APP_003 - No fue posible resolver el docente…|No fue posible resolver el docente autenticado.|1
+BACKEND|ACC_APP_004|ACCAPP004|Funcional|Error|ACC_APP_004 - No fue posible resolver el…|No fue posible resolver el estudiante autenticado.|1
+BACKEND|ACC_APP_005|ACCAPP005|Funcional|Error|ACC_APP_005 - No fue posible resolver el usuario…|No fue posible resolver el usuario autenticado.|1
+BACKEND|ACC_APP_006|ACCAPP006|Funcional|Error|ACC_APP_006 - No fue posible resolver el…|No fue posible resolver el programa del coordinador autenticado.|1
+BACKEND|ACC_APP_007|ACCAPP007|Funcional|Error|ACC_APP_007 - No fue posible resolver el…|No fue posible resolver el programa ni la facultad del usuario autenticado.|1
+BACKEND|ACC_APP_008|ACCAPP008|Funcional|Error|ACC_APP_008 - El plan de estudio solicitado no…|El plan de estudio solicitado no pertenece al ámbito del usuario autenticado.|1
+BACKEND|ACC_APP_009|ACCAPP009|Funcional|Error|ACC_APP_009 - La asignatura no pertenece al…|La asignatura no pertenece al programa del coordinador autenticado.|1
+BACKEND|ACC_APP_010|ACCAPP010|Funcional|Error|ACC_APP_010 - El plan de estudio no pertenece al…|El plan de estudio no pertenece al programa del coordinador autenticado.|1
+BACKEND|ACC_APP_011|ACCAPP011|Funcional|Error|ACC_APP_011 - No fue posible resolver la…|No fue posible resolver la facultad del decano autenticado.|1
+BACKEND|ACC_APP_012|ACCAPP012|Funcional|Error|ACC_APP_012 - El usuario autenticado no puede…|El usuario autenticado no puede gestionar cuentas de acceso.|1
+BACKEND|ACC_APP_013|ACCAPP013|Funcional|Error|ACC_APP_013 - La cuenta indicada está fuera del…|La cuenta indicada está fuera del alcance del usuario autenticado.|1
+BACKEND|ACC_APP_014|ACCAPP014|Funcional|Error|ACC_APP_014 - El usuario autenticado no tiene…|El usuario autenticado no tiene autorización institucional para consultar el reporte del grupo.|1
+BACKEND|ACC_APP_015|ACCAPP015|Funcional|Error|ACC_APP_015 - El usuario autenticado no tiene…|El usuario autenticado no tiene relación institucional con la sesión consultada.|1
+BACKEND|ACC_APP_016|ACCAPP016|Funcional|Error|ACC_APP_016 - El docente autenticado no tiene…|El docente autenticado no tiene titularidad sobre la sesión consultada.|1
+BACKEND|ACC_APP_017|ACCAPP017|Funcional|Error|ACC_APP_017 - El usuario autenticado no tiene…|El usuario autenticado no tiene acceso al grupo solicitado.|1
+BACKEND|NOF_APP_001|NOFAPP001|Funcional|Error|NOF_APP_001 - El decano especificado no existe…|El decano especificado no existe en el sistema.|1
+BACKEND|NOF_APP_002|NOFAPP002|Funcional|Error|NOF_APP_002 - La facultad indicada para crear…|La facultad indicada para crear decano no existe.|1
+BACKEND|NOF_APP_003|NOFAPP003|Funcional|Error|NOF_APP_003 - El estudiante no existe en su…|El estudiante no existe en su ámbito.|1
+BACKEND|NOF_APP_004|NOFAPP004|Funcional|Error|NOF_APP_004 - El docente no existe o no está…|El docente no existe o no está vinculado a su programa.|1
+BACKEND|NOF_APP_005|NOFAPP005|Funcional|Error|NOF_APP_005 - El plan de estudio indicado no…|El plan de estudio indicado no existe en el programa del coordinador.|1
+BACKEND|NOF_APP_006|NOFAPP006|Funcional|Error|NOF_APP_006 - El programa académico especificado…|El programa académico especificado no existe en el sistema.|1
+BACKEND|NOF_APP_007|NOFAPP007|Funcional|Error|NOF_APP_007 - El estudiante no existe en la…|El estudiante no existe en la facultad del decano.|1
+BACKEND|NOF_APP_008|NOFAPP008|Funcional|Error|NOF_APP_008 - La solicitud de revisión no existe.|La solicitud de revisión no existe.|1
+BACKEND|NOF_APP_009|NOFAPP009|Funcional|Error|NOF_APP_009 - El estudiante especificado no se…|El estudiante especificado no se encuentra registrado.|1
+BACKEND|NOF_APP_010|NOFAPP010|Funcional|Error|NOF_APP_010 - La cuenta indicada no existe.|La cuenta indicada no existe.|1
+BACKEND|NOF_APP_011|NOFAPP011|Funcional|Error|NOF_APP_011 - La matrícula por código no está…|La matrícula por código no está disponible en este momento.|1
+BACKEND|NOF_APP_012|NOFAPP012|Funcional|Error|NOF_APP_012 - No se encontró el perfil del…|No se encontró el perfil del usuario autenticado.|1
+BACKEND|NOF_APP_013|NOFAPP013|Funcional|Error|NOF_APP_013 - La facultad especificada no existe…|La facultad especificada no existe en el sistema.|1
+BACKEND|NOF_APP_014|NOFAPP014|Funcional|Error|NOF_APP_014 - El archivo solicitado no existe.|El archivo solicitado no existe.|1
+BACKEND|DIS_APP_001|DISAPP001|Funcional|Error|DIS_APP_001 - La generación automática de…|La generación automática de sesiones al crear el grupo aún no está disponible (fase F2: precarga de sesiones).|1
+BACKEND|ERR_ACCION_REVISION_INVALIDA|ERR025|Funcional|Error|ERR_ACCION_REVISION_INVALIDA - La acción sobre…|La acción sobre el reclamo debe ser APROBADA o RECHAZADA.|1
+BACKEND|ERR_ACCION_REVISION_REQUERIDA|ERR026|Funcional|Error|ERR_ACCION_REVISION_REQUERIDA - La acción sobre…|La acción sobre la solicitud es obligatoria.|1
+BACKEND|ERR_APROBACION_PRESENTE_SIN_TOMA|ERR027|Funcional|Error|ERR_APROBACION_PRESENTE_SIN_TOMA|La aprobación como presente solo aplica a reclamos de una toma.|1
+BACKEND|ERR_ASISTENCIA_REQUERIDA|ERR028|Funcional|Error|ERR_ASISTENCIA_REQUERIDA - La asistencia es…|La asistencia es obligatoria.|1
+BACKEND|ERR_BUSQUEDA_CANDIDATOS_CORTA|ERR029|Funcional|Error|ERR_BUSQUEDA_CANDIDATOS_CORTA - La búsqueda de…|La búsqueda de candidatos requiere al menos 3 caracteres.|1
+BACKEND|ERR_CATEGORIA_JUSTIFICACION_INVALIDA|ERR030|Funcional|Error|ERR_CATEGORIA_JUSTIFICACION_INVALIDA|La categoría de justificación no es válida.|1
+BACKEND|ERR_CATEGORIA_REVISION_REQUERIDA|ERR031|Funcional|Error|ERR_CATEGORIA_REVISION_REQUERIDA|La categoría de la revisión es obligatoria.|1
+BACKEND|ERR_CODIGO_VERIFICACION_REQUERIDO|ERR032|Funcional|Error|ERR_CODIGO_VERIFICACION_REQUERIDO|El código de verificación es obligatorio.|1
+BACKEND|ERR_CONFIGURACION_PLAZO_JUSTIFICACION|ERR033|Técnico|Error|ERR_CONFIGURACION_PLAZO_JUSTIFICACION|No es posible validar el plazo de justificación en este momento. Intente más tarde.|1
+BACKEND|ERR_CORREO_FORMATO_INVALIDO|ERR034|Funcional|Error|ERR_CORREO_FORMATO_INVALIDO - Ingrese un correo…|Ingrese un correo válido, por ejemplo nombre@dominio.com.|1
+BACKEND|ERR_CORREO_LONGITUD_INVALIDA|ERR035|Funcional|Error|ERR_CORREO_LONGITUD_INVALIDA - El correo puede…|El correo puede tener máximo 100 caracteres.|1
+BACKEND|ERR_CORREO_REQUERIDO|ERR036|Funcional|Error|ERR_CORREO_REQUERIDO - El correo es obligatorio.|El correo es obligatorio.|1
+BACKEND|ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA|ERR126|Funcional|Error|ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA|Cuando se indique una descripción, debe tener entre 10 y 250 caracteres.|1
+BACKEND|ERR_DOCENTE_INACTIVO|ERR038|Funcional|Error|ERR_DOCENTE_INACTIVO - El docente se encuentra…|El docente se encuentra inactivo.|1
+BACKEND|ERR_DOCENTE_INVALIDO|ERR039|Funcional|Error|ERR_DOCENTE_INVALIDO - El identificador del…|El identificador del docente no es válido.|1
+BACKEND|ERR_DOCENTE_NO_VINCULADO_PROGRAMA|ERR040|Funcional|Error|ERR_DOCENTE_NO_VINCULADO_PROGRAMA|El docente no está vinculado a este programa.|1
+BACKEND|ERR_DOCENTE_REQUERIDO|ERR041|Funcional|Error|ERR_DOCENTE_REQUERIDO - El docente es obligatorio.|El docente es obligatorio.|1
+BACKEND|ERR_DOCENTE_SIN_TITULARIDAD_SESION|ERR042|Funcional|Error|ERR_DOCENTE_SIN_TITULARIDAD_SESION|El docente autenticado no tiene titularidad sobre la sesión indicada.|1
+BACKEND|ERR_DOCENTE_SIN_VINCULO_ACTIVO|ERR043|Funcional|Error|ERR_DOCENTE_SIN_VINCULO_ACTIVO - El docente no…|El docente no tiene una vinculación activa con el programa.|1
+BACKEND|ERR_DOCENTE_YA_REGISTRADO|ERR044|Funcional|Error|ERR_DOCENTE_YA_REGISTRADO - El usuario ya se…|El usuario ya se encuentra registrado como docente.|1
+BACKEND|ERR_DOCENTE_YA_VINCULADO_PROGRAMA|ERR045|Funcional|Error|ERR_DOCENTE_YA_VINCULADO_PROGRAMA|El docente ya está vinculado a este programa.|1
+BACKEND|ERR_ESTADO_ASISTENCIA_INVALIDO|ERR046|Funcional|Error|ERR_ESTADO_ASISTENCIA_INVALIDO - El estado de…|El estado de asistencia debe ser AN, SJC o EX.|1
+BACKEND|ERR_ESTADO_ASISTENCIA_REQUERIDO|ERR047|Funcional|Error|ERR_ESTADO_ASISTENCIA_REQUERIDO|El estado de asistencia es obligatorio.|1
+BACKEND|ERR_ESTUDIANTE_ID_INVALIDO|ERR048|Funcional|Error|ERR_ESTUDIANTE_ID_INVALIDO - El identificador…|El identificador del estudiante no es válido.|1
+BACKEND|ERR_ESTUDIANTE_ID_REQUERIDO|ERR049|Funcional|Error|ERR_ESTUDIANTE_ID_REQUERIDO - El estudiante es…|El estudiante es obligatorio.|1
+BACKEND|ERR_ESTUDIANTE_INACTIVO|ERR050|Funcional|Error|ERR_ESTUDIANTE_INACTIVO - El estudiante se…|El estudiante se encuentra inactivo.|1
+BACKEND|ERR_FACULTAD_INVALIDA|ERR051|Funcional|Error|ERR_FACULTAD_INVALIDA - El identificador de la…|El identificador de la facultad no es válido.|1
+BACKEND|ERR_GRUPO_INVALIDO|ERR052|Funcional|Error|ERR_GRUPO_INVALIDO - El identificador del grupo…|El identificador del grupo no es válido.|1
+BACKEND|ERR_GRUPO_REQUERIDO|ERR053|Funcional|Error|ERR_GRUPO_REQUERIDO - El grupo es obligatorio.|El grupo es obligatorio.|1
+BACKEND|ERR_IDENTIDAD_USUARIO_CONFLICTO|ERR054|Funcional|Error|ERR_IDENTIDAD_USUARIO_CONFLICTO|El correo y el documento no corresponden al mismo usuario.|1
+BACKEND|ERR_INSTITUCION_INVALIDA|ERR055|Funcional|Error|ERR_INSTITUCION_INVALIDA - El identificador de…|El identificador de la institución no es válido.|1
+BACKEND|ERR_JUSTIFICACION_REVISION_REQUERIDA|ERR056|Funcional|Error|ERR_JUSTIFICACION_REVISION_REQUERIDA|La justificación de la revisión es obligatoria.|1
+BACKEND|ERR_MAXIMO_SOPORTES_RECLAMO|ERR057|Funcional|Error|ERR_MAXIMO_SOPORTES_RECLAMO - Se superó el…|Se superó el máximo de soportes permitido por reclamo.|1
+BACKEND|ERR_MODO_VINCULACION_INVALIDO|ERR058|Funcional|Error|ERR_MODO_VINCULACION_INVALIDO - Indique un…|Indique un docente existente o los datos de un docente nuevo, pero no ambos.|1
+BACKEND|ERR_MOTIVO_REVISION_LONGITUD_INVALIDA|ERR059|Funcional|Error|ERR_MOTIVO_REVISION_LONGITUD_INVALIDA|El motivo de la revisión debe tener entre 10 y 300 caracteres.|1
+BACKEND|ERR_MOTIVO_REVISION_REQUERIDO|ERR060|Funcional|Error|ERR_MOTIVO_REVISION_REQUERIDO - El motivo de la…|El motivo de la revisión es obligatorio.|1
+BACKEND|ERR_NOMBRE_COMPLETO_DOCENTE_REQUERIDO|ERR061|Funcional|Error|ERR_NOMBRE_COMPLETO_DOCENTE_REQUERIDO|El nombre completo del docente es obligatorio.|1
+BACKEND|ERR_NOMBRE_PERSONA_INVALIDO|ERR062|Funcional|Error|ERR_NOMBRE_PERSONA_INVALIDO - Los nombres y…|Los nombres y apellidos solo pueden contener letras, espacios, apóstrofes y guiones.|1
+BACKEND|ERR_NOMBRE_PERSONA_LONGITUD_INVALIDA|ERR063|Funcional|Error|ERR_NOMBRE_PERSONA_LONGITUD_INVALIDA|Cada nombre o apellido puede tener máximo 50 caracteres.|1
+BACKEND|ERR_NOMBRE_SESION_LONGITUD_INVALIDA|ERR064|Funcional|Error|ERR_NOMBRE_SESION_LONGITUD_INVALIDA|El nombre de la sesión debe tener entre 1 y 50 caracteres.|1
+BACKEND|ERR_NOMBRE_SESION_REQUERIDO|ERR065|Funcional|Error|ERR_NOMBRE_SESION_REQUERIDO - El nombre de la…|El nombre de la sesión es obligatorio.|1
+BACKEND|ERR_NUMERO_IDENTIFICACION_DOCENTE_REQUERIDO|ERR066|Funcional|Error|ERR_NUMERO_IDENTIFICACION_DOCENTE_REQUERIDO|El número de identificación del docente es obligatorio.|1
+BACKEND|ERR_NUMERO_IDENTIFICACION_INVALIDO|ERR067|Funcional|Error|ERR_NUMERO_IDENTIFICACION_INVALIDO|El número de identificación no cumple el formato de su tipo de documento: la cédula, la tarjeta de identidad, la cédula de extranjería y el PEP solo admiten números; el pasaporte admite letras y números; sin espacios.|1
+BACKEND|ERR_NUMERO_IDENTIFICACION_REQUERIDO|ERR068|Funcional|Error|ERR_NUMERO_IDENTIFICACION_REQUERIDO|El número de identificación es obligatorio.|1
+BACKEND|ERR_OBSERVACION_ASISTENCIA_LONGITUD_INVALIDA|ERR069|Funcional|Error|ERR_OBSERVACION_ASISTENCIA_LONGITUD_INVALIDA|Cuando se indique una observación de asistencia, debe tener entre 5 y 250 caracteres.|1
+BACKEND|ERR_OBSERVACION_ASISTENCIA_REQUERIDA|ERR070|Funcional|Error|ERR_OBSERVACION_ASISTENCIA_REQUERIDA|Debe indicar una observación cuando el estudiante no asiste.|1
+BACKEND|ERR_OBSERVACION_CIERRE_LONGITUD_INVALIDA|ERR071|Funcional|Error|ERR_OBSERVACION_CIERRE_LONGITUD_INVALIDA|La observación de cierre debe tener entre 10 y 250 caracteres.|1
+BACKEND|ERR_OBSERVACION_CIERRE_REQUERIDA|ERR072|Funcional|Error|ERR_OBSERVACION_CIERRE_REQUERIDA|La observación de cierre es obligatoria.|1
+BACKEND|ERR_PASSWORD_IGUAL_IDENTIFICACION|ERR073|Funcional|Error|ERR_PASSWORD_IGUAL_IDENTIFICACION|La clave no puede ser igual al número de identificación.|1
+BACKEND|ERR_PASSWORD_LONGITUD_INVALIDA|ERR074|Funcional|Error|ERR_PASSWORD_LONGITUD_INVALIDA - La clave puede…|La clave puede tener máximo 255 caracteres.|1
+BACKEND|ERR_PASSWORD_NUMERO_IDENTIFICACION_REQUERIDO|ERR075|Funcional|Error|ERR_PASSWORD_NUMERO_IDENTIFICACION_REQUERIDO|El número de identificación es obligatorio para validar la clave.|1
+BACKEND|ERR_PASSWORD_POLITICA_INVALIDA|ERR076|Funcional|Error|ERR_PASSWORD_POLITICA_INVALIDA - La clave debe…|La clave debe tener mínimo 8 caracteres, con mayúscula, minúscula, número y carácter especial.|1
+BACKEND|ERR_PASSWORD_REQUERIDO|ERR077|Funcional|Error|ERR_PASSWORD_REQUERIDO - La clave es obligatoria.|La clave es obligatoria.|1
+BACKEND|ERR_PERSONA_YA_REGISTRADA|ERR078|Funcional|Error|ERR_PERSONA_YA_REGISTRADA - Ya existe una…|Ya existe una persona con ese documento o correo. Use "Vincular docente existente".|1
+BACKEND|ERR_PLAZO_JUSTIFICACION_VENCIDO|ERR079|Funcional|Error|ERR_PLAZO_JUSTIFICACION_VENCIDO|El plazo para justificar esta inasistencia ya venció.|1
+BACKEND|ERR_PRESENTE_REQUERIDO|ERR080|Funcional|Error|ERR_PRESENTE_REQUERIDO - Debe indicar si el…|Debe indicar si el estudiante asistió.|1
+BACKEND|ERR_PRIMER_APELLIDO_REQUERIDO|ERR081|Funcional|Error|ERR_PRIMER_APELLIDO_REQUERIDO - El primer…|El primer apellido es obligatorio.|1
+BACKEND|ERR_PRIMER_NOMBRE_REQUERIDO|ERR082|Funcional|Error|ERR_PRIMER_NOMBRE_REQUERIDO - El primer nombre…|El primer nombre es obligatorio.|1
+BACKEND|ERR_PROGRAMA_INVALIDO|ERR083|Funcional|Error|ERR_PROGRAMA_INVALIDO - El identificador del…|El identificador del programa no es válido.|1
+BACKEND|ERR_RANGO_FECHAS_SESION_INVALIDO|ERR084|Funcional|Error|ERR_RANGO_FECHAS_SESION_INVALIDO|El rango de fechas de la sesión no es válido.|1
+BACKEND|ERR_RECLAMO_ASISTENCIA_NO_JUSTIFICABLE|ERR085|Funcional|Error|ERR_RECLAMO_ASISTENCIA_NO_JUSTIFICABLE|La asistencia del reclamo no es una inasistencia justificable.|1
+BACKEND|ERR_RECLAMO_NO_EXISTE|ERR086|Funcional|Error|ERR_RECLAMO_NO_EXISTE - El reclamo indicado no…|El reclamo indicado no existe.|1
+BACKEND|ERR_RECLAMO_SIN_DETALLE_ASISTENCIA|ERR087|Funcional|Error|ERR_RECLAMO_SIN_DETALLE_ASISTENCIA|El reclamo no tiene un registro de asistencia que se pueda justificar.|1
+BACKEND|ERR_RECLAMO_TOMA_DUPLICADO|ERR088|Funcional|Error|ERR_RECLAMO_TOMA_DUPLICADO - Ya existe un…|Ya existe un reclamo para esta toma.|1
+BACKEND|ERR_RECLAMO_YA_RESUELTO|ERR089|Funcional|Error|ERR_RECLAMO_YA_RESUELTO - El reclamo ya fue…|El reclamo ya fue resuelto con una decisión distinta.|1
+BACKEND|ERR_REGISTROS_ASISTENCIA_REQUERIDOS|ERR090|Funcional|Error|ERR_REGISTROS_ASISTENCIA_REQUERIDOS|Los registros de asistencia son obligatorios.|1
+BACKEND|ERR_RESULTADO_APROBACION_INVALIDO|ERR091|Funcional|Error|ERR_RESULTADO_APROBACION_INVALIDO|El resultado de la aprobación debe ser PRESENTE o JUSTIFICADA.|1
+BACKEND|ERR_SESION_ASISTENCIA_REQUERIDA|ERR092|Funcional|Error|ERR_SESION_ASISTENCIA_REQUERIDA|La sesión de asistencia es obligatoria.|1
+BACKEND|ERR_SESION_CANCELADA|ERR093|Funcional|Error|ERR_SESION_CANCELADA - La sesión fue cancelada…|La sesión fue cancelada; no admite registro de asistencia.|1
+BACKEND|ERR_SESION_CERRADA|ERR094|Funcional|Error|ERR_SESION_CERRADA - La sesión ya finalizó; la…|La sesión ya finalizó; la asistencia solo puede modificarse mediante un reclamo.|1
+BACKEND|ERR_SESION_HORARIO_INDETERMINADO|ERR095|Funcional|Error|ERR_SESION_HORARIO_INDETERMINADO|El horario de la sesión no está confirmado; no es posible registrar asistencia.|1
+BACKEND|ERR_SESION_NO_INICIADA|ERR096|Funcional|Error|ERR_SESION_NO_INICIADA - La sesión aún no ha…|La sesión aún no ha iniciado; la asistencia solo se registra durante la sesión.|1
+BACKEND|ERR_SESION_REQUERIDA|ERR097|Funcional|Error|ERR_SESION_REQUERIDA - La sesión es obligatoria.|La sesión es obligatoria.|1
+BACKEND|ERR_SOLICITUD_REVISION_REQUERIDA|ERR098|Funcional|Error|ERR_SOLICITUD_REVISION_REQUERIDA|La solicitud de revisión es obligatoria.|1
+BACKEND|ERR_SOPORTE_OBLIGATORIO_CATEGORIA|ERR099|Funcional|Error|ERR_SOPORTE_OBLIGATORIO_CATEGORIA|La categoría seleccionada exige adjuntar al menos un soporte.|1
+BACKEND|ERR_SOPORTE_RECLAMO_DUPLICADO|ERR100|Funcional|Error|ERR_SOPORTE_RECLAMO_DUPLICADO - Un mismo soporte…|Un mismo soporte no se puede adjuntar dos veces.|1
+BACKEND|ERR_SOPORTE_RECLAMO_INVALIDO|ERR101|Funcional|Error|ERR_SOPORTE_RECLAMO_INVALIDO - La lista de…|La lista de soportes contiene un identificador no válido.|1
+BACKEND|ERR_TIPO_IDENTIFICACION_CODIGO_LONGITUD_INVALIDA|ERR102|Funcional|Error|ERR_TIPO_IDENTIFICACION_CODIGO_LONGITUD_INVALIDA|El código del tipo de identificación puede tener máximo 5 caracteres.|1
+BACKEND|ERR_TIPO_IDENTIFICACION_CODIGO_REQUERIDO|ERR103|Funcional|Error|ERR_TIPO_IDENTIFICACION_CODIGO_REQUERIDO|El código del tipo de identificación es obligatorio.|1
+BACKEND|ERR_TIPO_IDENTIFICACION_INVALIDA|ERR104|Funcional|Error|ERR_TIPO_IDENTIFICACION_INVALIDA|El tipo de identificación no es válido.|1
+BACKEND|ERR_TIPO_IDENTIFICACION_NOMBRE_LONGITUD_INVALIDA|ERR105|Funcional|Error|ERR_TIPO_IDENTIFICACION_NOMBRE_LONGITUD_INVALIDA|El nombre del tipo de identificación puede tener máximo 50 caracteres.|1
+BACKEND|ERR_TIPO_IDENTIFICACION_NOMBRE_REQUERIDO|ERR106|Funcional|Error|ERR_TIPO_IDENTIFICACION_NOMBRE_REQUERIDO|El nombre del tipo de identificación es obligatorio.|1
+BACKEND|ERR_TIPO_IDENTIFICACION_NO_EXISTE|ERR107|Funcional|Error|ERR_TIPO_IDENTIFICACION_NO_EXISTE|El tipo de identificación no existe.|1
+BACKEND|ERR_TIPO_IDENTIFICACION_REQUERIDA|ERR108|Funcional|Error|ERR_TIPO_IDENTIFICACION_REQUERIDA|El tipo de identificación es obligatorio.|1
+BACKEND|ERR_TOMA_NO_RECLAMABLE|ERR110|Funcional|Error|ERR_TOMA_NO_RECLAMABLE - Solo puedes reclamar…|Solo puedes reclamar una toma en la que quedaste ausente.|1
+BACKEND|ERR_USUARIO_DOCENTE_INVALIDO|ERR111|Funcional|Error|ERR_USUARIO_DOCENTE_INVALIDO - El identificador…|El identificador del usuario asociado al docente no es válido.|1
+BACKEND|ERR_USUARIO_DOCENTE_REQUERIDO|ERR112|Funcional|Error|ERR_USUARIO_DOCENTE_REQUERIDO - El usuario del…|El usuario del docente es obligatorio.|1
+BACKEND|ERR_USUARIO_EJECUTOR_ASISTENCIA_REQUERIDO|ERR113|Funcional|Error|ERR_USUARIO_EJECUTOR_ASISTENCIA_REQUERIDO|El usuario autenticado que registra las asistencias es obligatorio.|1
+BACKEND|ERR_USUARIO_INACTIVO|ERR114|Funcional|Error|ERR_USUARIO_INACTIVO - El usuario se encuentra…|El usuario se encuentra inactivo.|1
+BACKEND|ERR_USUARIO_INVALIDO|ERR115|Funcional|Error|ERR_USUARIO_INVALIDO - El identificador del…|El identificador del usuario no es válido.|1
+BACKEND|ERR_USUARIO_REQUERIDO|ERR116|Funcional|Error|ERR_USUARIO_REQUERIDO - El usuario es obligatorio.|El usuario es obligatorio.|1
+BACKEND|ERR_CORREO_REQUERIDO_MATRICULA|ERR117|Funcional|Error|ERR_CORREO_REQUERIDO_MATRICULA - El correo es…|El correo es obligatorio: no hay un estudiante registrado que se pueda matricular con ese documento.|1
+BACKEND|ERR_ANTIVIRUS_NO_DISPONIBLE|ERR118|Técnico|Error|ERR_ANTIVIRUS_NO_DISPONIBLE - El antivirus no…|El antivirus no está disponible; el archivo no se guardó. Intente de nuevo en unos minutos.|1
+BACKEND|ERR_ALMACENAMIENTO_NO_DISPONIBLE|ERR121|Técnico|Error|ERR_ALMACENAMIENTO_NO_DISPONIBLE|El almacenamiento de soportes no está disponible en este momento. Intente de nuevo en unos minutos.|1
+BACKEND|ERR_BD_NO_DISPONIBLE|ERR122|Técnico|Error|ERR_BD_NO_DISPONIBLE - El servicio no está…|El servicio no está disponible en este momento. Intenta de nuevo en unos minutos.|1
+BACKEND|VCE_008|VCE008|Funcional|Error|VCE_008 - El correo debe ser institucional y…|El correo debe ser institucional y terminar en {}.|1
+BACKEND|SES_028|SES028|Funcional|Error|SES_028 - La sesión debe terminar el mismo día…|La sesión debe terminar el mismo día en que empieza; no puede pasar de la medianoche.|1
+BACKEND|ASI_008|ASI008|Funcional|Error|ASI_008 - Los créditos de la asignatura no…|Los créditos de la asignatura no pueden superar {}.|1
+BACKEND|ERR_CODIGO_GRUPO_INVALIDO|ERR119|Funcional|Error|ERR_CODIGO_GRUPO_INVALIDO - El código del grupo…|El código del grupo debe ser un número entero mayor que cero.|1
+BACKEND|ERR_RESPUESTA_RECLAMO_LONGITUD_INVALIDA|ERR120|Funcional|Error|ERR_RESPUESTA_RECLAMO_LONGITUD_INVALIDA|Al rechazar, la respuesta es obligatoria ({} a {} caracteres); al aprobar es opcional (máx. {}).|1
+BACKEND|VCE_009|VCE009|Funcional|Error|VCE_009 - Defina su contraseña para activar su…|Defina su contraseña para activar su cuenta.|1
+BACKEND|ACT_001|ACT001|Funcional|Confirmación|ACT_001 - Se envió de nuevo el enlace de…|Se envió de nuevo el enlace de activación al correo institucional.|1
+BACKEND|ACT_002|ACT002|Funcional|Error|ACT_002 - La cuenta ya está activa; no es…|La cuenta ya está activa; no es necesario enviar el enlace de activación.|1
+BACKEND|CAL_001|CAL001|Funcional|Error|CAL_001 - El rango de fechas no es válido…|El rango de fechas no es válido: indique inicio y fin, con el fin igual o posterior y máximo 31 días.|1
+BACKEND|ASI_009|ASI009|Funcional|Error|ASI_009 - No puedes inactivar la asignatura…|No puedes inactivar la asignatura: tiene grupos en el período vigente o en períodos futuros.|2
+BACKEND|ASI_010|ASI010|Funcional|Error|ASI_010 - La asignatura está inactiva; actívala…|La asignatura está inactiva; actívala para usarla.|2
+BACKEND|ASI_011|ASI011|Funcional|Confirmación|ASI_011 - La asignatura quedó activa.|La asignatura quedó activa.|2
+BACKEND|ASI_012|ASI012|Funcional|Confirmación|ASI_012 - La asignatura quedó inactiva.|La asignatura quedó inactiva.|2
+BACKEND|EST_007|EST007|Funcional|Confirmación|EST_007 - El semestre del estudiante quedó…|El semestre del estudiante quedó actualizado.|2
+BACKEND|EST_008|EST008|Funcional|Error|EST_008 - El estudiante no está vinculado a este…|El estudiante no está vinculado a este programa académico.|2
+BACKEND|EST_009|EST009|Funcional|Error|EST_009 - El semestre debe estar entre … y ….|El semestre debe estar entre {} y {}.|2
+BACKEND|REC_001|REC001|Funcional|Confirmación|REC_001 - Se registró el receso académico del ……|Se registró el receso académico del {}; se cancelaron {} clases.|2
+BACKEND|REC_002|REC002|Funcional|Confirmación|REC_002 - Se retiró el receso académico del ….|Se retiró el receso académico del {}.|2
+BACKEND|REC_003|REC003|Funcional|Error|REC_003 - La fecha del receso debe estar dentro…|La fecha del receso debe estar dentro del período académico, del {} al {}.|2
+BACKEND|REC_004|REC004|Funcional|Error|REC_004 - La fecha del receso debe ser posterior…|La fecha del receso debe ser posterior a hoy; elige una fecha desde mañana.|2
+BACKEND|REC_005|REC005|Funcional|Error|REC_005 - Ese día ya es festivo (…); no necesita…|Ese día ya es festivo ({}); no necesita receso académico.|2
+BACKEND|REC_006|REC006|Funcional|Error|REC_006 - Ya hay un receso académico registrado…|Ya hay un receso académico registrado para esa fecha en este período.|2
+BACKEND|REC_007|REC007|Funcional|Error|REC_007 - El período académico … está cerrado…|El período académico {} está cerrado; no se pueden registrar ni retirar días de receso.|2
+BACKEND|REC_008|REC008|Funcional|Error|REC_008 - El motivo del receso es obligatorio y…|El motivo del receso es obligatorio y puede tener hasta {} caracteres.|2
+BACKEND|REC_009|REC009|Funcional|Error|REC_009 - El día de receso académico no existe o…|El día de receso académico no existe o ya fue retirado.|2
+BACKEND|REC_010|REC010|Funcional|Error|REC_010 - Este día de receso ya canceló … clases…|Este día de receso ya canceló {} clases y no se puede retirar ni cambiar.|2
+BACKEND|REC_011|REC011|Funcional|Información|REC_011 - … h caen en días de receso académico…|{} h caen en días de receso académico ({} sesión(es)); esas sesiones quedan canceladas.|2
+BACKEND|PER_012|PER012|Funcional|Error|PER_012 - Las fechas del período se cruzan con…|Las fechas del período se cruzan con el período {}; los períodos de la institución no pueden solaparse.|2
+BACKEND|EST_010|EST010|Funcional|Error|EST_010 - El estudiante no pertenece a ningún…|El estudiante no pertenece a ningún programa de este grupo; solo puedes matricular estudiantes de los programas del grupo.|2
+BACKEND|EST_011|EST011|Funcional|Error|EST_011 - El programa indicado no es uno de los…|El programa indicado no es uno de los programas del estudiante; elige uno de sus programas del grupo.|2
+BACKEND|ERR_NOTIFICACIONES_NO_DISPONIBLE|ERR123|Técnico|Error|ERR_NOTIFICACIONES_NO_DISPONIBLE|El servicio de notificaciones no está disponible en este momento. Intenta de nuevo en unos minutos.|2
+BACKEND|OK_ADMIN_001|OKADMIN001|Funcional|Confirmación|OK_ADMIN_001 - Cierre masivo solicitado…|Cierre masivo solicitado correctamente.|2
+BACKEND|OK_ASISTENCIA_001|SUC004|Funcional|Confirmación|OK_ASISTENCIA_001 - Solicitud de revisión…|Solicitud de revisión registrada correctamente.|2
+BACKEND|OK_ASISTENCIA_002|SUC005|Funcional|Confirmación|OK_ASISTENCIA_002 - Asistencias de la sesión…|Asistencias de la sesión registradas correctamente.|2
+BACKEND|OK_SESION_001|SUC006|Funcional|Confirmación|OK_SESION_001 - Sesión cerrada correctamente.|Sesión cerrada correctamente.|2
+BACKEND|OK_SESION_002|SUC007|Funcional|Confirmación|OK_SESION_002 - Sesión creada correctamente.|Sesión creada correctamente.|2
+BACKEND|OK_SESION_003|SUC008|Funcional|Confirmación|OK_SESION_003 - Sesiones del grupo generadas…|Sesiones del grupo generadas correctamente.|2
+BACKEND|OK_REALTIME_001|SUC009|Funcional|Confirmación|OK_REALTIME_001 - Evento reactivo emitido a ……|Evento reactivo emitido a {0} suscriptores.|2
+BACKEND|RPT_ASISTENCIA_CODIGO_GRUPO|INF001|Funcional|Información|RPT_ASISTENCIA_CODIGO_GRUPO - Código del grupo|Código del grupo|2
+BACKEND|RPT_ASISTENCIA_GRUPO|INF002|Funcional|Información|RPT_ASISTENCIA_GRUPO - Grupo|Grupo|2
+BACKEND|RPT_ASISTENCIA_NUMERO_SESION|INF003|Funcional|Información|RPT_ASISTENCIA_NUMERO_SESION - Número de sesión|Número de sesión|2
+BACKEND|RPT_ASISTENCIA_SESION|INF004|Funcional|Información|RPT_ASISTENCIA_SESION - Sesión|Sesión|2
+BACKEND|RPT_ASISTENCIA_INICIO|INF005|Funcional|Información|RPT_ASISTENCIA_INICIO - Inicio|Inicio|2
+BACKEND|RPT_ASISTENCIA_DOCUMENTO|INF007|Funcional|Información|RPT_ASISTENCIA_DOCUMENTO - Documento|Documento|2
+BACKEND|RPT_ASISTENCIA_ESTUDIANTE|INF008|Funcional|Información|RPT_ASISTENCIA_ESTUDIANTE - Estudiante|Estudiante|2
+BACKEND|RPT_ASISTENCIA_CORREO|INF009|Funcional|Información|RPT_ASISTENCIA_CORREO - Correo|Correo|2
+BACKEND|RPT_ASISTENCIA_ESTADO|INF010|Funcional|Información|RPT_ASISTENCIA_ESTADO - Estado de asistencia|Estado de asistencia|2
+BACKEND|RPT_ASISTENCIA_OBSERVACION|INF011|Funcional|Información|RPT_ASISTENCIA_OBSERVACION - Observación|Observación|2
+BACKEND|RPT_ASISTENCIA_ESTADO_SIN_REGISTRO|INF012|Funcional|Información|RPT_ASISTENCIA_ESTADO_SIN_REGISTRO|SIN REGISTRO|2
+BACKEND|RPT_ASISTENCIA_ESTADO_ASISTIO|INF013|Funcional|Información|RPT_ASISTENCIA_ESTADO_ASISTIO - ASISTIÓ|ASISTIÓ|2
+BACKEND|RPT_ASISTENCIA_ESTADO_NO_ASISTIO|INF014|Funcional|Información|RPT_ASISTENCIA_ESTADO_NO_ASISTIO|NO ASISTIÓ|2
+BACKEND|RPT_ASISTENCIA_ESTADO_CANCELADA|INF015|Funcional|Información|RPT_ASISTENCIA_ESTADO_CANCELADA|CANCELADA|2
+BACKEND|PRM_013|PRM013|Funcional|Confirmación|PRM_013 - Parámetro sincronizado desde el…|Parámetro sincronizado desde el catálogo externo.|2
+BACKEND|PRM_014|PRM014|Funcional|Confirmación|PRM_014 - El evento ya había sido procesado.|El evento ya había sido procesado.|2
+BACKEND|PRM_015|PRM015|Funcional|Confirmación|PRM_015 - Se ignoró un evento más antiguo que el…|Se ignoró un evento más antiguo que el último aplicado.|2
+BACKEND|PRM_016|PRM016|Funcional|Confirmación|PRM_016 - El parámetro no existe en este…|El parámetro no existe en este sistema; se ignoró.|2
+BACKEND|PRM_017|PRM017|Funcional|Error|PRM_017 - El valor debe ser una lista de rangos…|El valor debe ser una lista de rangos de red válidos separados por comas (por ejemplo 10.0.0.0/8,192.168.0.0/16).|2
+BACKEND|SES_029|SES029|Funcional|Error|SES_029 - La sesión debe empezar en una fecha y…|La sesión debe empezar en una fecha y hora futuras; no se puede programar ni mover una sesión a un momento que ya pasó.|2
+BACKEND|SES_030|SES030|Funcional|Error|SES_030 - La sesión no puede durar más de … horas.|La sesión no puede durar más de {} horas.|2
+BACKEND|SES_031|SES031|Funcional|Error|SES_031 - La solicitud venció porque la sesión…|La solicitud venció porque la sesión ya empezó; el docente debe solicitar una nueva fecha.|2
+BACKEND|GRUP_004|GRUP004|Funcional|Error|GRUP_004 - Ya existe un grupo con ese código…|Ya existe un grupo con ese código para la asignatura en el período académico.|2
+BACKEND|MQR_009|MQR009|Funcional|Error|MQR_009 - La matrícula por código está…|La matrícula por código está deshabilitada por la institución.|2
+BACKEND|MQR_010|MQR010|Funcional|Error|MQR_010 - Superaste el número de intentos…|Superaste el número de intentos permitidos con un código de matrícula inválido. Inténtalo de nuevo en {}.|2
+BACKEND|CTA_001|CTA001|Funcional|Información|CTA_001 - Activa|Activa|2
+BACKEND|CTA_002|CTA002|Funcional|Información|CTA_002 - Pendiente de verificación|Pendiente de verificación|2
+BACKEND|CTA_003|CTA003|Funcional|Información|CTA_003 - Pendiente de sincronización|Pendiente de sincronización|2
+BACKEND|PLA_007|PLA007|Funcional|Error|PLA_007 - El INP del plan debe ser un año (por…|El INP del plan debe ser un año (por ejemplo 2027) o un año con su periodo (por ejemplo 20271), entre {} y {}.|2
+BACKEND|DEC_021|DEC021|Funcional|Error|DEC_021 - La persona ya está registrada como…|La persona ya está registrada como decano, pero está inactiva. Actívala desde la lista de decanos.|2
+BACKEND|COO_004|COO004|Funcional|Error|COO_004 - La persona ya está registrada como…|La persona ya está registrada como coordinador.|2
+BACKEND|COO_005|COO005|Funcional|Error|COO_005 - La persona ya está registrada como…|La persona ya está registrada como coordinador, pero está inactiva. Actívala desde la lista de coordinadores.|2
+BACKEND|RTM_001|RTM001|Funcional|Error|RTM_001 - Tienes demasiadas pestañas abiertas…|Tienes demasiadas pestañas abiertas con actualizaciones en tiempo real. Cierra alguna y vuelve a intentar.|2
+BACKEND|ARC_007|ARC007|Funcional|Error|ARC_007 - El soporte no se puede depurar: está…|El soporte no se puede depurar: está adjuntado a una solicitud o aún no venció el plazo.|2
+BACKEND|CAT_001|CAT001|Técnico|Error|CAT_001 - El catálogo de tomas de asistencia no…|El catálogo de tomas de asistencia no está configurado correctamente. Contacta al administrador.|2
+BACKEND|CAT_002|CAT002|Técnico|Error|CAT_002 - El catálogo de tomas de asistencia no…|El catálogo de tomas de asistencia no está configurado correctamente. Contacta al administrador.|2
+BACKEND|CAT_003|CAT003|Técnico|Error|CAT_003 - El catálogo de tomas de asistencia no…|El catálogo de tomas de asistencia no está configurado correctamente. Contacta al administrador.|2
+BACKEND|CAT_004|CAT004|Técnico|Error|CAT_004 - El catálogo de asistencia o matrícula…|El catálogo de asistencia o matrícula no está configurado correctamente. Contacta al administrador.|2
+BACKEND|CAT_005|CAT005|Técnico|Error|CAT_005 - El catálogo de tomas de asistencia no…|El catálogo de tomas de asistencia no está configurado correctamente. Contacta al administrador.|2
+BACKEND|CAT_006|CAT006|Técnico|Error|CAT_006 - El catálogo de alertas de inasistencia…|El catálogo de alertas de inasistencia no está configurado correctamente. Contacta al administrador.|2
+BACKEND|CAT_007|CAT007|Técnico|Error|CAT_007 - El catálogo de matrícula no está…|El catálogo de matrícula no está configurado correctamente. Contacta al administrador.|2
+BACKEND|CAT_008|CAT008|Técnico|Error|CAT_008 - El catálogo de solicitudes de revisión…|El catálogo de solicitudes de revisión no está configurado correctamente. Contacta al administrador.|2
+BACKEND|CAT_009|CAT009|Técnico|Error|CAT_009 - Los estados de los periodos académicos…|Los estados de los periodos académicos no están configurados correctamente. Contacta al administrador.|2
+BACKEND|SES_032|SES032|Funcional|Error|SES_032 - La sesión cambió mientras se…|La sesión cambió mientras se clasificaba su procedencia. Vuelve a intentarlo.|2
+BACKEND|SES_033|SES033|Funcional|Error|SES_033 - No se puede modificar el horario de la…|No se puede modificar el horario de la sesión sin indicar su procedencia temporal.|2
+BACKEND|ARC_008|ARC008|Funcional|Error|ARC_008 - El soporte no se puede marcar como…|El soporte no se puede marcar como borrado: no está huérfano.|2
+BACKEND|TOM_013|TOM013|Funcional|Error|TOM_013 - Acabas de abrir una toma. Espera unos…|Acabas de abrir una toma. Espera unos segundos antes de abrir otra.|2
+BACKEND|SES_034|SES034|Funcional|Error|SES_034 - No se puede ajustar una sesión que…|No se puede ajustar una sesión que está en curso o que ya tiene tomas de asistencia.|2
+BACKEND|SES_035|SES035|Funcional|Error|SES_035 - La sesión debe quedar dentro de las…|La sesión debe quedar dentro de las fechas del período académico del grupo ({}).|2
+BACKEND|SES_036|SES036|Funcional|Error|SES_036 - El … es un día festivo (…); no se…|El {} es un día festivo ({}); no se programan clases ese día.|2
+BACKEND|SES_037|SES037|Funcional|Error|SES_037 - La sesión debe durar al menos … minutos.|La sesión debe durar al menos {} minutos.|2
+BACKEND|SES_038|SES038|Funcional|Error|SES_038 - La sesión está cancelada; no se puede…|La sesión está cancelada; no se puede ajustar su horario.|2
+BACKEND|REV_030|REV030|Funcional|Error|REV_030 - Esta sesión tiene tomas de asistencia…|Esta sesión tiene tomas de asistencia: indica la toma a la que corresponde tu reclamo.|2
+BACKEND|REV_031|REV031|Funcional|Error|REV_031 - La sesión fue cancelada; no admite…|La sesión fue cancelada; no admite reclamos de asistencia.|2
+BACKEND|REV_032|REV032|Funcional|Error|REV_032 - La sesión aún no ha iniciado; solo…|La sesión aún no ha iniciado; solo puedes reclamar una inasistencia ya registrada.|2
+BACKEND|PER_013|PER013|Funcional|Error|PER_013 - Las fechas del período deben estar…|Las fechas del período deben estar entre los años {} y {}.|2
+BACKEND|FAC_003|FAC003|Funcional|Error|FAC_003 - La facultad ya tiene un decano titular…|La facultad ya tiene un decano titular activo. Para cambiarlo, edita la facultad.|2
+BACKEND|FAC_004|FAC004|Funcional|Error|FAC_004 - No se puede inactivar la facultad…|No se puede inactivar la facultad porque tiene programas activos. Inactiva primero sus programas.|2
+BACKEND|PROG_009|PROG009|Funcional|Error|PROG_009 - El programa ya tiene un coordinador…|El programa ya tiene un coordinador activo. Para cambiarlo, edita el programa.|2
+BACKEND|RCN_017|RCN017|Funcional|Error|RCN_017 - Esta propuesta de cancelación ya se…|Esta propuesta de cancelación ya se volvió a presentar {} veces después de ser rechazada; no se admite una nueva propuesta.|2
+BACKEND|ERR_CUPO_GRUPO_INVALIDO|ERR125|Funcional|Error|ERR_CUPO_GRUPO_INVALIDO - El cupo del grupo debe…|El cupo del grupo debe ser mayor que cero.|2
+UI|AUTH_ERROR_DESCONOCIDO|UI001|Funcional|Error|AUTH_ERROR_DESCONOCIDO|Error en la autenticación institucional.|2
+UI|AUTH_FIELDS_REQUIRED|UI002|Funcional|Error|AUTH_FIELDS_REQUIRED|Por favor ingresa tu usuario y contraseña.|2
+UI|AUTH_FORBIDDEN|UI003|Funcional|Error|AUTH_FORBIDDEN|La sesión fue autenticada, pero no tiene permiso para acceder (403). Contacta al administrador.|2
+UI|AUTH_GENERIC_ERROR|UI004|Funcional|Error|AUTH_GENERIC_ERROR|Usuario o contraseña incorrectos.|2
+UI|AUTH_INVALID_CREDENTIALS|UI005|Funcional|Error|AUTH_INVALID_CREDENTIALS|Credenciales inválidas. Verifica tu usuario y contraseña institucional.|2
+UI|AUTH_INVALID_RESPONSE|UI006|Funcional|Error|AUTH_INVALID_RESPONSE|Respuesta de autenticación inválida.|2
+UI|AUTH_NETWORK_ERROR|UI007|Funcional|Error|AUTH_NETWORK_ERROR|No se pudo establecer conexión con el servidor de autenticación institucional.|2
+UI|AUTH_NO_ROLE_ASSIGNED|UI008|Funcional|Error|AUTH_NO_ROLE_ASSIGNED|Tu cuenta no tiene un rol o identidad institucional válidos. Contacta al administrador del sistema.|2
+UI|AUTH_UNAUTHENTICATED|UI009|Funcional|Error|AUTH_UNAUTHENTICATED|El servidor no aceptó la sesión institucional (401). Inicia sesión nuevamente.|2
+UI|API_ERROR_CAMPOS_FORMULARIO|UI010|Funcional|Error|API_ERROR_CAMPOS_FORMULARIO|Error en datos del formulario: {detalles}.|2
+UI|API_ERROR_CONFLICT|UI011|Funcional|Error|API_ERROR_CONFLICT|Existe un conflicto con el estado actual de los datos. Actualice e intente nuevamente.|2
+UI|API_ERROR_DEFAULT|UI012|Funcional|Error|API_ERROR_DEFAULT|No fue posible completar la operación. Intente nuevamente.|2
+UI|API_ERROR_FEATURE_UNAVAILABLE|UI013|Funcional|Error|API_ERROR_FEATURE_UNAVAILABLE|Esta funcionalidad no está disponible por el momento.|2
+UI|API_ERROR_FORBIDDEN|UI014|Funcional|Error|API_ERROR_FORBIDDEN|No tiene los permisos institucionales requeridos para realizar esta acción.|2
+UI|API_ERROR_INTERNAL_ERROR|UI015|Funcional|Error|API_ERROR_INTERNAL_ERROR|Ocurrió un error en el servidor al procesar la solicitud. Por favor intente más tarde.|2
+UI|API_ERROR_INVALID_REQUEST|UI016|Funcional|Error|API_ERROR_INVALID_REQUEST|La solicitud no pudo ser interpretada. Verifique los datos e intente nuevamente.|2
+UI|API_ERROR_NETWORK_ERROR|UI017|Funcional|Error|API_ERROR_NETWORK_ERROR|No fue posible conectar con el servidor. Verifique su conexión de red.|2
+UI|API_ERROR_RESOURCE_NOT_FOUND|UI018|Funcional|Error|API_ERROR_RESOURCE_NOT_FOUND|El recurso solicitado no fue encontrado en el sistema.|2
+UI|API_ERROR_UNAUTHORIZED|UI019|Funcional|Error|API_ERROR_UNAUTHORIZED|Su sesión institucional ha caducado. Por favor inicie sesión nuevamente.|2
+UI|API_ERROR_VALIDATION_ERROR|UI020|Funcional|Error|API_ERROR_VALIDATION_ERROR|Los datos enviados no son válidos. Verifique los campos del formulario.|2
+UI|UI_OVERVIEW_001|UI182|Funcional|Información|UI_OVERVIEW_001|Periodo académico vigente|2
+UI|UI_ADMIN_AUDITORIA_001|UI021|Funcional|Información|UI_ADMIN_AUDITORIA_001|ID de correlación copiado al portapapeles.|2
+UI|UI_ADMIN_DECANOS_001|UI022|Funcional|Información|UI_ADMIN_DECANOS_001|Los datos se corrigieron; la cuenta de acceso queda pendiente de sincronizar.|2
+UI|UI_ADMIN_DECANOS_002|UI023|Funcional|Información|UI_ADMIN_DECANOS_002|Los datos del decano fueron corregidos.|2
+UI|UI_ADMIN_DECANOS_003|UI024|Funcional|Información|UI_ADMIN_DECANOS_003|Estado actualizado.|2
+UI|UI_ADMIN_DECANOS_004|UI025|Funcional|Información|UI_ADMIN_DECANOS_004|El campo Tipo de Documento es obligatorio.|2
+UI|UI_ADMIN_DECANOS_005|UI026|Funcional|Información|UI_ADMIN_DECANOS_005|El campo Primer Nombre es obligatorio.|2
+UI|UI_ADMIN_DECANOS_006|UI027|Funcional|Información|UI_ADMIN_DECANOS_006|El campo Primer Apellido es obligatorio.|2
+UI|UI_ADMIN_DECANOS_007|UI028|Funcional|Información|UI_ADMIN_DECANOS_007|Correo institucional inválido.|2
+UI|UI_ADMIN_DECANOS_008|UI029|Funcional|Información|UI_ADMIN_DECANOS_008|La contraseña inicial de acceso es obligatoria.|2
+UI|UI_ADMIN_DECANOS_009|UI030|Funcional|Información|UI_ADMIN_DECANOS_009|Decano registrado exitosamente.|2
+UI|UI_ADMIN_DECANOS_010|UI031|Funcional|Información|UI_ADMIN_DECANOS_010|El profesional {nombres} {apellidos} ya está nombrado como Decano.|2
+UI|UI_ADMIN_DECANOS_011|UI032|Funcional|Información|UI_ADMIN_DECANOS_011|Datos de {nombres} {apellidos} precargados. Defina la contraseña y guarde para confirmar.|2
+UI|UI_ADMIN_DECANOS_012|UI033|Funcional|Información|UI_ADMIN_DECANOS_012|El nombre de la facultad debe tener entre 3 y 50 caracteres.|2
+UI|UI_ADMIN_DECANOS_013|UI034|Funcional|Información|UI_ADMIN_DECANOS_013|El nombre de la facultad es obligatorio y debe tener entre 3 y 50 caracteres.|2
+UI|UI_ADMIN_DECANOS_014|UI035|Funcional|Información|UI_ADMIN_DECANOS_014|Seleccione la institución de la facultad.|2
+UI|UI_ADMIN_DECANOS_015|UI036|Funcional|Información|UI_ADMIN_DECANOS_015|Seleccione la facultad existente.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_001|UI037|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_001|No fue posible cargar el catálogo de plantillas.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_002|UI038|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_002|Texto restaurado a la versión activa.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_003|UI039|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_003|No fue posible generar la vista previa institucional.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_004|UI040|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_004|Error al guardar la nueva versión de la plantilla.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_005|UI041|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_005|No fue posible consultar la cola outbox.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_006|UI042|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_006|Notificación reprogramada para reintento inmediato.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_007|UI043|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_007|Error al solicitar el reintento de la notificación.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_008|UI044|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_008|No se pudo consultar el estado del servicio de notificaciones.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_009|UI045|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_009|Correo de prueba enviado con éxito.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_010|UI046|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_010|Versión v{version} guardada y activada con éxito.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_011|UI047|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_011|Versión v{version} guardada pero pendiente de activación.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_012|UI048|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_012|Versión v{version} activada como la plantilla oficial.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_013|UI049|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_013|Error al activar la versión v{version}.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_014|UI169|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_014|Servicio de notificaciones|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_015|UI170|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_015|Servicio no disponible|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_016|UI171|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_016|Los correos se entregan por el servicio institucional de notificaciones.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_017|UI172|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_017|No fue posible conectar con el servicio de notificaciones.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_018|UI173|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_018|Aplicación de origen|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_019|UI174|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_019|Las plantillas y la cola no se pueden consultar hasta que el servicio se restablezca.|2
+UI|UI_ADMIN_EMAIL_MANAGEMENT_020|UI175|Funcional|Información|UI_ADMIN_EMAIL_MANAGEMENT_020|Reintentar|2
+UI|UI_ADMIN_ESTUDIANTES_001|UI050|Funcional|Información|UI_ADMIN_ESTUDIANTES_001|Los datos del estudiante fueron corregidos.|2
+UI|UI_ADMIN_FACULTADES_001|UI051|Funcional|Información|UI_ADMIN_FACULTADES_001|Facultad actualizada correctamente.|2
+UI|UI_ADMIN_FACULTADES_002|UI052|Funcional|Información|UI_ADMIN_FACULTADES_002|Facultad registrada exitosamente.|2
+UI|UI_ADMIN_FACULTADES_003|UI053|Funcional|Información|UI_ADMIN_FACULTADES_003|No fue posible cambiar el estado de la facultad.|2
+UI|UI_ADMIN_FACULTADES_004|UI054|Funcional|Información|UI_ADMIN_FACULTADES_004|No se pudo asignar el decano.|2
+UI|UI_ADMIN_FACULTADES_005|UI055|Funcional|Información|UI_ADMIN_FACULTADES_005|No se pudo asignar el decano en este momento.|2
+UI|UI_ADMIN_FACULTADES_006|UI056|Funcional|Información|UI_ADMIN_FACULTADES_006|Facultad activada correctamente.|2
+UI|UI_ADMIN_FACULTADES_007|UI057|Funcional|Información|UI_ADMIN_FACULTADES_007|Facultad desactivada correctamente.|2
+UI|UI_ADMIN_FACULTADES_008|UI058|Funcional|Información|UI_ADMIN_FACULTADES_008|Decano(a) {decano} asignado(a) exitosamente a {facultad}.|2
+UI|UI_ADMIN_FACULTADES_009|UI155|Funcional|Información|UI_ADMIN_FACULTADES_009|Selecciona el decano titular de la facultad.|2
+UI|UI_ADMIN_PERIODOS_001|UI059|Funcional|Información|UI_ADMIN_PERIODOS_001|Período académico guardado.|2
+UI|UI_ADMIN_PERIODOS_002|UI060|Funcional|Información|UI_ADMIN_PERIODOS_002|Período {codigo} eliminado.|2
+UI|UI_ADMIN_PERIODOS_003|UI061|Funcional|Información|UI_ADMIN_PERIODOS_003|No se pudo guardar el período académico.|2
+UI|UI_ADMIN_PERIODOS_004|UI145|Funcional|Información|UI_ADMIN_PERIODOS_004|Período creado y días de receso registrados.|2
+UI|UI_ADMIN_PERIODOS_005|UI146|Funcional|Información|UI_ADMIN_PERIODOS_005|El período se creó, pero algunos días de receso no se registraron.|2
+UI|UI_ADMIN_PERIODOS_006|UI156|Funcional|Información|UI_ADMIN_PERIODOS_006|¿Eliminar el período {codigo}? Solo es posible si no tiene grupos ni sesiones.|2
+UI|UI_ADMIN_RECESOS_001|UI147|Funcional|Información|UI_ADMIN_RECESOS_001|Día de receso registrado.|2
+UI|UI_ADMIN_RECESOS_002|UI148|Funcional|Información|UI_ADMIN_RECESOS_002|No se pudo registrar el día de receso.|2
+UI|UI_ADMIN_RECESOS_003|UI149|Funcional|Información|UI_ADMIN_RECESOS_003|Día de receso retirado.|2
+UI|UI_ADMIN_SIN_INSTITUCION_001|UI140|Funcional|Información|UI_ADMIN_SIN_INSTITUCION_001|Aún no tiene una institución asignada|2
+UI|UI_ADMIN_SIN_INSTITUCION_002|UI141|Funcional|Información|UI_ADMIN_SIN_INSTITUCION_002|Solicítela al soporte institucional. Cuando la tenga, aquí verá los datos de la institución.|2
+UI|UI_ADMIN_SYSTEM_001|UI062|Funcional|Información|UI_ADMIN_SYSTEM_001|Debe seleccionar un período válido para ejecutar el cierre.|2
+UI|UI_ADMISION_ESTUDIANTE_MODAL_001|UI063|Funcional|Información|UI_ADMISION_ESTUDIANTE_MODAL_001|Estudiante admitido exitosamente. {aviso}|2
+UI|UI_ADMISION_ESTUDIANTE_MODAL_002|UI064|Funcional|Información|UI_ADMISION_ESTUDIANTE_MODAL_002|Estudiante admitido. La cuenta de acceso quedó en estado {estado}. {aviso}|2
+UI|UI_COORDINATOR_CONSOLIDADO_001|UI183|Funcional|Información|UI_COORDINATOR_CONSOLIDADO_001|Horas dictadas por grupo|2
+UI|UI_COORDINATOR_DOCENTES_001|UI065|Funcional|Información|UI_COORDINATOR_DOCENTES_001|Estado del docente actualizado.|2
+UI|UI_COORDINATOR_DOCENTES_002|UI066|Funcional|Información|UI_COORDINATOR_DOCENTES_002|Docente actualizado.|2
+UI|UI_COORDINATOR_DOCENTES_003|UI067|Funcional|Información|UI_COORDINATOR_DOCENTES_003|Docente vinculado al programa.|2
+UI|UI_COORDINATOR_DOCENTES_004|UI157|Funcional|Información|UI_COORDINATOR_DOCENTES_004|El primer nombre y el primer apellido no pueden quedar vacíos.|2
+UI|UI_COORDINATOR_DOCENTES_005|UI158|Funcional|Información|UI_COORDINATOR_DOCENTES_005|Revisa el documento y el motivo de la corrección.|2
+UI|UI_COORDINATOR_DOCENTES_006|UI159|Funcional|Información|UI_COORDINATOR_DOCENTES_006|No hay cambios para guardar.|2
+UI|UI_COORDINATOR_DOCENTES_007|UI160|Funcional|Información|UI_COORDINATOR_DOCENTES_007|Completa todos los campos obligatorios: documento, nombre, apellido y correo.|2
+UI|UI_COORDINATOR_DOCENTES_008|UI161|Funcional|Información|UI_COORDINATOR_DOCENTES_008|Selecciona un docente de la lista.|2
+UI|UI_COORDINATOR_GROUPS_001|UI068|Funcional|Información|UI_COORDINATOR_GROUPS_001|No fue posible cargar los grupos.|2
+UI|UI_COORDINATOR_GROUPS_002|UI069|Funcional|Información|UI_COORDINATOR_GROUPS_002|Grupo guardado.|2
+UI|UI_COORDINATOR_GROUPS_003|UI070|Funcional|Información|UI_COORDINATOR_GROUPS_003|No fue posible guardar el grupo.|2
+UI|UI_COORDINATOR_GROUPS_004|UI071|Funcional|Información|UI_COORDINATOR_GROUPS_004|El cupo máximo debe ser un número entero mayor o igual a 1, o dejarse vacío para no cambiarlo.|2
+UI|UI_COORDINATOR_SESIONES_GRUPO_001|UI072|Funcional|Información|UI_COORDINATOR_SESIONES_GRUPO_001|Sesión cancelada.|2
+UI|UI_COORDINATOR_SESIONES_GRUPO_002|UI073|Funcional|Información|UI_COORDINATOR_SESIONES_GRUPO_002|La fecha desde no puede ser posterior a la fecha hasta.|2
+UI|UI_COORDINATOR_SOLICITUDES_SESION_001|UI074|Funcional|Información|UI_COORDINATOR_SOLICITUDES_SESION_001|Sesión aprobada.|2
+UI|UI_COORDINATOR_SOLICITUDES_SESION_002|UI075|Funcional|Información|UI_COORDINATOR_SOLICITUDES_SESION_002|Solicitud rechazada.|2
+UI|UI_COORDINATOR_STUDY_PLANS_001|UI076|Funcional|Información|UI_COORDINATOR_STUDY_PLANS_001|Estado del plan de estudio actualizado.|2
+UI|UI_COORDINATOR_SIN_PROGRAMA_001|UI138|Funcional|Información|UI_COORDINATOR_SIN_PROGRAMA_001|Aún no tiene un programa asignado|2
+UI|UI_COORDINATOR_SIN_PROGRAMA_002|UI139|Funcional|Información|UI_COORDINATOR_SIN_PROGRAMA_002|Solicítelo al decano de su facultad. Cuando lo tenga, aquí verá los datos de su programa.|2
+UI|UI_DEAN_COMPARATIVA_001|UI153|Funcional|Información|UI_DEAN_COMPARATIVA_001|{falta} de falta sobre {base} del período|2
+UI|UI_DEAN_COMPARATIVA_002|UI154|Funcional|Información|UI_DEAN_COMPARATIVA_002|{falta} de falta sobre {base} dictadas|2
+UI|UI_DEAN_COORDINADORES_001|UI077|Funcional|Información|UI_DEAN_COORDINADORES_001|El cambio se guardó. La cuenta de acceso se sincronizará pronto.|2
+UI|UI_DEAN_COORDINADORES_002|UI078|Funcional|Información|UI_DEAN_COORDINADORES_002|Cambio guardado.|2
+UI|UI_DEAN_COORDINADORES_004|UI079|Funcional|Información|UI_DEAN_COORDINADORES_004|El campo Contraseña Inicial IAM es obligatorio.|2
+UI|UI_DEAN_COORDINADORES_005|UI080|Funcional|Información|UI_DEAN_COORDINADORES_005|Coordinador registrado exitosamente.|2
+UI|UI_DEAN_COORDINADORES_006|UI081|Funcional|Información|UI_DEAN_COORDINADORES_006|El profesional {nombres} {apellidos} ya coordina un programa académico.|2
+UI|UI_DEAN_COORDINADORES_007|UI082|Funcional|Información|UI_DEAN_COORDINADORES_007|Datos de {nombres} {apellidos} precargados. Defina el programa y guarde.|2
+UI|UI_DEAN_COORDINADORES_008|UI083|Funcional|Información|UI_DEAN_COORDINADORES_008|Seleccione el programa existente.|2
+UI|UI_DEAN_COORDINADORES_009|UI084|Funcional|Información|UI_DEAN_COORDINADORES_009|Seleccione el tipo de programa.|2
+UI|UI_DEAN_COORDINADORES_010|UI085|Funcional|Información|UI_DEAN_COORDINADORES_010|El nombre del programa es obligatorio.|2
+UI|UI_DEAN_COORDINADORES_011|UI086|Funcional|Información|UI_DEAN_COORDINADORES_011|El nombre del programa no puede superar {maximo} caracteres.|2
+UI|UI_DEAN_PROGRAMAS_GESTION_001|UI087|Funcional|Información|UI_DEAN_PROGRAMAS_GESTION_001|Programa actualizado.|2
+UI|UI_DEAN_PROGRAMAS_GESTION_002|UI088|Funcional|Información|UI_DEAN_PROGRAMAS_GESTION_002|Programa creado.|2
+UI|UI_DEAN_PROGRAMAS_GESTION_003|UI089|Funcional|Información|UI_DEAN_PROGRAMAS_GESTION_003|Estado del programa actualizado.|2
+UI|UI_DEAN_PROGRAMAS_GESTION_004|UI179|Funcional|Información|UI_DEAN_PROGRAMAS_GESTION_004|Tu facultad no tiene coordinadores libres. Registra aquí al coordinador del nuevo programa.|2
+UI|UI_DEAN_PROGRAMAS_GESTION_005|UI180|Funcional|Información|UI_DEAN_PROGRAMAS_GESTION_005|Coordinador y programa registrados.|2
+UI|UI_DEAN_SIN_FACULTAD_001|UI136|Funcional|Información|UI_DEAN_SIN_FACULTAD_001|Aún no tiene una facultad asignada|2
+UI|UI_DEAN_SIN_FACULTAD_002|UI137|Funcional|Información|UI_DEAN_SIN_FACULTAD_002|Solicítela al administrador. Cuando la tenga, aquí verá los datos de su facultad.|2
+UI|UI_DATOS_PERSONA_001|UI184|Funcional|Información|UI_DATOS_PERSONA_001|Seleccione el tipo de documento|2
+UI|UI_ERROR_GLOBAL_001|UI090|Funcional|Error|UI_ERROR_GLOBAL_001|Ocurrió un error inesperado. Si se repite, recarga la página y reporta el código de referencia.|2
+UI|UI_ERROR_REFERENCIA|UI091|Funcional|Error|UI_ERROR_REFERENCIA|Código de referencia: {id}|2
+UI|UI_ERROR_INTERCEPTOR_001|UI092|Funcional|Error|UI_ERROR_INTERCEPTOR_001|Acceso denegado: No cuenta con los permisos necesarios para realizar esta acción.|2
+UI|UI_LOGIN_001|UI162|Funcional|Información|UI_LOGIN_001|No se pudo iniciar el acceso institucional. Puedes reintentar.|2
+UI|UI_LOGIN_002|UI163|Funcional|Información|UI_LOGIN_002|Los campos Correo Institucional y Contraseña son obligatorios.|2
+UI|UI_LOGIN_003|UI164|Funcional|Información|UI_LOGIN_003|El campo Correo Institucional es obligatorio.|2
+UI|UI_LOGIN_004|UI165|Funcional|Información|UI_LOGIN_004|El campo Contraseña es obligatorio.|2
+UI|UI_LOGIN_005|UI166|Funcional|Información|UI_LOGIN_005|El campo Correo Institucional debe tener un formato de correo válido (ej. usuario@uco.edu.co).|2
+UI|UI_PARAMETRO_EDICION_MODAL_001|UI093|Funcional|Información|UI_PARAMETRO_EDICION_MODAL_001|Parámetro actualizado exitosamente.|2
+UI|UI_ROLE_GUARD_001|UI094|Funcional|Información|UI_ROLE_GUARD_001|Acceso denegado: No cuenta con los permisos necesarios para acceder a esta sección.|2
+UI|UI_SESION_HORARIO_MISMO_DIA|UI095|Funcional|Información|UI_SESION_HORARIO_MISMO_DIA|La hora de fin debe ser posterior a la de inicio; una sesión no puede pasar de la medianoche.|2
+UI|UI_SESION_SOLICITUD_APROBADA|UI096|Funcional|Información|UI_SESION_SOLICITUD_APROBADA|La coordinación aprobó la sesión extraordinaria {nombre}.|2
+UI|UI_SESION_SOLICITUD_APROBADA_SIN_NOMBRE|UI097|Funcional|Información|UI_SESION_SOLICITUD_APROBADA_SIN_NOMBRE|La coordinación aprobó la sesión extraordinaria.|2
+UI|UI_SESION_SOLICITUD_NUEVA|UI098|Funcional|Información|UI_SESION_SOLICITUD_NUEVA|Nueva solicitud de sesión extraordinaria de {docente}.|2
+UI|UI_SESION_SOLICITUD_NUEVA_SIN_DOCENTE|UI099|Funcional|Información|UI_SESION_SOLICITUD_NUEVA_SIN_DOCENTE|Nueva solicitud de sesión extraordinaria.|2
+UI|UI_SESION_SOLICITUD_RECHAZADA_O_CANCELADA|UI100|Funcional|Información|UI_SESION_SOLICITUD_RECHAZADA_O_CANCELADA|La coordinación rechazó o canceló la sesión {nombre}.|2
+UI|UI_SESION_SOLICITUD_RECHAZADA_O_CANCELADA_SIN_NOMBRE|UI101|Funcional|Información|UI_SESION_SOLICITUD_RECHAZADA_O_CANCELADA_SIN_NOMB|La coordinación rechazó o canceló una sesión del grupo.|2
+UI|UI_SESION_SOLICITUD_REGISTRADA|UI102|Funcional|Información|UI_SESION_SOLICITUD_REGISTRADA|La sesión queda pendiente hasta que el coordinador del programa la apruebe.|2
+UI|UI_SOPORTE_DESCARGADO|UI103|Funcional|Información|UI_SOPORTE_DESCARGADO|Soporte "{nombre}" descargado.|2
+UI|UI_STUDENT_CLAIMS_001|UI104|Funcional|Información|UI_STUDENT_CLAIMS_001|Esta solicitud no tiene un soporte descargable.|2
+UI|UI_STUDENT_CLAIMS_002|UI105|Funcional|Información|UI_STUDENT_CLAIMS_002|Solicitud retirada.|2
+UI|UI_STUDENT_CLAIMS_003|UI150|Funcional|Información|UI_STUDENT_CLAIMS_003|Retirar solicitud de revisión|2
+UI|UI_STUDENT_CLAIMS_004|UI151|Funcional|Información|UI_STUDENT_CLAIMS_004|¿Retirar esta solicitud? Dejará de estar pendiente y el docente ya no la evaluará.|2
+UI|UI_STUDENT_CLAIMS_005|UI152|Funcional|Información|UI_STUDENT_CLAIMS_005|Sí, retirar solicitud|2
+UI|UI_STUDENT_CLAIMS_006|UI177|Funcional|Información|UI_STUDENT_CLAIMS_006|Decisión definitiva. La apelación se hace por el conducto regular de la universidad, fuera de aquí.|2
+UI|UI_STUDENT_COURSES_001|UI106|Funcional|Información|UI_STUDENT_COURSES_001|El archivo no es válido.|2
+UI|UI_STUDENT_COURSES_002|UI107|Funcional|Información|UI_STUDENT_COURSES_002|Reclamo enviado.|2
+UI|UI_STUDENT_COURSES_003|UI108|Funcional|Información|UI_STUDENT_COURSES_003|El soporte adjunto ya no está disponible. Adjúntalo nuevamente.|2
+UI|UI_STUDENT_COURSES_004|UI109|Funcional|Información|UI_STUDENT_COURSES_004|Ingresa el PIN de 6 dígitos que proyecta tu docente.|2
+UI|UI_STUDENT_COURSES_005|UI110|Funcional|Información|UI_STUDENT_COURSES_005|¡Matrícula confirmada exitosamente en el grupo!|2
+UI|UI_STUDENT_COURSES_006|UI111|Funcional|Información|UI_STUDENT_COURSES_006|Archivo "{nombre}" cargado y analizado correctamente.|2
+UI|UI_STUDY_PLAN_FORM_001|UI112|Funcional|Información|UI_STUDY_PLAN_FORM_001|El INP del plan debe ser un año (por ejemplo 2027) o un año con periodo (por ejemplo 20271).|2
+UI|UI_STUDY_PLAN_FORM_PAGE_001|UI113|Funcional|Información|UI_STUDY_PLAN_FORM_PAGE_001|Plan de estudio registrado.|2
+UI|UI_STUDY_PLAN_FORM_PAGE_002|UI114|Funcional|Información|UI_STUDY_PLAN_FORM_PAGE_002|Plan de estudio modificado.|2
+UI|UI_STUDY_PLAN_MESH_PAGE_001|UI115|Funcional|Información|UI_STUDY_PLAN_MESH_PAGE_001|Asignatura asociada al plan.|2
+UI|UI_STUDY_PLAN_MESH_PAGE_002|UI116|Funcional|Información|UI_STUDY_PLAN_MESH_PAGE_002|Asignatura quitada del plan.|2
+UI|UI_STUDY_PLAN_MESH_PAGE_003|UI117|Funcional|Información|UI_STUDY_PLAN_MESH_PAGE_003|Semestre {semestre} agregado al plan.|2
+UI|UI_STUDY_PLAN_MESH_PAGE_004|UI118|Funcional|Información|UI_STUDY_PLAN_MESH_PAGE_004|Semestre {semestre} vacío eliminado.|2
+UI|UI_STUDY_PLAN_MESH_PAGE_005|UI143|Funcional|Información|UI_STUDY_PLAN_MESH_PAGE_005|La asignatura quedó inactiva.|2
+UI|UI_STUDY_PLAN_MESH_PAGE_006|UI144|Funcional|Información|UI_STUDY_PLAN_MESH_PAGE_006|La asignatura quedó activa.|2
+UI|UI_SUBJECT_FORM_PAGE_001|UI119|Funcional|Información|UI_SUBJECT_FORM_PAGE_001|Asignatura registrada en el plan.|2
+UI|UI_SUBJECT_FORM_PAGE_002|UI120|Funcional|Información|UI_SUBJECT_FORM_PAGE_002|Asignatura modificada.|2
+UI|UI_TEACHER_CLAIMS_001|UI121|Funcional|Información|UI_TEACHER_CLAIMS_001|Justificación procesada.|2
+UI|UI_TEACHER_CLAIMS_002|UI122|Funcional|Información|UI_TEACHER_CLAIMS_002|Este soporte no contiene un fileId descargable en el contrato actual.|2
+UI|UI_TEACHER_GRUPO_DECISIONES_001|UI123|Funcional|Información|UI_TEACHER_GRUPO_DECISIONES_001|Un estudiante cruzó el umbral de cancelación: revisa Decisiones pendientes|2
+UI|UI_TEACHER_GRUPOS_001|UI124|Funcional|Información|UI_TEACHER_GRUPOS_001|Error al cargar grupos.|2
+UI|UI_TEACHER_GRUPOS_005|UI125|Funcional|Información|UI_TEACHER_GRUPOS_005|El campo Fecha de la Sesión es obligatorio.|2
+UI|UI_TEACHER_GRUPOS_006|UI126|Funcional|Información|UI_TEACHER_GRUPOS_006|Los campos Hora Inicio y Hora Fin de la sesión son obligatorios.|2
+UI|UI_TEACHER_GRUPOS_007|UI127|Funcional|Información|UI_TEACHER_GRUPOS_007|La zona horaria cambió mientras editabas. Se recargó el horario original; revísalo antes de guardar.|2
+UI|UI_MESSAGE_ADMINISTRATION_001|UI176|Funcional|Información|UI_MESSAGE_ADMINISTRATION_001|No se pudo cargar la administración de mensajes. Avisa al administrador técnico.|2
+UI|UI_TEACHER_GRUPOS_008|UI128|Funcional|Información|UI_TEACHER_GRUPOS_008|Sesión actualizada.|2
+UI|UI_TEACHER_GRUPOS_009|UI129|Funcional|Información|UI_TEACHER_GRUPOS_009|No se pudo identificar al estudiante a retirar.|2
+UI|UI_TEACHER_GRUPOS_012|UI185|Funcional|Información|UI_TEACHER_GRUPOS_012|Ningún estudiante del grupo coincide con la búsqueda.|2
+UI|UI_AVISO_TIEMPO_REAL_001|UI186|Funcional|Información|UI_AVISO_TIEMPO_REAL_001|Tu reclamo de asistencia fue resuelto.|2
+UI|UI_AVISO_TIEMPO_REAL_002|UI187|Funcional|Información|UI_AVISO_TIEMPO_REAL_002|Te retiraron de un grupo.|2
+UI|UI_AVISO_TIEMPO_REAL_003|UI188|Funcional|Información|UI_AVISO_TIEMPO_REAL_003|Se canceló una sesión de tu horario.|2
+UI|UI_AVISO_TIEMPO_REAL_004|UI189|Funcional|Información|UI_AVISO_TIEMPO_REAL_004|Estás en riesgo de perder una materia por inasistencia.|2
+UI|UI_AVISO_TIEMPO_REAL_005|UI190|Funcional|Información|UI_AVISO_TIEMPO_REAL_005|Perdiste una materia por inasistencia.|2
+UI|UI_AVISO_TIEMPO_REAL_006|UI191|Funcional|Información|UI_AVISO_TIEMPO_REAL_006|Ver detalle|2
+UI|UI_AVISO_TIEMPO_REAL_007|UI192|Funcional|Información|UI_AVISO_TIEMPO_REAL_007|Cerrar aviso|2
+UI|UI_TEACHER_GRUPOS_011|UI130|Funcional|Información|UI_TEACHER_GRUPOS_011|Sesión cancelada. Estudiantes notificados: {notificados}.|2
+UI|UI_TEACHER_MATRICULA_MODAL_001|UI131|Funcional|Información|UI_TEACHER_MATRICULA_MODAL_001|La matrícula por código quedó cerrada.|2
+UI|UI_TEACHER_MATRICULA_MODAL_002|UI132|Funcional|Información|UI_TEACHER_MATRICULA_MODAL_002|PIN de matrícula copiado al portapapeles.|2
+UI|UI_TEACHER_MATRICULA_MODAL_003|UI133|Funcional|Información|UI_TEACHER_MATRICULA_MODAL_003|Enlace de matrícula copiado al portapapeles.|2
+UI|UI_TEACHER_RETIRO_ESTUDIANTE_MODAL_003|UI167|Funcional|Información|UI_TEACHER_RETIRO_ESTUDIANTE_MODAL_003|El motivo del retiro es obligatorio.|2
+UI|UI_TEACHER_RETIRO_ESTUDIANTE_MODAL_004|UI168|Funcional|Información|UI_TEACHER_RETIRO_ESTUDIANTE_MODAL_004|El motivo no puede superar {maximo} caracteres.|2
+UI|UI_TEACHER_REVISION_DECISION_MODAL_001|UI142|Funcional|Información|UI_TEACHER_REVISION_DECISION_MODAL_001|No hay acciones disponibles para esta revisión: el caso no espera tu decisión.|2
+UI|UI_TEACHER_RETIRO_ESTUDIANTE_MODAL_001|UI134|Funcional|Información|UI_TEACHER_RETIRO_ESTUDIANTE_MODAL_001|{nombre} fue retirado del grupo.|2
+UI|UI_TEACHER_RETIRO_ESTUDIANTE_MODAL_002|UI135|Funcional|Información|UI_TEACHER_RETIRO_ESTUDIANTE_MODAL_002|El estudiante fue retirado del grupo.|2
+UI|UI_VERIFY_EMAIL_001|UI178|Funcional|Información|UI_VERIFY_EMAIL_001|Este enlace ya se usó o venció. Pide a quien registró tu cuenta que te lo reenvíe.|2
+UI|UI_VERIFY_EMAIL_002|UI181|Funcional|Información|UI_VERIFY_EMAIL_002|Inicia sesión con tu correo {correo}.|2

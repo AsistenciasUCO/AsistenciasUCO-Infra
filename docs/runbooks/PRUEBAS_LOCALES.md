@@ -11,6 +11,8 @@ Todo se ejecuta desde la raíz del workspace con `.\AsistenciasUCO-Infra\infra.p
 ```
 
 Use `mensajes`, `parametros`, `soportes` u `observabilidad` según lo que vaya a probar (ver [stack/README.md](../../stack/README.md)).
+Con `mensajes` y un MessageUcoLab recién creado, cargue todos los textos del sistema con los dos Excel de
+[`components/messages/catalogo-completo/`](../../components/messages/catalogo-completo/README.md) (pestaña **Importar**).
 La Seguridad del equipo debe estar aprovisionada una vez (`provision_asistencias.py keycloak` y `pdp`, ver
 `GestioAsistenciaBackend/infra/security-baseline`).
 
