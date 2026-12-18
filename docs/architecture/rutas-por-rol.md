@@ -9,7 +9,7 @@ sus métodos HTTP permitidos, roles con acceso y políticas de propiedad o ámbi
 
 ## Resumen General
 
-- **Total de Endpoints Protegidos:** 221
+- **Total de Endpoints Protegidos:** 222
 - **Total de Endpoints Exentos (Públicos / Webhook):** 6
 - **Roles Definidos:** ADMINISTRADOR, DECANO, COORDINADOR, DOCENTE, ESTUDIANTE
 
@@ -25,7 +25,7 @@ sus métodos HTTP permitidos, roles con acceso y políticas de propiedad o ámbi
 
 ## Catálogo de Rutas por Rol
 
-### Rol: ADMINISTRADOR (80)
+### Rol: ADMINISTRADOR (81)
 
 | Método | Ruta | Tipo de Acceso | Ámbito / Ownership |
 | :--- | :--- | :--- | :--- |
@@ -54,6 +54,7 @@ sus métodos HTTP permitidos, roles con acceso y políticas de propiedad o ámbi
 | `POST` | `/api/v1/admin/facultades` | ROLES | — |
 | `PUT` | `/api/v1/admin/facultades/{id}` | ROLES | — |
 | `PATCH` | `/api/v1/admin/facultades/{id}/estado` | ROLES | — |
+| `GET` | `/api/v1/admin/facultades/indicadores` | ROLES | E2E P3 F5: indicadores de la cabecera de Facultades (total, activas, inactivas, con decano) calculados en la BD (usp_consultar_indicadores_facultades valida perfil AD). |
 | `GET` | `/api/v1/admin/facultades/paginadas` | ROLES | PAG-SERVIDOR lote 3: facultades paginadas y filtradas en la BD (usp_consultar_facultades_resumen_paginado valida perfil AD). |
 | `GET` | `/api/v1/admin/festivos` | ROLES | CULM-001 B.1: catalogo nacional de dias festivos de solo consulta; el procedimiento almacenado exige el perfil ADMINISTRADOR. |
 | `POST` | `/api/v1/admin/festivos/{anio}/recarga` | ROLES | CULM-001 B.1: recarga nacional de festivos; la aplicacion a sesiones se limita a los grupos de la institucion del administrador (SP). |
