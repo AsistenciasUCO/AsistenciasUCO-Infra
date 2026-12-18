@@ -859,6 +859,16 @@ Run-Test "HU010,HU011,HU016" "Radicar solicitud de revision de asistencia con ju
         justificacion = "CULM1-E2E incapacidad medica certificada por la EPS."
         soporteArchivoId = $script:fileId
     }
+    # Migracion 117 (REV_030): si la sesion tiene tomas, el reclamo indica la toma. Como en la UI, se toma de la vista del
+    # estudiante la toma reclamable (HU033-Lote lo deja SJC en la toma del lote; en la de B.2-Tomas registro el PIN).
+    $mat = @((Invoke-Api GET "/estudiante/materias" $hEst).datos | Where-Object { $_.idGrupo -ieq $script:grupoBaseId })[0]
+    $sesEst = @((Invoke-Api GET "/estudiante/materias/$($mat.idAsignatura)/sesiones" $hEst).datos | Where-Object { $_.id -ieq $script:sesEnCurso.id })[0]
+    $tomasEst = @($sesEst.tomas | Where-Object { $_ })
+    if ($tomasEst.Count -gt 0) {
+        $reclamable = @($tomasEst | Where-Object { $_.reclamable -eq $true })
+        if ($reclamable.Count -eq 0) { throw "La sesion tiene $($tomasEst.Count) tomas y ninguna es reclamable para el estudiante" }
+        $body.tomaId = [string]$reclamable[0].idToma
+    }
     $res = Invoke-Api POST "/asistencias/revisiones" $hEst $body
     if (-not $res.exitoso) { throw "Respuesta no exitosa al crear reclamo" }
     $lista = Invoke-Api GET "/estudiante/reclamos?pagina=1&tamano=100" $hEst
@@ -1053,6 +1063,11 @@ Run-Test "TD070-Motor" "El motor de alertas evalua el grupo y crea la alerta y l
 Run-Test "TD070-SSE-Evento" "El canal SSE del estudiante recibe el evento ALERTA_INASISTENCIA del grupo del fixture" {
     $ctx = $script:td70.sse
     if (-not $ctx) { throw "No hay canal SSE abierto (falla TD070-SSE-Conectar)" }
+    # Sin revision el motor no corrio (fixture omitido o fallido): no hay alerta que esperar, se cierra el canal y se omite.
+    if (-not $script:td70.revisionId) {
+        Close-SseStream $ctx; $script:td70.sse = $null
+        throw "No hay alerta del fixture (falla TD070-Motor)"
+    }
     try {
         if (-not (Read-SseHasta $ctx 'ALERTA_INASISTENCIA' 30)) { throw "No llego ALERTA_INASISTENCIA por SSE en 30 s tras crearse la alerta" }
         if ($ctx.texto -notmatch [regex]::Escape($script:td70.grupoId)) { throw "El evento ALERTA_INASISTENCIA no trae el grupo del fixture ($($script:td70.grupoId))" }
