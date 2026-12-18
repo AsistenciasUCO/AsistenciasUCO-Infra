@@ -226,3 +226,13 @@ python AsistenciasUCO-Infra\components\messages\build-ui-messages-xlsx.py `
 ```
 
 Luego importar con el mismo paso 3 de la sección 7 (validar y confirmar).
+
+### 7.2 Catálogo completo en un solo paso (ambiente nuevo)
+
+Para un MessageUcoLab vacío no hace falta combinar §7 y §7.1: el repositorio trae versionado el catálogo completo
+(mensajes del backend + textos `UI###`, 781 filas al 2026-12-17) en
+[`components/messages/catalogo-completo/`](../../components/messages/catalogo-completo/README.md), partido en
+`catalogo-textos-parte1.xlsx` (500 filas, el máximo por importación) y `catalogo-textos-parte2.xlsx`. Se importan en ese
+orden con la pestaña **Importar**. Lo genera `components/messages/build-catalogo-completo.py` (reutiliza los dos
+generadores anteriores; `--check` detecta desfase con las fuentes). El README de esa carpeta explica cómo ajustarlo a otra
+aplicación (`--template` con la plantilla descargada o `--application-id`).
