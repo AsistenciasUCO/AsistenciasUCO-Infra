@@ -859,6 +859,16 @@ Run-Test "HU010,HU011,HU016" "Radicar solicitud de revision de asistencia con ju
         justificacion = "CULM1-E2E incapacidad medica certificada por la EPS."
         soporteArchivoId = $script:fileId
     }
+    # Migracion 117 (REV_030): si la sesion tiene tomas, el reclamo indica la toma. Como en la UI, se toma de la vista del
+    # estudiante la toma reclamable (HU033-Lote lo deja SJC en la toma del lote; en la de B.2-Tomas registro el PIN).
+    $mat = @((Invoke-Api GET "/estudiante/materias" $hEst).datos | Where-Object { $_.idGrupo -ieq $script:grupoBaseId })[0]
+    $sesEst = @((Invoke-Api GET "/estudiante/materias/$($mat.idAsignatura)/sesiones" $hEst).datos | Where-Object { $_.id -ieq $script:sesEnCurso.id })[0]
+    $tomasEst = @($sesEst.tomas | Where-Object { $_ })
+    if ($tomasEst.Count -gt 0) {
+        $reclamable = @($tomasEst | Where-Object { $_.reclamable -eq $true })
+        if ($reclamable.Count -eq 0) { throw "La sesion tiene $($tomasEst.Count) tomas y ninguna es reclamable para el estudiante" }
+        $body.tomaId = [string]$reclamable[0].idToma
+    }
     $res = Invoke-Api POST "/asistencias/revisiones" $hEst $body
     if (-not $res.exitoso) { throw "Respuesta no exitosa al crear reclamo" }
     $lista = Invoke-Api GET "/estudiante/reclamos?pagina=1&tamano=100" $hEst
