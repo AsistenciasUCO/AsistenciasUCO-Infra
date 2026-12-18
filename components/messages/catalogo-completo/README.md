@@ -6,17 +6,19 @@ Todos los textos que usa Asistencias UCO, listos para la pestaña **Importar** d
 | Archivo | Qué es |
 | --- | --- |
 | `catalogo-textos-parte1.xlsx` | Filas 1–500 del catálogo, sobre la plantilla de importación (`MESSAGEUCOLAB_IMPORT_V2`) |
-| `catalogo-textos-parte2.xlsx` | Filas 501–782 |
-| `catalogo-textos.psv` | Las 782 filas en texto: `origen\|canonico\|codigo remoto\|tipo\|categoria\|titulo\|contenido\|parte` |
+| `catalogo-textos-parte2.xlsx` | Filas 501–781 |
+| `catalogo-textos.psv` | Las 781 filas en texto: `origen\|canonico\|codigo remoto\|tipo\|categoria\|titulo\|contenido\|parte` |
 
 La importación admite **como máximo 500 filas por archivo**. Por eso el catálogo va en dos partes que se importan en orden;
 juntas cubren el catálogo completo.
 
 ## Qué contiene (generado el 2026-12-17)
 
-* **590 mensajes del backend** (`origen = BACKEND`): todos los `MERGE` hacia `CatalogoMensajeUsuario` de
-  `GestioAsistenciaDB/schema/seed` en `develop` (591, menos `RPT_ASISTENCIA_FIN`, que la importación rechaza porque su
-  contenido «Fin» tiene menos de 5 caracteres; el backend lo resuelve con el respaldo de BD). Los códigos remotos
+* **589 mensajes del backend** (`origen = BACKEND`): los `MERGE` hacia `CatalogoMensajeUsuario` de
+  `GestioAsistenciaDB/schema/seed` en `develop` (591), menos dos: `RPT_ASISTENCIA_FIN`, que la importación rechaza porque
+  su contenido «Fin» tiene menos de 5 caracteres (el backend lo resuelve con el respaldo de BD), y
+  `ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA`, que el backend retiró en TD-034 y el seed 63 todavía siembra
+  (`RETIRED_CODES` de `build-message-catalog.py`). Los códigos remotos
   (`VAL001`, `ERR067`, `SUC003`…) son los que usa el backend.
 * **192 textos de interfaz** (`origen = UI`, `UI001…UI192`): `GestioAsistenciaFrontend/docs/messages/mensajes-ui-messageucolab.psv`
   en `develop`.
@@ -66,7 +68,6 @@ un tipo o categoría no existe en la plantilla, si un título o contenido sale d
 (título 5–1000, contenido 5–2000) o si `ACT_001` no queda como «Confirmación».
 
 > Nota de la generación del 2026-12-17: el fixture del backend
-> (`src/test/resources/messageucolab/catalogo-mensajes-usuario.psv`) estaba atrasado frente a los seeds de BD (le faltan
-> 14 mensajes y 6 cambiaron de tipo o texto). Este catálogo sigue a los seeds; el fixture se regenera en el Backend con
-> `build-message-catalog.py --previo … --psv … --yaml …` (incluye el alias nuevo `ERR126` de
-> `ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA`).
+> (`src/test/resources/messageucolab/catalogo-mensajes-usuario.psv`) estaba atrasado frente a los seeds de BD. Se regeneró
+> en la rama local `fix/catalogo-mensajes-fixture-alias` del Backend (590 mensajes, 145 alias, sin alias nuevos). Queda como
+> deuda de BD quitar `ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA` del seed 63.

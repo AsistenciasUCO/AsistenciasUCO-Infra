@@ -40,8 +40,8 @@ class ValidarTest(unittest.TestCase):
 
 class PartirTest(unittest.TestCase):
     def test_parte_en_bloques_de_500_sin_perder_filas(self):
-        partes = bcc.partir(list(range(782)), 500)
-        self.assertEqual([len(p) for p in partes], [500, 282])
+        partes = bcc.partir(list(range(781)), 500)
+        self.assertEqual([len(p) for p in partes], [500, 281])
 
 
 class EscribirTest(unittest.TestCase):

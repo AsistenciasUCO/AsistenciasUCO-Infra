@@ -407,7 +407,6 @@ BACKEND|ERR_CONFIGURACION_PLAZO_JUSTIFICACION|ERR033|Técnico|Error|ERR_CONFIGUR
 BACKEND|ERR_CORREO_FORMATO_INVALIDO|ERR034|Funcional|Error|ERR_CORREO_FORMATO_INVALIDO - Ingrese un correo…|Ingrese un correo válido, por ejemplo nombre@dominio.com.|1
 BACKEND|ERR_CORREO_LONGITUD_INVALIDA|ERR035|Funcional|Error|ERR_CORREO_LONGITUD_INVALIDA - El correo puede…|El correo puede tener máximo 100 caracteres.|1
 BACKEND|ERR_CORREO_REQUERIDO|ERR036|Funcional|Error|ERR_CORREO_REQUERIDO - El correo es obligatorio.|El correo es obligatorio.|1
-BACKEND|ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA|ERR126|Funcional|Error|ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA|Cuando se indique una descripción, debe tener entre 10 y 250 caracteres.|1
 BACKEND|ERR_DOCENTE_INACTIVO|ERR038|Funcional|Error|ERR_DOCENTE_INACTIVO - El docente se encuentra…|El docente se encuentra inactivo.|1
 BACKEND|ERR_DOCENTE_INVALIDO|ERR039|Funcional|Error|ERR_DOCENTE_INVALIDO - El identificador del…|El identificador del docente no es válido.|1
 BACKEND|ERR_DOCENTE_NO_VINCULADO_PROGRAMA|ERR040|Funcional|Error|ERR_DOCENTE_NO_VINCULADO_PROGRAMA|El docente no está vinculado a este programa.|1
@@ -499,7 +498,7 @@ BACKEND|VCE_009|VCE009|Funcional|Error|VCE_009 - Defina su contraseña para acti
 BACKEND|ACT_001|ACT001|Funcional|Confirmación|ACT_001 - Se envió de nuevo el enlace de…|Se envió de nuevo el enlace de activación al correo institucional.|1
 BACKEND|ACT_002|ACT002|Funcional|Error|ACT_002 - La cuenta ya está activa; no es…|La cuenta ya está activa; no es necesario enviar el enlace de activación.|1
 BACKEND|CAL_001|CAL001|Funcional|Error|CAL_001 - El rango de fechas no es válido…|El rango de fechas no es válido: indique inicio y fin, con el fin igual o posterior y máximo 31 días.|1
-BACKEND|ASI_009|ASI009|Funcional|Error|ASI_009 - No puedes inactivar la asignatura…|No puedes inactivar la asignatura: tiene grupos en el período vigente o en períodos futuros.|2
+BACKEND|ASI_009|ASI009|Funcional|Error|ASI_009 - No puedes inactivar la asignatura…|No puedes inactivar la asignatura: tiene grupos en el período vigente o en períodos futuros.|1
 BACKEND|ASI_010|ASI010|Funcional|Error|ASI_010 - La asignatura está inactiva; actívala…|La asignatura está inactiva; actívala para usarla.|2
 BACKEND|ASI_011|ASI011|Funcional|Confirmación|ASI_011 - La asignatura quedó activa.|La asignatura quedó activa.|2
 BACKEND|ASI_012|ASI012|Funcional|Confirmación|ASI_012 - La asignatura quedó inactiva.|La asignatura quedó inactiva.|2

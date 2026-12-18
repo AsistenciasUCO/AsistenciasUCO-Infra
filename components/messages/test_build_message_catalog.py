@@ -31,5 +31,19 @@ class RemoteCodesTest(unittest.TestCase):
             self.assertTrue(code.startswith("RPT_"))
 
 
+class RetiredCodesTest(unittest.TestCase):
+    def test_un_codigo_retirado_del_backend_no_sale_del_seed(self):
+        import tempfile
+        sql = ("MERGE INTO dbo.CatalogoMensajeUsuario AS t USING (VALUES\n"
+               "    ('ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA', 'VALIDATION_ERROR', 'BAJO', N'Texto retirado.'),\n"
+               "    ('VAL_001', 'VALIDATION_ERROR', 'BAJO', N'Texto vigente.')\n) AS s;\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "01_seed.sql")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(sql)
+            self.assertEqual([r[0] for r in bmc.read_seed(path)], ["VAL_001"])
+        self.assertTrue(all(bmc.RETIRED_CODES.values()))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -54,6 +54,11 @@ PREFIX_FOR_LONG = {"ERR_": "ERR", "SUC_": "SUC", "OK_": "SUC", "RPT_": "INF"}
 REMOTE_EXPORT_EXCLUDED = {
     "RPT_ASISTENCIA_FIN": "contenido 'Fin' (3 caracteres) < 5",
 }
+# Codigos que el Backend retiro y que un seed todavia siembra (deuda de BD). No se generan en ninguna salida (fixture, alias
+# ni Excel): el Backend prohibe referenciarlos en src/main y MessageUcoLab no los necesita.
+RETIRED_CODES = {
+    "ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA": "TD-034 (DEUDA-001 P3): la sesion ya no tiene descripcion; sigue en el seed 63",
+}
 
 
 ROW_RE = re.compile(r"\(\s*N?'([A-Za-z0-9_]+)'\s*,\s*N?'([A-Z_]+)'\s*,\s*N?'([A-Z]+)'\s*,\s*N?'((?:[^']|'')*)'\s*\)")
@@ -75,6 +80,8 @@ def read_seed(path):
             if not target or target.group(1) != "CatalogoMensajeUsuario":
                 continue
             for code, kind, severity, content in ROW_RE.findall(block):
+                if code in RETIRED_CODES:
+                    continue
                 messages[code] = (code, kind, severity, content.replace("''", "'"))
     return list(messages.values())
 
