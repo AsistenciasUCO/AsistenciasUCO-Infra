@@ -1,10 +1,9 @@
-# Asistencias UCO: estado del proyecto al 19 de diciembre de 2026
+# Asistencias UCO: estado del proyecto al 20 de diciembre de 2026
 
-Versión explicativa del backlog del 15 de diciembre, escrita para quien no conoce el proyecto. Actualizada el 19 de
-diciembre con las pruebas de ese día (sección 3 y sección 5) y corregida el 20 de diciembre (punto 3 de la sección 5,
-sobre dos correos). Cada código se explica la
+Versión explicativa del backlog del proyecto, escrita para quien no conoce el proyecto. Cuenta qué está hecho, qué falta y
+qué quedó por fuera al 20 de diciembre; las pruebas descritas son las del 15 al 19 de diciembre. Cada código se explica la
 primera vez que aparece y se resume en el glosario del final. La fuente técnica es
-[BACKLOG_ESTADO_PROYECTO_2026-12-15.md](BACKLOG_ESTADO_PROYECTO_2026-12-15.md), en esta misma carpeta.
+[BACKLOG_ESTADO_PROYECTO_2026-12-15.md](BACKLOG_ESTADO_PROYECTO_2026-12-15.md), en esta misma carpeta (su sección 0 es el estado vigente).
 
 ## 1. En pocas palabras
 
@@ -13,8 +12,11 @@ primera vez que aparece y se resume en el glosario del final. La fuente técnica
 - **No hay errores críticos abiertos.** El único que había (los datos de prueba se quedaban sin semestre vigente) se
   corrigió el 18 de diciembre.
 - **Todo lo corregido en las pruebas finales ya está integrado** en la versión principal de los cuatro repositorios, y sus
-  verificaciones automáticas están en verde.
-- **Lo que queda pendiente es menor** (detalles de texto, pruebas por repetir) o **depende de otros equipos** (sección 6).
+  verificaciones automáticas están en verde. Esto incluye los cuatro detalles de texto y menú aprobados el 20 de diciembre
+  (sección 4).
+- **El laboratorio corre la versión más reciente** (20 de diciembre): base de datos y pantallas al día.
+- **Lo que falta es menor** (pruebas por repetir o confirmar, un texto del guion, mantenimiento; sección 5), y lo que
+  **quedó por fuera** está decidido o **depende de otros equipos** (secciones 6 y 7).
 
 ## 2. Qué es Asistencias UCO
 
@@ -98,42 +100,63 @@ También se corrigieron cuatro detalles de usabilidad: desactivar un decano ahor
 pantallas de 1024 píxeles, la hora de la próxima clase ya no muestra segundos y «Tomar asistencia» abre la sesión con un
 solo clic.
 
-## 5. Lo que sigue pendiente en Asistencias
+### Detalles aprobados y corregidos el 20 de diciembre
+
+- El aviso del docente dice «Tienes 1 reclamo de asistencia pendiente» cuando es uno (antes, «1 reclamos»).
+- El nombre de la universidad sale con tilde, «Universidad Católica de Oriente», en los selectores.
+- El estudiante tiene en su menú un acceso directo a «Registrar Asistencia».
+- El botón «Guardar Facultad» ya era accesible para lectores de pantalla; se dejó una prueba automática que lo vigila.
+
+Se integraron con sus verificaciones automáticas en verde y ya están en el laboratorio: la base de datos recibió el cambio
+del nombre (con un respaldo previo) y se desplegó la nueva versión de las pantallas.
+
+## 5. Lo que falta
 
 Ninguno de estos puntos impide la demostración.
 
-1. **Fecha de la presentación.** El semestre de prueba termina el **30 de diciembre**. Si la presentación es después, hay
+1. **Aprobar la publicación del backlog.** Este documento y el backlog técnico se publicaron en el repositorio de Infra
+   para revisarlos desde GitHub; falta que el equipo dé el visto bueno para integrarlos.
+2. **Fecha de la presentación.** El semestre de prueba termina el **30 de diciembre**. Si la presentación es después, hay
    que extenderlo otra vez, con el mismo arreglo de N-01.
-2. **Entrada del decano de prueba (H-03, resuelta a mano).** El 19 de diciembre el administrador reenvió desde la aplicación el
-   correo de activación de la cuenta de decano de prueba (20:06, hora de Colombia), se abrió su enlace y la cuenta quedó activada.
-   Al iniciar sesión, Seguridad lo autentica, pero la aplicación responde «acceso denegado» (403) porque la cuenta no tiene
-   rol en el servicio de permisos. Es el caso H-03 de la sección 6.1, un error ya identificado: se habló con el equipo de
-   Seguridad y quedaron de arreglarlo. Mientras tanto, para la demostración hay que asignarle el rol a mano. Así se hizo
-   el mismo 19 de diciembre: el administrador de pruebas le asignó el rol DECANO desde la pantalla «Seguridad UCO» y el
-   decano ya entra a la aplicación (su panel indica que aún no tiene facultad asignada). Además, la pantalla de activación mostró el código «VCE_006» en lugar de
-   su texto («Su correo fue verificado. Ya puede iniciar sesión.»), probablemente porque el catálogo de mensajes no
-   estaba encendido en el laboratorio; falta confirmarlo.
-3. **Dos correos revisados el 20 de diciembre** (corrige lo que decía esta versión el 19 de diciembre).
-    - **Alerta de riesgo por inasistencia: sí está conectada.** El backend la envía cuando un estudiante llega al nivel de
-      advertencia (se acerca al límite de faltas). La piden las historias HU013 y HU026C y la cubren las pruebas automáticas
-      del backend. En el laboratorio no se vio porque las alertas de prueba se cargaron directamente en la base de datos
-      (sin pasar por el backend, que es quien envía el correo) y porque los estudiantes de prueba pasan del 20 % de faltas
-      de una sola vez, así que reciben el aviso de pérdida y no el de riesgo. No requiere cambios; queda por ver en un flujo
-      real del laboratorio.
-    - **Aviso de sesión creada manualmente, al coordinador: descartado.** Lo reemplazó la decisión DEC-065 (9 de
-      noviembre): la clase extra que crea el docente pasa a ser una solicitud que el coordinador aprueba o rechaza, y ese
-      aviso ya existe («solicitud de sesión creada», al coordinador). La plantilla vieja sigue en el servicio de correos
-      sin uso; no se borra ni se cambia código por ahora.
-4. **Actualizar el guion de pruebas manuales.** El paso CIE-ADM-01 (los códigos CIE-ADM, CIE-DOC, CIE-TRA… son los pasos
+3. **Prueba de humo antes de la presentación.** Repetir la suite de historias de usuario sobre el laboratorio actualizado
+   para dejar registro.
+4. **Ver la alerta de riesgo en el laboratorio.** El aviso de riesgo por inasistencia (cuando un estudiante se acerca al
+   límite de faltas) está conectado y probado en el código, pero en el laboratorio no ha salido: las alertas de prueba se
+   cargaron directamente en la base de datos, sin pasar por el servidor que envía el correo, y los estudiantes de prueba
+   pasan del 20 % de faltas de una vez, así que reciben el aviso de pérdida. Falta provocarlo con un caso creado desde la
+   aplicación.
+5. **Confirmar dos cosas en el laboratorio:** que los correos de festivo del 19 de diciembre llegaron al buzón de pruebas,
+   y por qué la pantalla de activación de cuenta mostró el código «VCE_006» en lugar de su texto («Su correo fue
+   verificado. Ya puede iniciar sesión.»), probablemente porque el catálogo de mensajes no estaba encendido.
+6. **Actualizar el guion de pruebas manuales.** El paso CIE-ADM-01 (los códigos CIE-ADM, CIE-DOC, CIE-TRA… son los pasos
    del guion de cierre: ADM de administrador, DOC de docente, TRA de pruebas transversales) debe aclarar que el indicador
    de decanos incluye a los que no tienen facultad asignada.
-5. **Detalles de texto**: «Tienes 1 reclamos» (falta el singular), el nombre de la universidad sin tilde en un selector, el
-   menú del estudiante sin acceso directo a «Registrar asistencia» y un botón sin nombre para lectores de pantalla.
-6. **Limpieza de datos**: la BD todavía crea un mensaje de error que el backend ya no usa (retirado en la deuda técnica
-   TD-034). No tiene efecto visible.
-7. **Mantenimiento**: la clave de SonarCloud del frontend vence alrededor del 18 de marzo de 2027.
+7. **Limpieza de datos**: la base de datos todavía crea un mensaje de error que el servidor ya no usa (retirado en la deuda
+   técnica TD-034). No tiene efecto visible.
+8. **Mantenimiento**: borrar las ramas de trabajo de los detalles del 20 de diciembre, ya integradas, y renovar la clave de
+   SonarCloud del frontend, que vence alrededor del 18 de marzo de 2027.
 
-## 6. Lo que depende de otros equipos
+## 6. Lo que quedó por fuera
+
+Cosas que se decidió no hacer ahora o que le tocan a otro equipo. Tampoco impiden la demostración.
+
+- **Nombres en MAYÚSCULAS (N-08).** Los decanos y coordinadores registrados desde la aplicación quedan en mayúsculas. Es
+  solo estético y se decidió dejarlo así.
+- **Aviso al coordinador por una clase creada a mano.** Ya no aplica: desde la decisión DEC-065 la clase extra que pide el
+  docente es una solicitud que el coordinador aprueba o rechaza, y esa solicitud tiene su propio aviso. La plantilla vieja
+  queda sin uso.
+- **Tres textos viejos en el laboratorio.** Tres mensajes de error conservan una redacción anterior en la base de datos del
+  laboratorio; no se reescribieron para no tocar una base con datos. Una instalación nueva los trae bien.
+- **Cierre masivo del semestre en las pruebas automáticas.** Se omite a propósito porque cierra el período de verdad y no
+  se puede deshacer.
+- **La página se recarga cada pocos minutos** al renovar la sesión. Es un comportamiento conocido; se menciona en la
+  presentación o se ajusta en Seguridad.
+- **Cuentas nuevas sin rol (H-03).** Una cuenta recién creada entra a Seguridad pero la aplicación responde «acceso
+  denegado» (403) hasta que alguien le asigna un rol. Lo arregla el equipo de Seguridad; mientras tanto el rol se asigna
+  a mano, como se hizo el 19 de diciembre con la cuenta de decano de prueba, que ya entra.
+- **Lo de otros equipos** (sección 7).
+
+## 7. Lo que depende de otros equipos
 
 Asistencias registra los problemas que encuentra en los componentes de otros equipos como **deuda técnica**, con un
 código **TD-xxx** (*technical debt*) en [docs/baseline/TECHNICAL_DEBT.md](../baseline/TECHNICAL_DEBT.md), en este mismo repositorio. La deuda técnica es lo
@@ -141,7 +164,7 @@ que funciona, pero conviene mejorar: no impide usar el sistema hoy, pero puede c
 producción. **Ninguna de estas deudas bloquea la demostración.** Asistencias no modifica los componentes de otros equipos:
 los rodea en su lado y reporta el problema.
 
-### 6.1 Seguridad (Security Baseline)
+### 7.1 Seguridad (Security Baseline)
 
 Componente del equipo de Seguridad que maneja el inicio de sesión (con Keycloak) y decide qué puede hacer cada usuario
 (con un servicio de permisos llamado PDP).
@@ -156,7 +179,7 @@ Componente del equipo de Seguridad que maneja el inicio de sesión (con Keycloak
 Además, en el laboratorio el inicio de sesión **no pide el código de verificación por correo**, porque esa opción está
 apagada en la configuración de Seguridad. Ese flujo lo habilita y lo prueba el equipo de Seguridad.
 
-### 6.2 Catálogo de Parámetros
+### 7.2 Catálogo de Parámetros
 
 Componente que guarda los valores configurables del sistema (por ejemplo, cuántas faltas puede tener un estudiante) para
 cambiarlos sin tocar el código.
@@ -168,7 +191,7 @@ cambiarlos sin tocar el código.
 | TD-127 | Al actualizar a la versión 0.1.17, los datos creados con la versión anterior quedaron apuntando a identificadores que ya no existen | La configuración parece intacta pero las consultas salen vacías. En el laboratorio se corrigió a mano | Equipo de Parámetros: migración de datos o nota de actualización |
 | TD-128 | Al arrancar el Catálogo se levantan también sus herramientas de monitoreo, aunque no se necesiten | Consume memoria del laboratorio. Asistencias lo evita en su configuración | Equipo de Parámetros |
 
-### 6.3 MessageUcoLab (catálogo de mensajes)
+### 7.3 MessageUcoLab (catálogo de mensajes)
 
 Componente que guarda los textos que muestra la aplicación (mensajes de error, confirmaciones, etiquetas) para cambiarlos
 sin tocar el código. Asistencias ya tiene preparados sus 781 textos para cargarlos en él.
@@ -179,7 +202,7 @@ sin tocar el código. Asistencias ya tiene preparados sus 781 textos para cargar
 | TD-089 | El gateway de MessageUcoLab (la puerta de entrada de sus peticiones) se degrada tras unas cuatro horas y deja de aceptar conexiones | Mensajes y parámetros dejan de responder sin un error claro; reiniciarlo lo resuelve | Equipo de MessageUcoLab: revisar su consumo y agregar un chequeo de salud |
 | TD-092 | La pantalla de administración de mensajes y el backend pueden quedar apuntando a dos aplicaciones distintas dentro de MessageUcoLab | El administrador podría editar textos que la aplicación no lee | Compartido: una sola aplicación «Asistencias UCO» por ambiente y que la pantalla use los mismos identificadores que el backend |
 
-## 7. Glosario
+## 8. Glosario
 
 | Término | Significado |
 | --- | --- |

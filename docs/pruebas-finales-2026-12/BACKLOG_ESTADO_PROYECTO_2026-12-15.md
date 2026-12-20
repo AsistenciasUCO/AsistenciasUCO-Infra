@@ -1,8 +1,8 @@
-# Backlog del estado del proyecto — pruebas finales de punta a punta (2026-12-15, actualizado el 2026-12-18 y el 2026-12-20)
+# Backlog del proyecto Asistencias UCO: estado general, pendientes y lo que quedó por fuera (al 2026-12-20)
 
 > **Sobre esta copia.** El backlog se lleva en la carpeta de trabajo que reúne los cuatro repositorios; esta es su copia
-> publicada en Infra para revisarla desde GitHub (copiada el 2026-12-20). Los números de PR de cada capa son de su propio
-> repositorio, y las rutas como `GestioAsistenciaDB/...` son carpetas locales de esos repositorios:
+> publicada en Infra para revisarla desde GitHub (actualizada el 2026-12-20). Los números de PR de cada capa son de su
+> propio repositorio, y las rutas como `GestioAsistenciaDB/...` son carpetas locales de esos repositorios:
 >
 > | Capa (carpeta local) | Repositorio de los PR |
 > | --- | --- |
@@ -15,13 +15,79 @@
 > laboratorio se nombran por su rol.
 
 
-## 0. Actualización del 2026-12-20 (estado vigente)
+## 0. Estado general al 2026-12-20
 
-Revisión del 2026-12-20 sobre los repos locales, GitHub y las pruebas del 19-dic. Manda sobre la del 18-dic (más abajo),
-que se conserva como registro. Versión explicada para quien no conoce el proyecto:
-[ESTADO_PROYECTO_2026-12-19_EXPLICADO.md](ESTADO_PROYECTO_2026-12-19_EXPLICADO.md), en esta misma carpeta.
+Esta sección es el estado vigente del proyecto: qué está hecho, qué falta y qué quedó por fuera. Las secciones siguientes
+son el registro de cómo se llegó aquí (20-dic, 18-dic y pruebas finales del 15-dic) y no se reescriben. Versión explicada
+para quien no conoce el proyecto: [ESTADO_PROYECTO_2026-12-19_EXPLICADO.md](ESTADO_PROYECTO_2026-12-19_EXPLICADO.md).
 
-| Tema | Estado al 20-dic |
+**Versiones al 20-dic** (`develop` de cada repositorio; el laboratorio corre estas mismas):
+
+| Capa | `develop` | En el laboratorio |
+| --- | --- | --- |
+| BD | `5f0b4ce` (incluye la migración 150) | Migración 150 aplicada; registro de migraciones 143 registradas, 0 pendientes |
+| Backend | `a759240` | Imagen `asistencias-backend:develop` (`a759240a`) |
+| Frontend | `02766d4` | Imagen `asistencias-frontend:02766d4`, desplegada el 20-dic |
+| Infra | `87456e5` | Esta publicación del backlog va en el PR #109, sin mezclar |
+
+### 0.1 Hecho
+
+- **Pruebas finales de punta a punta (15 al 19-dic):** los cinco roles, la toma de asistencia por QR y por PIN y los
+  correos del sistema funcionan. Los hallazgos N-01 a N-13 están corregidos y mezclados, o decididos (N-08). Sin errores
+  críticos abiertos.
+- **Suite E2E de HU:** 91 PASS · 0 FAIL · 1 SKIP el 19-dic, con registro (el SKIP es el cierre masivo, omitido por diseño).
+- **CI de `develop` en verde** en los cuatro repositorios.
+- **Correos:** los de festivo (`FESTIVO_CLASES_CANCELADAS_DOCENTE` y `_ESTUDIANTE`) comprobados con flujo real el 19-dic.
+  `ALERTA_RIESGO_INASISTENCIA` está conectada en el backend (HU013 y HU026C; prueba `AlertaInasistenciaUseCasesTest`).
+- **Cuenta de decano de prueba:** activada el 19-dic; entra con el rol DECANO asignado a mano (ver H-03 en 0.3).
+- **Cosméticos (20-dic), mezclados con CI en verde:**
+  - BD #210 (`5f0b4ce`): la institución semilla se llama «Universidad Católica de Oriente» (semilla 11 y migración 150).
+  - Frontend #221 (`02766d4`): «Tienes 1 reclamo de asistencia pendiente» en singular y entrada «Registrar Asistencia» en
+    el menú del estudiante. «Guardar Facultad» ya tenía nombre accesible; queda una E2E que lo vigila.
+- **Laboratorio al día (20-dic):** respaldo de la BD antes de migrar, migración 150 aplicada (registro de migraciones
+  reconstruido sin re-ejecutar nada: las 142 anteriores registradas como línea base) y frontend `02766d4` desplegado.
+- **Backlog publicado en Infra:** PR #109 con este documento y su versión explicada.
+
+### 0.2 Falta
+
+1. **Mezclar el PR #109 de Infra** (este documento) cuando el equipo dé el visto bueno.
+2. **Fecha de la presentación:** el período 2026-2 termina el **30-dic**. Si la presentación es después, extenderlo con
+   el mismo arreglo de N-01.
+3. **Prueba de humo antes de la presentación:** repetir `test_all_hus.ps1` sobre el laboratorio actual (BD con la
+   migración 150 y frontend `02766d4`) para dejar registro.
+4. **Alerta de riesgo:** verla salir en un flujo real del laboratorio (un estudiante que quede entre el umbral de
+   advertencia y el 20 %, creado por la aplicación y no por SQL).
+5. **Correos de festivo:** confirmar su llegada en el buzón de pruebas.
+6. **Pantalla de activación:** mostró el código `VCE_006` en lugar de su texto; confirmar si es el catálogo de mensajes
+   apagado o un texto faltante.
+7. **Guion de pruebas manuales:** CIE-ADM-01 debe decir que el indicador de decanos incluye a los que no tienen facultad
+   (H-59).
+8. **Deuda de BD:** el seed 63 todavía siembra `ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA`, retirada del backend en TD-034.
+9. **Ramas ya mezcladas:** borrar las remotas `fix/cosmeticos-institucion-con-tilde` (BD) y
+   `fix/cosmeticos-estudiante-reclamos-a11y` (Frontend); las hace Sergio a mano.
+10. **Mantenimiento:** el token de SonarCloud del frontend vence alrededor del 2027-03-18.
+
+### 0.3 Lo que quedó por fuera
+
+Decidido no hacerlo ahora, o le corresponde a otro equipo. Nada de esto impide la demostración.
+
+| Tema | Por qué quedó por fuera |
+| --- | --- |
+| N-08: nombres de decanos y coordinadores en MAYÚSCULAS | Decisión de Sergio (17-dic): queda solo como reporte. |
+| `SESION_MANUAL_CREADA_COORDINADOR` | Descartada por DEC-065: la sesión extra del docente es una solicitud que aprueba el coordinador y tiene su propio aviso. La plantilla y su código se dejan sin uso; retirarlos sería un cambio aparte. |
+| Textos viejos de las migraciones 62 y 70 en el laboratorio | Tres mensajes (`ARC_003`, `ERR_CORRELACION_REQUERIDA`, `MQR_008`) siguen con la redacción anterior en la BD del laboratorio; no se reaplicaron esas migraciones para no tocar una base con datos. Una BD nueva los trae bien. |
+| Cierre masivo del semestre (HU170, HU171, HU174) en la suite E2E | Se omite a propósito: cierra el período de verdad y no se puede deshacer. |
+| Recarga de la página cada ~5 min por la renovación del token | Diseño conocido (F-03/H-72); se menciona en la presentación o se alarga el token en Seguridad. |
+| H-03: cuentas nuevas sin rol en el servicio de permisos (403) | Lo arregla el equipo de Seguridad; Asistencias no lo parcha. Mientras tanto, el rol se asigna a mano. |
+| Código de verificación por correo al iniciar sesión | Apagado en el laboratorio; lo habilita y prueba el equipo de Seguridad. |
+| Deuda técnica de otros equipos | Seguridad: TD-086, TD-124, TD-129. Catálogo de Parámetros: TD-088, TD-091, TD-127, TD-128. MessageUcoLab: TD-056, TD-089, TD-092 (ver §6). |
+
+## 0.4 Registro del 2026-12-20
+
+Registro de lo revisado y hecho el 2026-12-20 (el estado vigente es el de 0.1 a 0.3). La tabla es la revisión de la
+mañana, antes de mezclar los cosméticos.
+
+| Tema | Estado al 20-dic (mañana) |
 | --- | --- |
 | Versiones | Sin cambios desde el 18-dic: los 4 repos en `develop`, BD `7ef27c3`, Backend `a759240`, Frontend `643c5cd`, Infra `87456e5`. |
 | Suite E2E de HU | **91 PASS · 0 FAIL · 1 SKIP** el 19-dic (19:50–19:53, hora de Colombia), con registro en `RESULTADO_TEST_ALL_HUS_2026-12-19.log` (archivo local del laboratorio, no publicado). |
@@ -31,7 +97,7 @@ que se conserva como registro. Versión explicada para quien no conoce el proyec
 | `SESION_MANUAL_CREADA_COORDINADOR` | **Descartada por DEC-065** (2026-11-09): la sesión extraordinaria del docente pasa a solicitud con aval del coordinador, que ya tiene su aviso `SESION_SOLICITUD_CREADA_COORDINADOR`. Coordinador y administrador no pueden crear sesiones (403), así que esta plantilla no tiene flujo. Se deja la plantilla y el código como están; retirarlos sería un cambio aparte (servicio de Notificaciones y backend), no hace falta para la demo. |
 | H-03 y decano de prueba | La cuenta de decano de prueba se activó el 19-dic (correo reenviado a las 20:06). Entraba con 403 por H-03 (cuenta nueva sin rol en el PDP); se le asignó el rol DECANO a mano desde «Seguridad UCO» y **ya entra** (panel sin facultad asignada). H-03 **sigue abierto en Seguridad**: se habló con su equipo y quedaron de arreglarlo; Asistencias no lo parcha. La pantalla de activación mostró `VCE_006` en lugar de su texto (probable catálogo de mensajes apagado): falta confirmarlo. |
 
-**Sigue pendiente (20-dic)**
+**Pendientes anotados durante el 20-dic** (la lista vigente es 0.2)
 
 1. El período 2026-2 termina el **30-dic**: si la presentación es después, extenderlo otra vez (mismo arreglo de N-01).
 2. Ver en un flujo real del laboratorio la alerta de riesgo (un estudiante que quede entre el umbral de advertencia y el 20 %, creado por la app y no por SQL).
@@ -56,7 +122,7 @@ Cobertura de correos al 20-dic: de los 4 tipos sin flujo real del 15-dic, los 2 
 de riesgo está conectada pero sin verse en el laboratorio y `SESION_MANUAL_CREADA_COORDINADOR` queda descartada (27 tipos
 vigentes de 28 plantillas).
 
-## 0.1 Actualización del 2026-12-18
+## 0.5 Registro del 2026-12-18
 
 Cada dato de esta sección se comprobó el 2026-12-18 contra GitHub y los repositorios. Lo que no tiene registro verificable
 se marca como tal. Las secciones 1 a 7 conservan el estado del 15-dic con anotaciones **[18-dic]** donde cambió.
@@ -219,7 +285,7 @@ semilla `schema/seed/13_academico_asignaturas.sql`.
 
 ## 7. Pendiente de cerrar
 
-Estado al 18-dic y al 20-dic entre corchetes; la lista vigente de pendientes está en §0.
+Estado al 18-dic y al 20-dic entre corchetes; la lista vigente de pendientes está en §0.2.
 
 1. **N-01** **[18-dic: resuelto, BD #209; período 2026-2 hasta el 30-dic y CI de BD en verde]**: decidir la extensión del período y recargar los datos. Desde el 16-dic también afecta la **CI de BD**: la semilla `schema/seed/13_academico_asignaturas.sql` fija el fin de 2026-2 el 2026-12-15 y `test_group_capacity_decoupling` falla (ver §5.1).
 2. **[18-dic: hecho, Backend #227, Infra #107 y Frontend #217 mezclados]** Publicar las ramas y abrir sus PR (sin mezclar): backend `fix/notificaciones-smtp-fallo-remitente`, Infra `fix/e2e-sse-omitir-sin-fixture` y Frontend `fix/admin-decanos-fila-tras-estado` (N-09 a N-12, 3 commits; pruebas unitarias en verde, falta `npm run verify` completo y desplegar la imagen en el laboratorio para verlo en pantalla).
