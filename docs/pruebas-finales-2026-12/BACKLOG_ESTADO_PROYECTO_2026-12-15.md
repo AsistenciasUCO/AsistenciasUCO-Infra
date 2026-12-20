@@ -18,8 +18,8 @@
 ## 0. Actualización del 2026-12-20 (estado vigente)
 
 Revisión del 2026-12-20 sobre los repos locales, GitHub y las pruebas del 19-dic. Manda sobre la del 18-dic (más abajo),
-que se conserva como registro. La versión explicada para quien no conoce el proyecto
-(`ESTADO_PROYECTO_2026-12-19_EXPLICADO.md`, con su PDF) se comparte aparte; no está en este repositorio.
+que se conserva como registro. Versión explicada para quien no conoce el proyecto:
+[ESTADO_PROYECTO_2026-12-19_EXPLICADO.md](ESTADO_PROYECTO_2026-12-19_EXPLICADO.md), en esta misma carpeta.
 
 | Tema | Estado al 20-dic |
 | --- | --- |
@@ -29,7 +29,7 @@ que se conserva como registro. La versión explicada para quien no conoce el pro
 | Correos de festivo | `FESTIVO_CLASES_CANCELADAS_DOCENTE` y `_ESTUDIANTE` comprobados con flujo real el 19-dic (reabrir una clase del 25-dic y recargar festivos: 3 correos entregados al buzón de pruebas). Falta mirar su llegada en el buzón. |
 | `ALERTA_RIESGO_INASISTENCIA` | **Conectada, no es defecto.** `TipoAlertaInasistencia` nivel ADVERTENCIA usa esa plantilla y `AvisoAlertasInasistenciaService` la envía; la piden HU013 y HU026C y la cubre `AlertaInasistenciaUseCasesTest`. En el laboratorio no salió porque las alertas de prueba se cargaron por SQL (sin backend) y los estudiantes de prueba pasan del 20 % de una vez (sale la de pérdida). Corrige lo anotado el 19-dic («ningún flujo la envía»). |
 | `SESION_MANUAL_CREADA_COORDINADOR` | **Descartada por DEC-065** (2026-11-09): la sesión extraordinaria del docente pasa a solicitud con aval del coordinador, que ya tiene su aviso `SESION_SOLICITUD_CREADA_COORDINADOR`. Coordinador y administrador no pueden crear sesiones (403), así que esta plantilla no tiene flujo. Se deja la plantilla y el código como están; retirarlos sería un cambio aparte (servicio de Notificaciones y backend), no hace falta para la demo. |
-| H-03 y decano de prueba | «Prueba Final Decano» activado el 19-dic (correo reenviado a las 20:06). Entraba con 403 por H-03 (cuenta nueva sin rol en el PDP); se le asignó el rol DECANO a mano desde «Seguridad UCO» y **ya entra** (panel sin facultad asignada). H-03 **sigue abierto en Seguridad**: se habló con su equipo y quedaron de arreglarlo; Asistencias no lo parcha. La pantalla de activación mostró `VCE_006` en lugar de su texto (probable catálogo de mensajes apagado): falta confirmarlo. |
+| H-03 y decano de prueba | La cuenta de decano de prueba se activó el 19-dic (correo reenviado a las 20:06). Entraba con 403 por H-03 (cuenta nueva sin rol en el PDP); se le asignó el rol DECANO a mano desde «Seguridad UCO» y **ya entra** (panel sin facultad asignada). H-03 **sigue abierto en Seguridad**: se habló con su equipo y quedaron de arreglarlo; Asistencias no lo parcha. La pantalla de activación mostró `VCE_006` en lugar de su texto (probable catálogo de mensajes apagado): falta confirmarlo. |
 
 **Sigue pendiente (20-dic)**
 
@@ -98,7 +98,7 @@ se marca como tal. Las secciones 1 a 7 conservan el estado del 15-dic con anotac
 1. Visto bueno y mezcla del Frontend #218 (Dependabot). **[20-dic: mezclado el 19-dic]**
 2. Repetir `test_all_hus.ps1` en la prueba de humo, para dejar registro del 91/0/1. **[20-dic: hecho el 19-dic, con log]**
 3. El período 2026-2 termina el **30-dic**: si la presentación es después, hay que extenderlo otra vez (mismo arreglo de N-01).
-4. Activación del decano «Prueba Final Decano» con el enlace del buzón de pruebas (CIE-TRA): sin evidencia de que se haya hecho. **[20-dic: hecho el 19-dic; entra tras asignarle el rol a mano por H-03]**
+4. Activación de la cuenta de decano de prueba con el enlace del buzón de pruebas (CIE-TRA): sin evidencia de que se haya hecho. **[20-dic: hecho el 19-dic; entra tras asignarle el rol a mano por H-03]**
 5. Cobertura de correos: los 4 tipos sin flujo real comprobado (§4) siguen sin comprobar. **[20-dic: ver §0]**
 6. Guion: CIE-ADM-01 sigue sin mencionar los decanos sin facultad (H-59).
 7. Cosméticos abiertos: «Tienes N reclamos» sin singular, la institución sin tilde («Universidad Catolica de Oriente», viene de la semilla), el estudiante sin acceso directo a «Registrar asistencia» y el nombre accesible de «Guardar Facultad» (sin volver a verificar).
@@ -223,7 +223,7 @@ Estado al 18-dic y al 20-dic entre corchetes; la lista vigente de pendientes est
 
 1. **N-01** **[18-dic: resuelto, BD #209; período 2026-2 hasta el 30-dic y CI de BD en verde]**: decidir la extensión del período y recargar los datos. Desde el 16-dic también afecta la **CI de BD**: la semilla `schema/seed/13_academico_asignaturas.sql` fija el fin de 2026-2 el 2026-12-15 y `test_group_capacity_decoupling` falla (ver §5.1).
 2. **[18-dic: hecho, Backend #227, Infra #107 y Frontend #217 mezclados]** Publicar las ramas y abrir sus PR (sin mezclar): backend `fix/notificaciones-smtp-fallo-remitente`, Infra `fix/e2e-sse-omitir-sin-fixture` y Frontend `fix/admin-decanos-fila-tras-estado` (N-09 a N-12, 3 commits; pruebas unitarias en verde, falta `npm run verify` completo y desplegar la imagen en el laboratorio para verlo en pantalla).
-3. **[18-dic: sigue pendiente, sin evidencia] [20-dic: hecho el 19-dic; rol DECANO asignado a mano por H-03]** Con el enlace de activación del buzón de pruebas: terminar la activación del decano «Prueba Final Decano» (definir contraseña → iniciar sesión) y la verificación de correo (CIE-TRA). En el recorrido se desactivó y se volvió a activar: está **Activo**.
+3. **[18-dic: sigue pendiente, sin evidencia] [20-dic: hecho el 19-dic; rol DECANO asignado a mano por H-03]** Con el enlace de activación del buzón de pruebas: terminar la activación de la cuenta de decano de prueba (definir contraseña → iniciar sesión) y la verificación de correo (CIE-TRA). En el recorrido se desactivó y se volvió a activar: está **Activo**.
 4. **[18-dic: hecho, Infra #105 y #106 mezclados]** Mezclar Infra #105 y #106 (los mezcla el responsable).
 5. **[18-dic: 91 · 0 · 1 reportado; se repite en la prueba de humo para dejar registro]** Volver a correr `test_all_hus.ps1 -RequiereSoportes` después de N-01: se espera volver a 91 PASS.
 6. **[18-dic: hecho, BD #209, Backend #226 y Frontend #217 mezclados]** Publicar y abrir PR (sin mezclar, con autorización de Sergio) de las ramas del 2026-12-16: BD `fix/revisiones-documento-estudiante`, Backend `fix/pruebas-finales-n07-n13`, Frontend `fix/pruebas-finales-detalles-ui` (incluye N-09 a N-12). Orden: BD → Backend → Frontend.
