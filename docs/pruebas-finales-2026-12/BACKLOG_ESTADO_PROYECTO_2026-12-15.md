@@ -1,4 +1,8 @@
-# Backlog del proyecto Asistencias UCO: estado general, pendientes y lo que quedó por fuera (al 2026-12-20)
+# Registro de las pruebas finales de Asistencias UCO (15 al 20-dic de 2026)
+
+> **Ya no es el backlog.** Desde el 2026-12-21 el backlog del producto está en
+> [BACKLOG_PRODUCTO_2026-12-21.md](BACKLOG_PRODUCTO_2026-12-21.md). Este archivo queda como registro de las pruebas
+> finales y de su seguimiento; sus listas de pendientes (0.2, 0.4, 0.5 y 7) no se mantienen.
 
 > **Sobre esta copia.** El backlog se lleva en la carpeta de trabajo que reúne los cuatro repositorios; esta es su copia
 > publicada en Infra para revisarla desde GitHub (actualizada el 2026-12-20). Los números de PR de cada capa son de su

@@ -3,7 +3,8 @@
 Versión explicativa del backlog del proyecto, escrita para quien no conoce el proyecto. Cuenta qué está hecho, qué falta y
 qué quedó por fuera al 20 de diciembre; las pruebas descritas son las del 15 al 19 de diciembre. Cada código se explica la
 primera vez que aparece y se resume en el glosario del final. La fuente técnica es
-[BACKLOG_ESTADO_PROYECTO_2026-12-15.md](BACKLOG_ESTADO_PROYECTO_2026-12-15.md), en esta misma carpeta (su sección 0 es el estado vigente).
+[BACKLOG_ESTADO_PROYECTO_2026-12-15.md](BACKLOG_ESTADO_PROYECTO_2026-12-15.md), en esta misma carpeta. El backlog
+vigente, desde el 21 de diciembre, es [BACKLOG_PRODUCTO_2026-12-21.md](BACKLOG_PRODUCTO_2026-12-21.md).
 
 ## 1. En pocas palabras
 
