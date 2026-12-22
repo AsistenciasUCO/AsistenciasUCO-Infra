@@ -1,10 +1,11 @@
 <#
 .SYNOPSIS
-    Switch del catalogo de mensajes del Backend: Azure App Configuration (actual) <-> MessageUcoLab (equipo de mensajeria).
+    Switch del catalogo de mensajes del Backend: BD (predeterminado), Azure App Configuration o MessageUcoLab (equipo de mensajeria).
 
 .DESCRIPTION
     Actualiza GestioAsistenciaBackend\.env:
-    - Modo 'azure'         : APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER=azure (predeterminado del backend).
+    - Modo 'sqlserver'     : APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER=sqlserver (predeterminado del backend: textos de la BD).
+    - Modo 'azure'         : APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER=azure (exige AZURE_APPCONFIG_ENDPOINT).
     - Modo 'messageucolab' : APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER=messageucolab + MESSAGEUCOLAB_URL y MESSAGEUCOLAB_CLIENT_ID
                              (INT-003, MessageUcoLab 0.3.0: identidad de servicio con rol MESSAGE_CONSUMER creada en la
                              consola de Seguridad y asociada al ambiente en MessageUcoLab). El secreto MESSAGEUCOLAB_CLIENT_SECRET
@@ -14,7 +15,7 @@
     El switch es estructural (arranque): reinicia el Backend despues de cambiarlo.
 
 .PARAMETER Mode
-    azure | messageucolab | status
+    sqlserver | azure | messageucolab | status
 
 .PARAMETER ClientId
     Client ID de la identidad de servicio (empieza por svc-; solo modo messageucolab; obligatorio la primera vez).
@@ -23,25 +24,25 @@
     URL base de MessageUcoLab (gateway Kong). Predeterminado http://localhost:8000.
 
 .PARAMETER Fallback
-    azure (predeterminado) | sqlserver (texto de la BD) | none (se ve el codigo).
+    sqlserver (predeterminado: texto de la BD) | azure | none (se ve el codigo).
 
 .EXAMPLE
     .\switch-message-catalog.ps1 -Mode status
     .\switch-message-catalog.ps1 -Mode messageucolab -ClientId svc-...-asistencias-dev
-    .\switch-message-catalog.ps1 -Mode azure
+    .\switch-message-catalog.ps1 -Mode sqlserver
 #>
 
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('azure', 'messageucolab', 'status')]
+    [ValidateSet('sqlserver', 'azure', 'messageucolab', 'status')]
     [string]$Mode = 'status',
 
     [string]$ClientId,
     [string]$Url = 'http://localhost:8000',
 
-    [ValidateSet('azure', 'sqlserver', 'none')]
-    [string]$Fallback = 'azure'
+    [ValidateSet('sqlserver', 'azure', 'none')]
+    [string]$Fallback = 'sqlserver'
 )
 
 Set-StrictMode -Version Latest
@@ -74,7 +75,7 @@ function Set-EnvValue([string]$content, [string]$name, [string]$value) {
 
 $content = Get-Content $backendEnv -Raw
 $current = Get-EnvValue $content 'APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER'
-if ([string]::IsNullOrWhiteSpace($current)) { $current = 'azure (predeterminado)' }
+if ([string]::IsNullOrWhiteSpace($current)) { $current = 'sqlserver (predeterminado)' }
 
 if ($Mode -eq 'status') {
     Write-Host "`n==============================================================================" -ForegroundColor Cyan
@@ -97,10 +98,10 @@ Write-Host "====================================================================
 Write-Host " APLICANDO SWITCH DEL CATALOGO DE MENSAJES -> MODO: $($Mode.ToUpper())" -ForegroundColor Cyan
 Write-Host "==============================================================================" -ForegroundColor Cyan
 
-if ($Mode -eq 'azure') {
-    $content = Set-EnvValue $content 'APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER' 'azure'
+if ($Mode -in 'sqlserver', 'azure') {
+    $content = Set-EnvValue $content 'APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER' $Mode
     Write-EnvFile $backendEnv $content
-    Write-Host "  -> Backend .env: provider=azure. Las variables MESSAGEUCOLAB_* se conservan sin efecto." -ForegroundColor Green
+    Write-Host "  -> Backend .env: provider=$Mode. Las variables MESSAGEUCOLAB_* se conservan sin efecto." -ForegroundColor Green
 } else {
     $cliente = if ($ClientId) { $ClientId.Trim() } else { Get-EnvValue $content 'MESSAGEUCOLAB_CLIENT_ID' }
     if ($cliente -notmatch '^svc-[A-Za-z0-9_-]+$') {
