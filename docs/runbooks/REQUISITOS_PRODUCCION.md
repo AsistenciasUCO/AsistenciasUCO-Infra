@@ -41,7 +41,7 @@ last-reviewed: 2026-12-10
 - [x] **Perfiles `dev` y `local` de Spring prohibidos** junto a `prod` (`SPRING_PROFILES_ACTIVE=prod`; el arranque falla si están activos) (TD-108).
 - [ ] **Secretos en Key Vault** (`SecretVaultPort`) sin valores por defecto ni `.env` con credenciales; el perfil `prod` exige los obligatorios, incluida `VERIFICACION_CORREO_CLAVE_ENLACE` de 32 caracteres o más (TD-126). Que ninguno caiga a variable de entorno se comprueba en DESP-02 (TD-027).
 - [ ] **Azure App Configuration y Key Vault reales** certificados con evidencia sanitizada; en el laboratorio no se usan (DESP-02; TD-027, TD-054, TD-092).
-- [ ] **`MESSAGEUCOLAB_FALLBACK`** definido a propósito (`none` o `azure`) y una sola aplicación "Asistencias UCO" por ambiente en MessageUcoLab (TD-092).
+- [ ] **`MESSAGEUCOLAB_FALLBACK`** definido a propósito (`sqlserver` o `azure`; con `none` el usuario ve códigos como `VCE_006`) y una sola aplicación "Asistencias UCO" por ambiente en MessageUcoLab (TD-092).
 - [ ] **Rotación de credenciales** de SQL, MinIO, identidades de servicio y secretos del PDP, con procedimiento y responsable (TD-099, TD-101).
 - [ ] **Gates remotos de CI** (ruleset y checks requeridos) con evidencia (TD-023).
 

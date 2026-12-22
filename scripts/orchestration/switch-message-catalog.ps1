@@ -23,7 +23,7 @@
     URL base de MessageUcoLab (gateway Kong). Predeterminado http://localhost:8000.
 
 .PARAMETER Fallback
-    azure (predeterminado) | none.
+    azure (predeterminado) | sqlserver (texto de la BD) | none (se ve el codigo).
 
 .EXAMPLE
     .\switch-message-catalog.ps1 -Mode status
@@ -40,7 +40,7 @@ param(
     [string]$ClientId,
     [string]$Url = 'http://localhost:8000',
 
-    [ValidateSet('azure', 'none')]
+    [ValidateSet('azure', 'sqlserver', 'none')]
     [string]$Fallback = 'azure'
 )
 
