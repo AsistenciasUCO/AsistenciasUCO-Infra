@@ -290,6 +290,8 @@ function New-ConfiguracionApp([string[]]$secciones) {
         $b['MESSAGEUCOLAB_URL'] = 'http://ext-mensajes-kong:8000'
         $b['MESSAGEUCOLAB_TOKEN_URI'] = "$kcLoopback/realms/security-baseline/protocol/openid-connect/token"
         $b['MESSAGEUCOLAB_PULSAR_URL'] = 'pulsar://pulsar:6650'
+        # B-01: si MessageUcoLab no responde o no tiene el codigo, el Backend usa el texto de la BD (sin esto se ve el codigo).
+        $b['MESSAGEUCOLAB_FALLBACK'] = 'sqlserver'
     } else {
         $b['APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER'] = 'sqlserver'
         $b['MESSAGEUCOLAB_EVENTS_ENABLED'] = 'false'

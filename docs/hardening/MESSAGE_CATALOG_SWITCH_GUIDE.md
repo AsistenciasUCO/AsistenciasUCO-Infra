@@ -70,7 +70,7 @@ Después de cualquier cambio **reinicia el Backend** (el provider se elige al co
 | `MESSAGEUCOLAB_RECONCILE_ON_STARTUP` | `true` | Al arrancar copia en la BD todos los textos vigentes (cubre avisos perdidos) |
 | `MESSAGEUCOLAB_TIMEOUT` | `3s` | Espera máxima por mensaje (el puerto es síncrono) |
 | `MESSAGEUCOLAB_CACHE_TTL` | `5m` | Caché local de aciertos; `0` la desactiva. El gateway limita a 120 peticiones/min por IP |
-| `MESSAGEUCOLAB_FALLBACK` | `azure` | Contingencia si MessageUcoLab falla o no tiene el código: `azure` \| `none` |
+| `MESSAGEUCOLAB_FALLBACK` | `azure` | Contingencia si MessageUcoLab falla o no tiene el código: `azure` \| `sqlserver` (texto de `dbo.CatalogoMensajeUsuario`; lo usa el laboratorio) \| `none` (se ve el código) |
 | `MESSAGEUCOLAB_CODE_PREFIX` | `MSG_` | Prefijo que MessageUcoLab antepone a todo código |
 | `app.providers.messageucolab.code-aliases."[<CODIGO>]"` | 27 alias `ERR###`/`SUC###` ya declarados en `application.yml` | Alias corto (≤10) para los códigos canónicos más largos; ver §7 |
 
@@ -91,7 +91,7 @@ MessageReader.getDetails("MSG_VAL001").block(3s)  → GET /messageucolab/v1/mess
    │  200 con content           → se entrega el content (el title no tiene equivalente en el puerto)
    │  404 / vacío / 4xx / 5xx / timeout / transporte
    ▼
-Contingencia (Azure App Configuration) → si tampoco existe → Optional.empty() / código crudo
+Contingencia (`MESSAGEUCOLAB_FALLBACK`: Azure App Configuration o la BD) → si tampoco existe → Optional.empty() / código crudo
 ```
 
 * `getTechnicalMessage` siempre se delega a la contingencia (ver hallazgo H-04).
