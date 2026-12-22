@@ -158,7 +158,7 @@ function Show-Help {
     Write-Host "  messages-down    Detiene MessageUcoLab (conserva volumenes; nunca down -v)." -ForegroundColor White
     Write-Host "  messages-status  Contenedores y salud de MessageUcoLab (http://localhost:8000)." -ForegroundColor White
     Write-Host "  messages-ui      Levanta MessageUcoLab y lanza su pantalla (puerto 5174)." -ForegroundColor White
-    Write-Host "  messages-switch  Alterna el catalogo de mensajes del Backend entre Azure y MessageUcoLab." -ForegroundColor White
+    Write-Host "  messages-switch  Elige el catalogo de mensajes del Backend: BD (predeterminado), Azure o MessageUcoLab." -ForegroundColor White
     Write-Host "                   Opciones: -Mode azure | messageucolab | status [-ClientId <svc-...>]" -ForegroundColor Gray
     Write-Host ""
     Write-Host "6. CALIDAD, GOBERNANZA Y SEGURIDAD (DEVSECOPS):" -ForegroundColor Yellow

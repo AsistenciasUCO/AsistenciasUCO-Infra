@@ -313,10 +313,11 @@ APP_ADAPTERS_REALTIME_PROVIDER=local-sse
 APP_ADAPTERS_AUDIT_PROVIDER=logging
 
 # SEC-12 (VAL-oleada3-baul-secretos): el backend ya no trae los recursos Azure por defecto. Estas lineas mantienen el
-# uso de Key Vault y App Configuration de desarrollo; sin ellas, el perfil dev usa local_env y catalogos en SQL Server.
+# uso de Key Vault de desarrollo; sin ellas, el perfil dev usa local_env.
+# PB-02: parametros y mensajes se leen de la BD, la misma que leen los SP. Azure y los componentes externos, solo a proposito.
 APP_ADAPTERS_VAULT_PROVIDER=azure_keyvault
-APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER=azure_appconfig
-APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER=azure
+APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER=sqlserver
+APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER=sqlserver
 AZURE_KEYVAULT_ENDPOINT=https://kv-asist-dev-21245.vault.azure.net/
 AZURE_APPCONFIG_ENDPOINT=https://appcs-asist-dev-29183.azconfig.io
 # En local los secretos de ejecucion siguen en este .env (no en el baul de desarrollo): true los leeria del baul al arrancar.

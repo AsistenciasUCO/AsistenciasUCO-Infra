@@ -1,4 +1,4 @@
-# Guía Operativa: Switch del Catálogo de Mensajes (Azure App Configuration vs MessageUcoLab)
+# Guía Operativa: Switch del Catálogo de Mensajes (BD, Azure App Configuration o MessageUcoLab)
 
 > **Ámbito:** Infraestructura Transversal y Backend Spring Boot  
 > **Ecosistema:** Sistema de Gestión de Asistencia UCO  
@@ -16,9 +16,9 @@ controladores (patrón *Composition Root* de [`adapter-composition-standard.md`]
 
 | Provider (`app.adapters.message-catalog.provider`) | Qué es | Estado |
 | :--- | :--- | :--- |
-| `azure` | Azure App Configuration (`messages:user:<CODIGO>`, label `es`) con caché Caffeine 30 min | **Predeterminado / ACTIVO** |
+| `azure` | Azure App Configuration (`messages:user:<CODIGO>`, label `es`) con caché Caffeine 30 min; exige `AZURE_APPCONFIG_ENDPOINT` | Alterno (switch) |
 | `messageucolab` | Componente MessageUcoLab del equipo de mensajería, vía `messageucolab-spring-boot-starter` | **Alterno (switch)** |
-| `sqlserver` | `MessageCatalogJpaRepository` (tablas `CatalogoMensajeUsuario/Tecnico`) | Legacy / pruebas de integración |
+| `sqlserver` | `MessageCatalogJpaRepository` (tablas `CatalogoMensajeUsuario/Tecnico`); caché de 60 s. Es la misma BD que leen los SP | **Predeterminado** |
 
 > El componente MessageUcoLab es propiedad de otro equipo (`Complementos/CatalogoMensajes`). **No se modifica**:
 > los hallazgos se documentan en [`FINDINGS_FOR_MESSAGES_TEAM.md`](../work-items/backend/MSG-001-messageucolab-catalog-switch/FINDINGS_FOR_MESSAGES_TEAM.md).
@@ -32,10 +32,12 @@ controladores (patrón *Composition Root* de [`adapter-composition-standard.md`]
 .\AsistenciasUCO-Infra\infra.ps1 messages-switch -Mode status
 ```
 
-### B. Volver a Azure (predeterminado)
+### B. Volver a la BD (predeterminado)
 ```powershell
-.\AsistenciasUCO-Infra\infra.ps1 messages-switch -Mode azure
+.\AsistenciasUCO-Infra\infra.ps1 messages-switch -Mode sqlserver
 ```
+
+Para Azure App Configuration: `-Mode azure`.
 
 ### C. Cambiar a MessageUcoLab
 ```powershell
@@ -60,7 +62,7 @@ Después de cualquier cambio **reinicia el Backend** (el provider se elige al co
 
 | Variable (`.env` Backend) | Valor por defecto | Descripción |
 | :--- | :--- | :--- |
-| `APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER` | `azure` | Selector: `azure` \| `messageucolab` \| `sqlserver` |
+| `APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER` | `sqlserver` | Selector: `sqlserver` \| `azure` \| `messageucolab`. Con el perfil `prod` hay que declararlo: vacío, el Backend no arranca |
 | `MESSAGEUCOLAB_URL` | `http://localhost:8000` | Gateway Kong de MessageUcoLab |
 | `MESSAGEUCOLAB_TOKEN_URI` | `http://localhost:19090/realms/security-baseline/protocol/openid-connect/token` | Token `client_credentials` de la identidad de servicio (Keycloak del componente de Seguridad) |
 | `MESSAGEUCOLAB_CLIENT_ID` | *(vacío)* | Client ID de la identidad de servicio (`svc-...`); con 0.3.0 reemplaza a `MESSAGEUCOLAB_APPLICATION_ID`/`_ENVIRONMENT_ID`, que ya no existen |
@@ -70,7 +72,7 @@ Después de cualquier cambio **reinicia el Backend** (el provider se elige al co
 | `MESSAGEUCOLAB_RECONCILE_ON_STARTUP` | `true` | Al arrancar copia en la BD todos los textos vigentes (cubre avisos perdidos) |
 | `MESSAGEUCOLAB_TIMEOUT` | `3s` | Espera máxima por mensaje (el puerto es síncrono) |
 | `MESSAGEUCOLAB_CACHE_TTL` | `5m` | Caché local de aciertos; `0` la desactiva. El gateway limita a 120 peticiones/min por IP |
-| `MESSAGEUCOLAB_FALLBACK` | `azure` | Contingencia si MessageUcoLab falla o no tiene el código: `azure` \| `sqlserver` (texto de `dbo.CatalogoMensajeUsuario`; lo usa el laboratorio) \| `none` (se ve el código) |
+| `MESSAGEUCOLAB_FALLBACK` | `sqlserver` | Contingencia si MessageUcoLab falla o no tiene el código: `sqlserver` (texto de `dbo.CatalogoMensajeUsuario`) \| `azure` \| `none` (se ve el código). Tras un fallo del componente se usa 10 s sin volver a llamarlo |
 | `MESSAGEUCOLAB_CODE_PREFIX` | `MSG_` | Prefijo que MessageUcoLab antepone a todo código |
 | `app.providers.messageucolab.code-aliases."[<CODIGO>]"` | 27 alias `ERR###`/`SUC###` ya declarados en `application.yml` | Alias corto (≤10) para los códigos canónicos más largos; ver §7 |
 
@@ -91,7 +93,7 @@ MessageReader.getDetails("MSG_VAL001").block(3s)  → GET /messageucolab/v1/mess
    │  200 con content           → se entrega el content (el title no tiene equivalente en el puerto)
    │  404 / vacío / 4xx / 5xx / timeout / transporte
    ▼
-Contingencia (`MESSAGEUCOLAB_FALLBACK`: Azure App Configuration o la BD) → si tampoco existe → Optional.empty() / código crudo
+Contingencia (`MESSAGEUCOLAB_FALLBACK`: la BD o Azure App Configuration) → si tampoco existe → Optional.empty() / código crudo
 ```
 
 * `getTechnicalMessage` siempre se delega a la contingencia (ver hallazgo H-04).
@@ -143,8 +145,8 @@ SPA (mensajeUi) ──GET /api/v1/public/mensajes-interfaz/UI012 (sin sesión)�
 ## 5. Garantías de arranque
 
 * El starter de MessageUcoLab (0.1.3) **se autoconfigura siempre** que está en el classpath (no tiene condición). Por eso
-  `application.yml` declara `messageucolab.url` con un valor por defecto inocuo y el Backend sigue arrancando en modo
-  `azure` sin configurar nada (probado en `MessageUcoLabMessageCatalogWiringTest`).
+  `application.yml` declara `messageucolab.url` con un valor por defecto inocuo y el Backend sigue arrancando con la
+  BD (`sqlserver`) sin configurar nada; el modo `azure` sí exige `AZURE_APPCONFIG_ENDPOINT` (probado en `MessageUcoLabMessageCatalogWiringTest`).
 * El starter 0.1.3 pide el token al `ServiceAccessTokenProvider` de `security-pep-integration-spring-boot-starter`, que
   exige Spring Boot 4.1.1. El Backend (4.0.x) registra su propio `MessageUcoLabAccessTokenProvider`
   (`MessageUcoLabServiceIdentityTokenProvider`, `client_credentials` con caché hasta 30 s antes de vencer): el starter lo

@@ -48,10 +48,10 @@ Dentro de cualquier decisión técnica o implementación, la precedencia es estr
 
 | Catálogo | Proveedor | Formato de clave | Predeterminado |
 | :--- | :--- | :--- | :--- |
-| Mensajes | `azure` | `messages:user:<CODIGO>` (label `es`) y `messages:technical:<CODIGO>` | Sí (`application.yml`) |
+| Mensajes | `azure` | `messages:user:<CODIGO>` (label `es`) y `messages:technical:<CODIGO>` | No |
 | Mensajes | `messageucolab` | `MSG_<SUFIJO>` (solo letras y dígitos, máximo 10 tras el prefijo; sin etiqueta de idioma) | No |
-| Mensajes y parámetros | `sqlserver` | Tablas del catálogo en BD | Perfiles `dev` y `local`, y el laboratorio sin MessageUcoLab ni Catálogo |
-| Parámetros | `azure_appconfig` | `<grupo>:<clave>` | Sí (`application.yml`) |
+| Mensajes y parámetros | `sqlserver` | Tablas del catálogo en BD | Sí (`application.yml`); con el perfil `prod` se declara siempre |
+| Parámetros | `azure_appconfig` | `<grupo>:<clave>` | No |
 | Parámetros | `catalogoparametros` | `GRUPO.CLAVE` (p. ej. `RED.PROXIES_CONFIABLES`) | No |
 
 Los parámetros de asistencia (tolerancia, máximo de tomas, etc.) viven en el Catálogo de Parámetros; la vista de respaldo en la BD es de solo lectura.
