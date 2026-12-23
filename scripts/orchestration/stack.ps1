@@ -23,6 +23,7 @@
 .EXAMPLE
     .\infra.ps1 stack up basico
     .\infra.ps1 stack up mensajes
+    .\infra.ps1 stack up parametros -CatalogosDesdeBd   # lee de la BD; los eventos del catalogo la mantienen al dia
     .\infra.ps1 stack plan completo
     .\infra.ps1 stack down
 #>
@@ -44,7 +45,10 @@ param(
     # up: no verifica ni aprovisiona el PDP (concesiones de endpoints nuevos) al terminar.
     [switch]$SinPdp,
     # up: levanta aunque la memoria estimada supere limiteMemoriaMb (riesgo de que Docker mate contenedores).
-    [switch]$ForzarMemoria
+    [switch]$ForzarMemoria,
+    # up: con ext-mensajes o ext-parametros, el Backend lee de la BD y los eventos de esos catalogos la mantienen al dia (PB-02).
+    # Sin el, el Backend consulta el catalogo externo. Se indica en cada `up`: no se recuerda.
+    [switch]$CatalogosDesdeBd
 )
 
 Set-StrictMode -Version Latest
@@ -61,6 +65,7 @@ foreach ($o in $Objetivo) {
         '^-(?i:IncluirDatos)$' { $IncluirDatos = [switch]::Present; continue }
         '^-(?i:SinPdp)$' { $SinPdp = [switch]::Present; continue }
         '^-(?i:ForzarMemoria)$' { $ForzarMemoria = [switch]::Present; continue }
+        '^-(?i:CatalogosDesdeBd)$' { $CatalogosDesdeBd = [switch]::Present; continue }
         default { $restantes += $o }
     }
 }
@@ -285,8 +290,20 @@ function New-ConfiguracionApp([string[]]$secciones) {
         $b['KEYCLOAK_ISSUER_URI'] = 'http://localhost:8081/realms/asistencias-uco'
     }
 
+    # PB-02: siempre se escriben, para no heredar un valor del checkout.
+    $b['APP_ADAPTERS_MESSAGE_CATALOG_SYNC_ENABLED'] = 'false'
+    $b['APP_ADAPTERS_PARAMETER_CATALOG_SYNC_ENABLED'] = 'false'
+    if ($CatalogosDesdeBd -and -not ($secciones -contains 'ext-mensajes' -or $secciones -contains 'ext-parametros')) {
+        Write-Host '  * -CatalogosDesdeBd no cambia nada sin ext-mensajes ni ext-parametros: el Backend ya lee de la BD, sin eventos.' -ForegroundColor DarkYellow
+    }
     if ($secciones -contains 'ext-mensajes') {
-        $b['APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER'] = 'messageucolab'
+        if ($CatalogosDesdeBd) {
+            $b['APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER'] = 'sqlserver'
+            $b['APP_ADAPTERS_MESSAGE_CATALOG_SYNC_ENABLED'] = 'true'
+            $b['MESSAGEUCOLAB_EVENTS_ENABLED'] = 'true'
+        } else {
+            $b['APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER'] = 'messageucolab'
+        }
         $b['MESSAGEUCOLAB_URL'] = 'http://ext-mensajes-kong:8000'
         $b['MESSAGEUCOLAB_TOKEN_URI'] = "$kcLoopback/realms/security-baseline/protocol/openid-connect/token"
         $b['MESSAGEUCOLAB_PULSAR_URL'] = 'pulsar://pulsar:6650'
@@ -297,7 +314,12 @@ function New-ConfiguracionApp([string[]]$secciones) {
         $b['MESSAGEUCOLAB_EVENTS_ENABLED'] = 'false'
     }
     if ($secciones -contains 'ext-parametros') {
-        $b['APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER'] = 'catalogoparametros'
+        if ($CatalogosDesdeBd) {
+            $b['APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER'] = 'sqlserver'
+            $b['APP_ADAPTERS_PARAMETER_CATALOG_SYNC_ENABLED'] = 'true'
+        } else {
+            $b['APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER'] = 'catalogoparametros'
+        }
         $b['CATALOGO_PARAMETROS_BASE_URL'] = 'http://ext-parametros-app:8080/catalogo-parametros/api/v1'
         # INT-004 (Catalogo 0.1.17): consulta M2M (client_credentials) y eventos de cambios por el Pulsar propio del Catalogo.
         # CATALOGO_PARAMETROS_M2M_CLIENT_ID/SECRET salen del .env del checkout (no se escriben aqui). pulsar-parametros es un
@@ -354,7 +376,8 @@ function New-ConfiguracionApp([string[]]$secciones) {
         $f['SECURITY_BASELINE_CLIENT_ID'] = 'asistencias-uco-spa'
     }
     if ($js.ContainsKey('CATALOGO_PARAMETROS_APPLICATION_ID')) { $f['CATALOGO_PARAMETROS_APPLICATION_ID'] = $js['CATALOGO_PARAMETROS_APPLICATION_ID'] }
-    $f['MENSAJES_UI_DESDE_CATALOGO'] = $(if ($secciones -contains 'ext-mensajes') { 'true' } else { 'false' })
+    # Los textos UI### no tienen fila en la BD: con -CatalogosDesdeBd la SPA usa los suyos.
+    $f['MENSAJES_UI_DESDE_CATALOGO'] = $(if ($secciones -contains 'ext-mensajes' -and -not $CatalogosDesdeBd) { 'true' } else { 'false' })
     Write-EnvGenerado (Join-Path $gen 'frontend.env') $f 'Frontend de Asistencias UCO en contenedor (asis-app)'
 
     $eventosAsignacion = $(if ($b['APP_ADAPTERS_ASSIGNMENT_EVENTS_ENABLED'] -eq 'true') { 'rabbitmq' } else { 'apagados' })

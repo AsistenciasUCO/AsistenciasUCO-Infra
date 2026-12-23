@@ -155,3 +155,39 @@ tests:
       - eval_time: 30m
         alertname: SmtpRechazosPermanentes
         exp_alerts: []
+
+  # PB-02: eventos de los catalogos. Un corte breve no dispara; 5 minutos sin conexion si, y solo para ese catalogo.
+  - interval: 1m
+    input_series:
+      - series: 'catalogo_eventos_conectado{job="asistencias-backend",instance="backend:8090",catalogo="mensajes"}'
+        values: '1 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1'
+      - series: 'catalogo_eventos_conectado{job="asistencias-backend",instance="backend:8090",catalogo="parametros"}'
+        values: '1 1 0 0 0 0 0 0 0 0 1 1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: EventosCatalogoDesconectados
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: EventosCatalogoDesconectados
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: asistencias-backend
+              instance: backend:8090
+              catalogo: parametros
+            exp_annotations:
+              summary: "El backend no recibe los eventos del catalogo de parametros"
+              description: "Sin conexion con el broker desde hace 5 minutos. Los cambios hechos en el catalogo no llegan hasta que se reconecte. Revisar el broker Pulsar de ese catalogo."
+      - eval_time: 12m
+        alertname: EventosCatalogoDesconectados
+        exp_alerts: []
+
+  # PB-02: con los eventos apagados no hay serie y no hay alerta.
+  - interval: 1m
+    input_series:
+      - series: 'up{job="asistencias-backend",instance="backend:8090"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: EventosCatalogoDesconectados
+        exp_alerts: []
