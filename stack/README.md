@@ -99,6 +99,22 @@ del `.env` del Backend, de `lab.env` y de los `env.js` locales del Frontend, seg
 
 El Frontend activa los textos del catálogo (`MENSAJES_UI_DESDE_CATALOGO`) solo con `ext-mensajes`.
 
+### Leer de la BD y actualizarla por eventos (`-CatalogosDesdeBd`, PB-02)
+
+```powershell
+.\AsistenciasUCO-Infra\infra.ps1 stack up parametros -CatalogosDesdeBd
+```
+
+Con `ext-mensajes` o `ext-parametros`, el Backend usa el proveedor `sqlserver` y enciende
+`APP_ADAPTERS_MESSAGE_CATALOG_SYNC_ENABLED` o `APP_ADAPTERS_PARAMETER_CATALOG_SYNC_ENABLED`: lee siempre de la BD y los
+eventos de cada catálogo la mantienen al día. Si el catálogo se cae, el Backend sigue con lo que hay en la BD.
+
+* La opción se indica en cada `stack up`; sin ella, el Backend vuelve a consultar el catálogo externo.
+* Con parámetros encendido, editarlos desde Asistencias responde 409 `PRM_010`: se editan en su catálogo.
+* Los textos `UI###` no tienen fila en la BD: la SPA usa los suyos.
+* Exige una imagen del Backend que incluya `sync-enabled`.
+* La alerta `EventosCatalogoDesconectados` avisa tras 5 minutos sin conexión con el broker.
+
 ## Validación de los escenarios (2026-11-15)
 
 | Escenario | Resultado |

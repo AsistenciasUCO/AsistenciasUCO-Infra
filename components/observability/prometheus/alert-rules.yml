@@ -76,6 +76,20 @@ groups:
           summary: "Heap de la JVM por encima del 90 %"
           description: "Uso de heap sostenido: {{ $value | humanizePercentage }}."
 
+  # PB-02: eventos de los catalogos externos (MessageUcoLab y Catalogo de Parametros) que mantienen la BD al dia.
+  #   catalogo_eventos_conectado{catalogo="mensajes|parametros"}  1 = suscrito, 0 = sin conexion con el broker.
+  # Con los eventos apagados la serie no existe y la regla no dispara.
+  - name: asistencias-catalogos
+    rules:
+      - alert: EventosCatalogoDesconectados
+        expr: catalogo_eventos_conectado{job="asistencias-backend"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "El backend no recibe los eventos del catalogo de {{ $labels.catalogo }}"
+          description: "Sin conexion con el broker desde hace 5 minutos. Los cambios hechos en el catalogo no llegan hasta que se reconecte. Revisar el broker Pulsar de ese catalogo."
+
   # OBS-12 (VAL-oleada8): notificaciones. Metricas del Backend (Micrometer -> Prometheus):
   #   notification_dispatch_total{outcome=delivered|retry|dead|lost_lease}  (NotificacionOutboxDispatcher)
   #   notification_publish_total{provider="outbox",outcome=accepted|skipped|failed}  (OutboxNotificacionAdapter)
